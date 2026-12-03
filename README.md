@@ -75,6 +75,33 @@ transitions, a logo sting and a subscribe call to action.
   <img src="docs/komponen.png" width="640" alt="Components: concept scene, street scene, night scene, diagram">
 </p>
 
+## Videos written as data
+
+The agent does not hand-write animation code. It fills in one data file,
+`video.js`: the scenes, and for each spoken phrase the camera shot, what each
+character does and which text appears:
+
+```js
+{ set: 'server', mulai: 'Ternyata', masuk: 'whip', bicara: 'kepo',
+  tokoh: { kepo: {}, bebek: { posisi: 'kanan' } },
+  ketukan: [
+    { frasa: 'Ternyata', kepo: 'lambai', label: 'dibuat beda' },
+    { frasa: 'Kipasnya besar', kamera: 'medium:kepo', kepo: 'tunjuk',
+      poin: { judul: 'Rahasia server', poin: ['Kipasnya besar', 'Ruangannya dingin'] } },
+  ] }
+```
+
+A built-in director (`sutradara.js`) turns that into the finished animation and
+enforces the style rules in code, so quality does not depend on which agent
+wrote the file:
+- characters never freeze;
+- on-screen labels must match the spoken words;
+- the camera never leaves the set and nobody is cut off at the edge;
+- text always lands in empty space without covering a character.
+
+Before any voice-over exists, timing is estimated from the script, so you can
+review a full sketch before spending voice credits.
+
 ## Why this skill
 
 If every video comes from a different prompt, every video looks different:
@@ -97,10 +124,13 @@ skills/kepo-studio/
 │   ├── naskah.md               # story structure, narrator voice, humour, speaking rates
 │   ├── gaya-visual.md          # sets, topic themes, framing, camera, components, text
 │   ├── karakter.md             # cast, costumes, acting
+│   ├── format-adegan.md        # the scene format: how a video is written as data
 │   ├── audio-elevenlabs.md     # voice-over, per-word timing, music
 │   └── qa.md                   # checklist before delivery
 ├── assets/
-│   ├── template.html           # world + camera + labels + render contract
+│   ├── template.html           # player page + render contract (left as is)
+│   ├── video.js                # the video itself, written as data (runnable example)
+│   ├── sutradara.js            # "director": turns video.js into sets, camera, text, acting
 │   ├── karakter.js             # chibi SVG cast, costumes & hats, acting API
 │   ├── dunia.js                # layered sets with depth of field
 │   ├── komponen.js             # explainer components, transitions, logo, CTA
@@ -163,10 +193,11 @@ Just ask your agent, in any language, for example:
 
 The agent will:
 1. create `profil-channel.md` with you (once), including the video language,
-2. write the script, with a storyboard of shots and character actions, and ask
-   for your approval,
-3. generate the voice-over with your channel's voice,
-4. animate it with the fixed cast, in costumes and sets that fit the topic,
+2. write the script and ask for your approval,
+3. write the scenes in `video.js` and show you a sketch (timed from the script,
+   no voice yet),
+4. generate the voice-over with your channel's voice; the same `video.js`
+   now follows the real word timing,
 5. check the result against the QA checklist, then render `out/video.mp4`.
 
 ElevenLabs is used through the ElevenLabs connector/MCP in your agent. No

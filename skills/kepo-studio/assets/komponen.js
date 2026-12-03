@@ -225,8 +225,8 @@
           <text x="960" y="170" text-anchor="middle" font-family="${FONT}" font-weight="800" font-size="62" fill="${TINTA}">${(o.judul || '').split('\n')[0] || ''}</text>
           <text x="960" y="240" text-anchor="middle" font-family="${FONT}" font-weight="800" font-size="62" fill="${TINTA}">${(o.judul || '').split('\n')[1] || ''}</text>
           ${garis(720, 300, 18, 480)}
-          <path d="M-60 980 Q-40 640 70 600 Q150 580 150 660 L120 980Z" fill="${kulit}"/><path d="M60 600 Q100 560 140 600 Q150 640 120 660 Q80 650 60 600Z" fill="${Karakter ? Karakter.campur(kulit, 0.9) : kulit}"/>
-          <path d="M1360 980 Q1340 640 1230 600 Q1150 580 1150 660 L1180 980Z" fill="${kulit}"/><path d="M1240 600 Q1200 560 1160 600 Q1150 640 1180 660 Q1220 650 1240 600Z" fill="${Karakter ? Karakter.campur(kulit, 0.9) : kulit}"/>
+          <path d="M-60 980 Q-40 640 70 600 Q150 580 150 660 L120 980Z" fill="${kulit}"/><path d="M60 600 Q100 560 140 600 Q150 640 120 660 Q80 650 60 600Z" fill="${window.Karakter ? Karakter.campur(kulit, 0.9) : kulit}"/>
+          <path d="M1360 980 Q1340 640 1230 600 Q1150 580 1150 660 L1180 980Z" fill="${kulit}"/><path d="M1240 600 Q1200 560 1160 600 Q1150 640 1180 660 Q1220 650 1240 600Z" fill="${window.Karakter ? Karakter.campur(kulit, 0.9) : kulit}"/>
         </svg>`);
       return tengah(el, o.x, o.y);
     },
@@ -292,7 +292,7 @@
 
     iris(tl, layar, t, o = {}) {
       const d = o.durasi || 1.0, { w, h } = ukuranLayar(layar), R = Math.hypot(w, h) / 2 + 20;
-      const warna = o.warna || aksen(), cincin = o.cincin || Karakter.campur(warna, 1.35);
+      const warna = o.warna || aksen(), cincin = o.cincin || (window.Karakter ? Karakter.campur(warna, 1.35) : warna);
       const tutup = document.createElement('div'); tutup.className = 'km-layar';
       tutup.innerHTML = `<div style="position:absolute;inset:0;background:${cincin};clip-path:circle(var(--r1) at 50% 50%)"></div><div style="position:absolute;inset:0;background:${warna};clip-path:circle(var(--r2) at 50% 50%)"></div>`;
       const buka = document.createElement('div'); buka.className = 'km-layar';

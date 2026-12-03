@@ -143,7 +143,7 @@ Jenis yang cocok:
 - **Tulisan di dalam dunia:** judul koran ("LIGA KORUPSI BABAK TIGA"), papan
   ("RUMAH INI DIJUAL"), nisan, atau balon kata. Tidak diucapkan; ini hadiah
   untuk penonton yang membaca.
-- **Visual gag** (ditulis di storyboard, tidak diucapkan): Bima melakukan hal
+- **Visual gag** (ditulis di ketukan `video.js`, tidak diucapkan): Bima melakukan hal
   bodoh di latar, Kepo berekspresi berlebihan.
 - **Running gag** dari profil (default: Si Bebek nyelip di satu adegan), tidak
   disebut di narasi.

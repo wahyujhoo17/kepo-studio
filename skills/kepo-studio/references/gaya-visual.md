@@ -11,7 +11,7 @@ adegan yang kamu buat harus **sekaya itu**. Karakter kecil di atas latar
 polos dianggap gagal.
 
 ```bash
-node scripts/render.mjs assets/contoh-adegan.html?adegan=2 --foto 0
+node scripts/render.mjs "assets/contoh-adegan.html?adegan=2" --foto 0
 ```
 
 ## 1. Adegan = SET berlapis (`assets/dunia.js`)
@@ -142,7 +142,7 @@ dari hitam.
 
 - **Dorong masuk** pelan (zoom 1 → 1,15–1,3) saat penjelasan memuncak.
 - **Whip-pan** ke set sebelah (0,5–0,6 dtk, `power3.inOut`) dengan motion blur
-  14 px untuk ganti tempat. Contohnya ada di `assets/template.html`.
+  14 px untuk ganti tempat. `sutradara.js` mengatur ini dari kunci `kamera`/`masuk` di `video.js`.
 - **Zoom masuk ke benda** → benda itu menjadi set berikutnya.
 - **Tarik mundur** untuk ringkasan.
 - Di antara perpindahan, kamera **tetap bernapas** (`napasKamera`). Parallax

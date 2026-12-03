@@ -3,7 +3,7 @@ name: kepo-studio
 description: Produce consistent 2D animated explainer videos in any language (Indonesian by default) — a curious question as the title, a casual and funny narration, a fixed cast (mascot + characters) that acts and gestures in sync with every spoken word and wears costumes that fit the topic (ancient China, Egypt, doctor, astronaut…), ElevenLabs voice-over, on-screen text that matches the speech exactly, cinematic layered sets with one moving camera, rendered to MP4. Channel identity (name, colors, logo, voice, mascot, language) lives in one profile file, so any channel can use it. Use it whenever the user asks for an explainer or educational video, "why / how / what if" content, a science, tech, health, history or product explainer, reels/shorts/TikTok explainers, an educational script or voice-over, or a video that is "consistent" or "like the previous one" — even if they do not name this skill. Also for revising, continuing or checking videos in this style. Juga dipicu dalam bahasa Indonesia, misalnya video penjelasan, video edukasi, konten "kok bisa / kenapa / gimana / bagaimana kalau".
 license: MIT
 metadata:
-  version: "1.2.0"
+  version: "1.3.0"
   updated: "2026-12-03"
 ---
 
@@ -61,20 +61,23 @@ voice ID, maskot, running gag, logo, CTA.
 
 | Berkas | Kapan dibaca |
 |---|---|
-| `profil-template.md` | Saat membuat profil channel baru. |
-| `references/naskah.md` | Saat menulis atau merevisi naskah. |
-| `references/gaya-visual.md` | Saat merancang adegan, warna, teks di layar, gerak kamera. |
-| `references/karakter.md` | Saat ada karakter di layar (hampir selalu). |
-| `references/audio-elevenlabs.md` | Saat membuat voice-over, musik, efek suara, atau timing teks. |
-| `references/qa.md` | Sebelum menunjukkan hasil ke user. Wajib. |
-| `assets/template.html` | Titik awal setiap video (dunia + kamera + label + audio). |
-| `assets/karakter.js` | Pemeran default (chibi SVG, tampak depan & belakang), benda berwajah, **kostum & topi** sesuai topik, pose, dan **sistem akting** (gerak hidup, gestur, mulut ikut suku kata). |
-| `assets/dunia.js` | Set adegan berlapis dengan depth of field, vinyet, butiran, parallax (`belajar`, `klinik`, `server`, `infografis`, `malam`, `jalan`, `toko`, `cina-kuno`, `konsep`, `diagram`). |
-| `assets/komponen.js` | Perangkat explainer: balon kata, kartu istilah, kartu poin, lencana ikon, lingkaran ikon, batang persen, sisipan, pola latar, mozaik panel, koran, papan, coretan, label sumber, transisi (sapuan warna, iris, panel geser), logo pembuka, CTA subscribe. |
-| `assets/contoh-adegan.html` | **Acuan kualitas**: 14 adegan contoh (`?adegan=1…14`), termasuk komponen, transisi, akting, tema Cina kuno, dan lembar kostum. Render & bandingkan sebelum menunjukkan hasil. |
-| `assets/karakter-preview.html` | Lembar model untuk mengecek karakter & ekspresi. |
-| `scripts/render.mjs` | Render HTML → MP4 frame-per-frame + gabung audio; juga foto untuk QA (`--foto`). |
-| `scripts/transkrip.mjs` | Ubah transkrip per kata (ElevenLabs/Whisper) → `transcript.js`. |
+| [`profil-template.md`](./profil-template.md) | Saat membuat profil channel baru. |
+| [`references/naskah.md`](./references/naskah.md) | Saat menulis atau merevisi naskah. |
+| [`references/gaya-visual.md`](./references/gaya-visual.md) | Saat merancang adegan, warna, teks di layar, gerak kamera. |
+| [`references/karakter.md`](./references/karakter.md) | Saat ada karakter di layar (hampir selalu). |
+| [`references/audio-elevenlabs.md`](./references/audio-elevenlabs.md) | Saat membuat voice-over, musik, efek suara, atau timing teks. |
+| [`references/format-adegan.md`](./references/format-adegan.md) | **Saat menulis `video.js`** (selalu, untuk setiap video). |
+| [`references/qa.md`](./references/qa.md) | Sebelum menunjukkan hasil ke user. Wajib. |
+| [`assets/template.html`](./assets/template.html) | Halaman pemutar & kontrak render (dunia + kamera + label + audio). Tidak diubah kecuali warna/rasio. |
+| [`assets/video.js`](./assets/video.js) | **Isi video sebagai data** (format adegan): naskah, adegan, ketukan. Contoh yang bisa dijalankan; ganti seluruhnya. |
+| [`assets/sutradara.js`](./assets/sutradara.js) | Mesin format adegan: mengubah `video.js` menjadi set, pemeran, kamera, teks, akting; menjamin aturan gaya. |
+| [`assets/karakter.js`](./assets/karakter.js) | Pemeran default (chibi SVG, tampak depan & belakang), benda berwajah, **kostum & topi** sesuai topik, pose, dan **sistem akting** (gerak hidup, gestur, mulut ikut suku kata). |
+| [`assets/dunia.js`](./assets/dunia.js) | Set adegan berlapis dengan depth of field, vinyet, butiran, parallax (`belajar`, `klinik`, `server`, `infografis`, `malam`, `jalan`, `toko`, `cina-kuno`, `konsep`, `diagram`). |
+| [`assets/komponen.js`](./assets/komponen.js) | Perangkat explainer: balon kata, kartu istilah, kartu poin, lencana ikon, lingkaran ikon, batang persen, sisipan, pola latar, mozaik panel, koran, papan, coretan, label sumber, transisi (sapuan warna, iris, panel geser), logo pembuka, CTA subscribe. |
+| [`assets/contoh-adegan.html`](./assets/contoh-adegan.html) | **Acuan kualitas**: 14 adegan contoh (`?adegan=1…14`), termasuk komponen, transisi, akting, tema Cina kuno, dan lembar kostum. Render & bandingkan sebelum menunjukkan hasil. |
+| [`assets/karakter-preview.html`](./assets/karakter-preview.html) | Lembar model untuk mengecek karakter & ekspresi. |
+| [`scripts/render.mjs`](./scripts/render.mjs) | Render HTML → MP4 frame-per-frame + gabung audio; juga foto untuk QA (`--foto`). |
+| [`scripts/transkrip.mjs`](./scripts/transkrip.mjs) | Ubah transkrip per kata (ElevenLabs/Whisper) → `transcript.js`. |
 
 **Persiapan sekali per komputer:** `npm install --prefix <folder skill>/scripts`
 (memasang pengendali Chrome untuk render). Butuh Google Chrome/Chromium dan
@@ -93,20 +96,23 @@ suara terpakai), jadi tiap tahap punya titik "tunjukkan ke user".
    `references/gaya-visual.md` bagian Tema topik).
 2. **Naskah** (`references/naskah.md`) → `naskah.md`. **Tunjukkan ke user dan
    tunggu setuju** sebelum membuat suara.
-3. **Storyboard** → `storyboard.md`: satu baris per kalimat — kalimat narasi →
-   set & framing → **aksi tokoh** (gestur + ekspresi, diikat ke kata) → gerak
-   kamera → label/komponen. Lihat `references/karakter.md` bagian Akting.
+3. **Storyboard = `video.js`** (`references/format-adegan.md`): satu adegan
+   per set, satu ketukan per momen — frasa → kamera → **aksi tokoh** (gestur +
+   ekspresi, lihat `references/karakter.md` bagian Akting) → label/komponen.
+   Salin berkas proyek (lihat langkah 6) dan render beberapa foto: tanpa audio,
+   waktu diperkirakan dari `naskah`. **Tunjukkan sketsa ke user sebelum
+   membuat suara** — revisi di sini gratis.
 4. **Voice-over** (`references/audio-elevenlabs.md`) dengan voice ID dari
    profil. Cek perkiraan kredit bila > 60 detik. Satu take.
 5. **Timing.** Transkrip audio → `transcript.json` (waktu per kata). Label dan
    aksi diikat ke waktu kata, bukan dibagi rata.
-6. **Animasi.** Salin `assets/template.html` (jadi `index.html`) dan
-   `assets/karakter.js` + `assets/dunia.js` + `assets/komponen.js` ke folder proyek. Tiap adegan =
-   satu **set** dari `dunia.js` (atau set baru dengan resep yang sama); pilih
-   framing (medium close-up / over-the-shoulder / infografis) per kalimat;
-   bangun kamera sesuai storyboard. Setiap tokoh yang tampil mendapat
-   `Karakter.hidup()`, mulutnya `Karakter.bicaraTranskrip()`, dan gesturnya
-   `Karakter.akting()` dengan waktu dari `waktu('frasa')`.
+6. **Animasi.** Folder proyek berisi `assets/template.html` (jadi `index.html`)
+   + `karakter.js`, `dunia.js`, `komponen.js`, `sutradara.js` (salinan apa
+   adanya) + `video.js` milik video ini. Dengan `transcript.js` ada,
+   `video.js` yang sama langsung memakai waktu asli. Isi video **hanya**
+   ditulis di `video.js`; kode GSAP tangan hanya di `ekstra(api)` untuk hal
+   yang tidak tercakup format, dan pola yang terulang dijadikan kunci baru di
+   `sutradara.js`. Bereskan semua `window.__peringatan` (`?debug=1`).
 7. **QA** (`references/qa.md`) dengan screenshot di detik kunci. Perbaiki
    semua yang gagal sebelum user melihat.
 8. **Render**: `node <skill>/scripts/render.mjs index.html out/video.mp4`.
@@ -122,11 +128,12 @@ kata. Sisanya sama.
 ├── profil-channel.md      # identitas channel (sekali, dipakai semua video)
 └── <nama-video>/
     ├── naskah.md
-    ├── storyboard.md
+    ├── video.js           # ISI VIDEO: naskah + adegan + ketukan (format adegan)
     ├── index.html         # dari assets/template.html
     ├── karakter.js        # salinan assets/karakter.js
     ├── dunia.js           # salinan assets/dunia.js (+ set baru khusus video)
     ├── komponen.js        # salinan assets/komponen.js
+    ├── sutradara.js       # salinan assets/sutradara.js
     ├── audio/vo.mp3
     ├── audio/musik.mp3    # opsional
     ├── transcript.json
@@ -135,6 +142,9 @@ kata. Sisanya sama.
 
 ## Aturan inti (dan alasannya)
 
+- **Video ditulis sebagai data, bukan kode.** `video.js` + `sutradara.js`
+  membuat setiap video serapi contoh, siapa pun agent-nya: aturan gaya dijaga
+  mesin, bukan ingatan. Jangan menulis ulang animasi dengan tangan.
 - **Satu video = satu pertanyaan = satu metafora.** Penonton HP hanya sanggup
   memegang satu peta mental; metafora kedua meruntuhkan yang pertama.
 - **Teks di layar = kata yang diucapkan, persis.** Mata dan telinga yang

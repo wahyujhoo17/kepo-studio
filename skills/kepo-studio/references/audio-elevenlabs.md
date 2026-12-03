@@ -32,7 +32,7 @@ dari deskripsi, lalu `creative_save_designed_voice` (memakai slot suara akun).
 ## 2. Membuat voice-over
 
 Siapkan teks dari `naskah.md` bagian Narasi:
-- Hapus tag struktur (`[HOOK]`, `[JELAS-1]`, …).
+- Hapus tag struktur (`[HOOK]`, `[BUKTI-1 …]`, …).
 - Tambahkan arah suara gaya ElevenLabs v3/v4 seperlunya, dalam kurung siku:
   `[curious]`, `[excited]`, `[whispers]`, `[laughs softly]`, `[sighs]`,
   `[pause]`. Maksimal satu tag per 2–3 kalimat; terlalu banyak membuat

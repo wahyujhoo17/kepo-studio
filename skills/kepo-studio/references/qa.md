@@ -12,6 +12,11 @@ Gabungkan jadi satu strip agar cepat diperiksa:
 
 ## Daftar cek
 
+**Format adegan**
+- [ ] Isi video ada di `video.js`; tidak ada animasi tangan di luar `ekstra(api)`.
+- [ ] `window.__peringatan` kosong (buka `index.html?debug=1`, lihat konsol).
+- [ ] Sketsa (tanpa audio) sudah dilihat user sebelum voice-over dibuat.
+
 **Isi**
 - [ ] Pertanyaan judul dijawab jelas.
 - [ ] Satu metafora dari awal sampai akhir.

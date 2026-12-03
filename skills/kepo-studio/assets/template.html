@@ -6,10 +6,12 @@
 <title>Explainer — judul video</title>
 <!--
   TEMPLATE kepo-studio
-  1. Salin berkas ini sebagai index.html + karakter.js ke folder proyek.
+  1. Salin berkas ini sebagai index.html, plus karakter.js, dunia.js, komponen.js, sutradara.js
+     (apa adanya) dan video.js (isi video) ke folder proyek.
   2. Isi KONFIGURASI (warna dari profil-channel.md, rasio).
   3. Taruh audio di audio/vo.mp3 dan transkrip di transcript.js (lihat references/audio-elevenlabs.md).
-  4. Ganti bagian "DUNIA" dan "ADEGAN" dengan isi video. Bagian lain jangan diubah kecuali perlu.
+  4. Tulis isi video sebagai DATA di video.js (format adegan: references/format-adegan.md).
+     Berkas ini tidak perlu diubah kecuali warna dan rasio.
   Putar: buka di browser (klik dua kali). Spasi = jeda, R = ulang, ?debug=1 = panel waktu.
   Render: node <skill>/scripts/render.mjs index.html out/video.mp4
 -->
@@ -20,7 +22,9 @@
 <script src="karakter.js"></script>
 <script src="dunia.js"></script>
 <script src="komponen.js"></script>
+<script src="sutradara.js"></script>
 <script src="transcript.js" onerror="window.TRANSKRIP = null"></script>
+<script src="video.js"></script>
 <style>
   :root {
     /* ===== WARNA — salin dari profil-channel.md ===== */
@@ -123,7 +127,7 @@ function terapkanKamera() {
 /** Arahkan kamera ke titik dunia (x,y) dengan zoom z, mulai detik t. */
 function sorot(t, x, y, z, dur = 1.1, ease = 'power2.inOut') {
   if (t === 0 && dur === 0) { Object.assign(kam, { x, y, z }); terapkanKamera(); return; }
-  tl.to(kam, { x, y, z, duration: dur, ease, onUpdate: terapkanKamera }, t);
+  tl.to(kam, { x, y, z, duration: dur, ease, onUpdate: terapkanKamera, immediateRender: false }, t);
 }
 /** Kamera "bernapas" pelan sepanjang video agar tidak pernah beku. */
 function napasKamera(total) {
@@ -190,54 +194,13 @@ function angka(o) {
 function muncul(el, t, dur = 0.5) { gsap.set(el, { autoAlpha: 0 }); tl.set(el, { autoAlpha: 1 }, t).from(el, { y: 40, scale: 0.85, duration: dur, ease: 'back.out(1.7)' }, t); }
 
 /* ================= ADEGAN =================
-   Tulis animasi di sini. Semua waktu sebaiknya dari waktu('frasa') supaya ikut suara.
-   Angka kedua di waktu() adalah cadangan untuk fase sketsa sebelum audio ada. */
+   Isi video ada di video.js (window.VIDEO) dan dijalankan sutradara.js.
+   Kode GSAP khusus (bila format adegan tidak cukup): fungsi ekstra(api) di VIDEO atau di satu adegan. */
 function adegan(DURASI) {
-  // ===== DEMO (ganti): dua set berdampingan, kamera pindah dengan whip-pan =====
-  // Set A: Bima bingung di meja belajar
-  const POTRET = H > W;
-  const A = Dunia.pasang(dunia, 'belajar', { x: 0, y: 0, w: W, h: H, seed: 11 });
-  // potret: Bima di balik meja (badan bawah tertutup) · lanskap: Bima di kiri meja
-  const tb = POTRET ? H * 0.6 : H * 0.86;
-  const bima = Karakter.pasang(A.subjek, 'bima', { tinggi: tb, ekspresi: 'bingung' });
-  bima.style.cssText += `;position:absolute;left:${(POTRET ? W * 0.47 : W * 0.33) - tb * 0.3}px;top:${POTRET ? H * 0.22 : H * 0.12}px`;
-  Karakter.hidup(tl, bima, DURASI);                                   // WAJIB untuk tiap tokoh: tak pernah membeku
-  // Set B: Kepo di ruang server — set menempel langsung (tanpa celah) supaya whip-pan mulus
-  const BX = W;
-  const B = Dunia.pasang(dunia, 'server', { x: BX, y: 0, w: W, h: H, seed: 3 });
-  const lantai = H * 0.82, tk = POTRET ? H * 0.24 : H * 0.36;
-  Dunia.bayangan(B.subjek, W * 0.5, lantai, tk * 0.8, 0.5);
-  const kepo = Karakter.pasang(B.subjek, 'kepo', { tinggi: tk, ekspresi: 'senang' });
-  kepo.style.cssText += `;position:absolute;left:${W * 0.5 - tk * 0.435}px;top:${lantai - tk * 0.97}px`;
-  const tbk = tk * 0.2;                                                // running gag: bebek di lantai
-  Dunia.bayangan(B.subjek, W * 0.72, lantai, tbk * 1.1, 0.45);
-  const bebek = Karakter.pasang(B.subjek, 'bebek', { tinggi: tbk, cermin: true });
-  bebek.style.cssText += `;position:absolute;left:${W * 0.72 - tbk * 0.55}px;top:${lantai - tbk * 0.95}px`;
-  Karakter.hidup(tl, kepo, DURASI);
-  Karakter.hidup(tl, bebek, DURASI);
-  Dunia.hidupkan(tl, B, DURASI);                                       // LED berkedip, dsb.
-
-  sorot(0, W / 2, H / 2, 1, 0);
+  if (!window.VIDEO) throw new Error('video.js belum ada atau tidak mengisi window.VIDEO. Lihat references/format-adegan.md');
   napasKamera(DURASI);
-  label({ kata: 'server', cadangan: 1.0, x: POTRET ? W * 0.5 : W * 0.33, y: POTRET ? H * 0.17 : H * 0.08, gaya: 'pop', sampai: 2.9 });
-  // akting diikat ke kata narasi: tiap kalimat punya gestur yang cocok dengan isinya
-  Karakter.akting(tl, bima, [
-    { frasa: 'server', cadangan: 0.4, aksi: 'garukKepala', durasi: 1.3 },
-    { t: 1.9, aksi: 'kaget' },
-  ]);
-  sorot(3.0, BX + W / 2, H / 2, 1, 0.55, 'power3.inOut');            // whip-pan ke set B
-  gsap.set(kamera, { filter: 'blur(0px)' });
-  tl.to(kamera, { filter: 'blur(14px)', duration: 0.2, yoyo: true, repeat: 1, ease: 'power2.in' }, 3.08);   // motion blur
-  Karakter.lambai(tl, kepo, 3.4, 1.3);
-  Karakter.bicaraTranskrip(tl, kepo, 3.4, 5.6);                        // mulut ikut suku kata (tanpa transkrip: buka-tutup biasa)
-  angka({ kata: '24 jam', cadangan: 3.6, x: BX + W * 0.5, y: POTRET ? H * 0.36 : H * 0.2, ukuran: POTRET ? 190 : 150 });
-  Karakter.akting(tl, kepo, [
-    { frasa: '24 jam', cadangan: 3.6, geser: -0.2, aksi: 'kaget' },   // reaksi 0,2 dtk sebelum fakta
-    { frasa: 'nggak capek', cadangan: 4.8, aksi: 'geleng' },
-    { t: 6.4, aksi: 'lompat', ekspresi: 'aha' },
-  ]);
-  label({ kata: 'nggak capek', cadangan: 4.8, x: BX + W * 0.5, y: POTRET ? H * 0.47 : H * 0.36, aksen: true, gaya: 'stempel' });
-  sorot(6.0, BX + W / 2, POTRET ? H * 0.56 : H * 0.5, 1.25, 1.2);                       // dorong pelan ke Kepo
+  const hasil = Sutradara.jalankan(window.VIDEO, { tl, dunia, layar, kamera, W, H, DURASI, sorot, label, angka, waktu });
+  if (DEBUG && hasil.peringatan.length) console.table(hasil.peringatan);
 }
 /* =============== /ADEGAN =============== */
 
@@ -257,11 +220,16 @@ window.__audio = [];
 window.__siap = (async () => {
   await document.fonts.ready;
   const dAudio = await durasiAudio();
+  // fase sketsa: belum ada transkrip → perkiraan dari naskah supaya waktu frasa sudah masuk akal
+  if (!window.TRANSKRIP && window.VIDEO && VIDEO.naskah) window.TRANSKRIP = Sutradara.transkripSintetis(VIDEO.naskah, VIDEO);
   const T = window.TRANSKRIP;
   const DURASI = Math.max(T?.durasi || 0, dAudio || 0) || DURASI_CADANGAN;
   window.__durasi = DURASI;
   if (dAudio) window.__audio = AUDIO;
-  adegan(DURASI);
+  try { adegan(DURASI); } catch (e) {
+    document.body.insertAdjacentHTML('beforeend', `<pre style="position:fixed;inset:auto 20px 20px 20px;z-index:9999;background:#B23A30;color:#fff;padding:16px;font:600 16px monospace;white-space:pre-wrap">${e.message}</pre>`);
+    throw e;
+  }
   tl.set({}, {}, DURASI);                                        // panjang timeline = durasi
   tl.seek(0);
 })();

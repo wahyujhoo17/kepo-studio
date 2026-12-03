@@ -76,7 +76,21 @@ Siapa bicara? Narator adalah **suara Kepo** (satu suara untuk seluruh video).
 Bima dan Kirana tidak bersuara; mereka berakting: menunjuk, kaget, mencoba,
 gagal. Ini menjaga biaya suara tetap satu voice ID dan konsisten.
 
-## Memakai di template
+## Memakai di `video.js` (cara utama)
+
+Di format adegan (`references/format-adegan.md`) pemeran cukup ditulis sebagai
+data; ukuran, posisi di balik meja, bayangan, `hidup()`, mulut, dan gestur
+pengisi diurus `sutradara.js`:
+
+```js
+tokoh: { bima: { kostum: 'cina-kuno', ekspresi: 'bingung' }, kepo: { posisi: 'kanan' } },
+ketukan: [
+  { frasa: 'joki skripsi', bima: { aksi: 'tunjuk', ekspresi: 'kaget' } },
+  { frasa: 'ternyata', bima: { aksi: 'kaget', geser: -0.2 }, kepo: 'angguk' },
+],
+```
+
+## API langsung (untuk `ekstra(api)` atau halaman buatan sendiri)
 
 ```js
 const set  = Dunia.pasang(dunia, 'belajar', { x: 0, y: 0, w: W, h: H });       // set dulu, lihat gaya-visual.md
@@ -111,8 +125,8 @@ Tokoh yang diam saat narasi berjalan terasa seperti gambar tempel. Aturannya:
 1. **Gerak hidup selalu menyala.** `Karakter.hidup(tl, svg, DURASI)` untuk
    setiap tokoh yang tampil (termasuk Si Bebek dan makhluk): napas, kedip acak,
    kepala dan badan bergoyang pelan, antena Kepo bergoyang, makhluk melayang.
-2. **Satu gestur per kalimat, pada kata pemicunya.** Tulis kolom *aksi tokoh*
-   di storyboard, lalu `Karakter.akting(tl, svg, [{ frasa, aksi, ekspresi }])`.
+2. **Satu gestur per kalimat, pada kata pemicunya.** Tulis aksinya di ketukan
+   `video.js` (atau `Karakter.akting(tl, svg, [{ frasa, aksi, ekspresi }])`).
    Gestur tidak diletakkan di tengah kata lain.
 3. **Mulut ikut suku kata** dengan `bicaraTranskrip()` saat tokoh "berbicara"
    (Kepo sebagai narator, atau tokoh yang sedang memberi dialog di balon kata).

@@ -827,10 +827,11 @@
         const nama = svg._nama + (svg.closest('[id]') ? ' @' + svg.closest('[id]').id : '');
         if (!svg._hidup) masalah.push(`${nama}: belum diberi Karakter.hidup()`);
         if (['orang', 'bebek'].includes(svg._nama)) return;
-        const t = [...svg._aksi].sort((a, b) => a - b);
+        // _rentang = [mulai, selesai] tokoh tampil (diisi sutradara.js); tanpa itu: seluruh video
+        const [r0, r1] = svg._rentang || [0, durasi ?? (window.__durasi || Math.max(0, ...svg._aksi))];
+        const t = svg._aksi.filter((x) => x >= r0 && x <= r1).sort((a, b) => a - b);
         if (!t.length) { masalah.push(`${nama}: tidak punya gestur sama sekali`); return; }
-        const akhir = durasi ?? (window.__durasi || t[t.length - 1]);
-        [0, ...t, akhir].reduce((a, b) => { if (b - a > batas) masalah.push(`${nama}: ${a.toFixed(1)}–${b.toFixed(1)} dtk tanpa gestur`); return b; });
+        [r0, ...t, r1].reduce((a, b) => { if (b - a > batas) masalah.push(`${nama}: ${a.toFixed(1)}–${b.toFixed(1)} dtk tanpa gestur`); return b; });
       });
       return masalah;
     },

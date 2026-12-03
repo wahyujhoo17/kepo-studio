@@ -1,0 +1,183 @@
+# Format adegan (`video.js` + `sutradara.js`)
+
+Video ditulis sebagai **data**, bukan kode animasi. Kamu mengisi `window.VIDEO`
+di `video.js`; `assets/sutradara.js` mengubahnya menjadi set, pemeran, kamera,
+teks, dan akting. Aturan gaya dijamin oleh kode, jadi hasilnya sama rapinya
+siapa pun agent yang menulis:
+
+- tiap tokoh selalu hidup (napas, kedip, goyang) dan **tidak pernah diam lebih
+  dari ±4,5 detik**: celah diisi gestur kecil otomatis;
+- teks label/angka harus ada di transkrip (kata yang diucapkan), kalau tidak,
+  render berhenti dengan pesan galat;
+- kamera tidak pernah keluar dari set; tokoh tidak terpotong tepi layar;
+- teks selalu di dalam pandangan kamera, **di tempat kosong** (tidak menutupi
+  tokoh, tidak menumpuk), dengan ukuran tetap di layar walau kamera zoom;
+- satu ide sekali tampil: teks lama keluar saat teks baru muncul;
+- set dipasang berdampingan supaya whip-pan mulus; ukuran tokoh, posisi di balik
+  meja, dan bayangan kaki diatur per set.
+
+Contoh lengkap yang bisa dijalankan: `assets/video.js`.
+
+## Kerangka
+
+```js
+window.VIDEO = {
+  naskah: `…teks narasi lengkap…`,          // untuk timing sketsa sebelum audio ada
+  logo: { teks: 'KEPO', pada: 'frasa' },    // opsional: logo pembuka sesudah hook ({ src: 'logo.png' } juga bisa)
+  adegan: [ { …adegan 1… }, { …adegan 2… } ],
+  ekstra(api) { … },                         // opsional: kode GSAP khusus (lihat bagian Batas)
+};
+```
+
+Waktu **selalu** berupa frasa yang diucapkan (`'joki skripsi'`), bukan detik.
+Frasa dicari di transkrip; kalau muncul lebih dari sekali, pakai objek
+`{ frasa: 'server', ke: 2 }`. Geser waktu dengan `geser: -0.2` (detik). Angka
+detik (`t: 12.4`) hanya untuk hal yang tidak terikat ucapan.
+
+## Adegan
+
+| Kunci | Isi |
+|---|---|
+| `set` | nama set dari `dunia.js`: `belajar`, `klinik`, `server`, `infografis`, `malam`, `jalan`, `toko`, `cina-kuno`, `konsep`, `diagram` (atau set baru di `Dunia.SET`) |
+| `opsi` | opsi set, mis. `{ waktu: 'senja' }` (jalan), `{ warna: '#4B2C8C' }` (konsep, diagram), `{ seed: 4 }` |
+| `mulai` | frasa saat adegan dimulai. Adegan pertama selalu 0 |
+| `masuk` | cara masuk: `'whip'` (default, pan cepat + motion blur), `'potong'`, `'sapuan'`, `'iris'`, `'panel'` (untuk ganti bab atau ganti tema) |
+| `transisi` | opsi transisi warna, mis. `{ warna: '#B23A30' }` |
+| `kamera` | framing awal adegan (default `'lebar'`) |
+| `tokoh` | pemeran di adegan ini: `{ bima: {…}, kepo: {…} }` |
+| `bicara` | tokoh yang mulutnya ikut narasi sepanjang adegan (mis. Kepo sebagai narator) |
+| `ketukan` | daftar momen yang diikat ke frasa (lihat di bawah) |
+| `ekstra(api)` | kode khusus untuk adegan ini |
+
+### Tokoh
+
+Kunci = nama pemeran (`bima`, `kirana`, `kepo`, `bebek`, `makhluk`, `orang`).
+Pemeran yang sama dua kali: `bima2: { pemeran: 'bima', … }`.
+
+| Kunci | Isi |
+|---|---|
+| `posisi` | `'kiri'`, `'tengah'`, `'kanan'`, `'kiri-jauh'`, `'kanan-jauh'`, angka 0–1 (× lebar), atau `'ots'` (tampak belakang besar di depan, over-the-shoulder). Tanpa `posisi`: 1 tokoh di tengah, 2 kiri–kanan, 3 kiri–tengah–kanan |
+| `kostum`, `topi`, `warna` | kostum sesuai topik (`cina-kuno`, `dokter`, …), lihat `references/karakter.md` |
+| `ekspresi` | ekspresi awal |
+| `cermin` | hadap kiri. Default: tokoh di separuh kanan otomatis menghadap ke tengah |
+| `skala`, `tinggi` | ubah ukuran (`skala: 1.2`), atau tinggi pasti (pecahan layar ≤ 2, atau px) |
+| `bentuk`, `label`, `y` | untuk `makhluk` (benda berwajah melayang; `y` = pecahan tinggi) |
+
+Di set bermeja (`belajar`, `klinik`, `malam`, `toko`, `cina-kuno`) manusia
+otomatis berada di balik meja; Kepo dan bebek berdiri di atas meja. Di set lain
+semua berdiri di lantai dengan bayangan kaki.
+
+## Ketukan
+
+Satu ketukan = satu baris storyboard: **frasa → kamera → aksi tiap tokoh →
+teks**.
+
+```js
+{ frasa: 'panas', kamera: 'dekat:bima',
+  bima: { aksi: 'kaget', ekspresi: 'kaget' },
+  label: { kata: 'panas', aksen: true }, coretan: 'bima' }
+```
+
+### Kamera
+
+| Nilai | Hasil |
+|---|---|
+| `'lebar'` | seluruh set |
+| `'medium:bima'` | setengah badan, kepala utuh |
+| `'dekat:bima'` | wajah |
+| `'medium:kirana,kepo'` | dua tokoh dalam satu bingkai |
+| `'titik:meja'` | titik penting set (`set.titik`), mis. `titik:layar`, `titik:gerbang` |
+| `{ x, y, z }` | pecahan set + zoom |
+| `{ ke: 'dekat:bima', potong: true }` / `{ ke: …, durasi: 2.5 }` | pindah instan / dorong pelan |
+
+Kamera bergerak sedikit **sebelum** frasa (0,15 dtk) supaya tiba tepat saat
+kata diucapkan.
+
+### Aksi tokoh
+
+Tulis `<nama tokoh>: nilai`. Nilai berupa teks (`'angguk'`, `'lihat:kanan'`),
+objek (`{ aksi, ekspresi, geser, durasi }`), atau daftar beberapa aksi.
+
+- **Gestur:** `angguk`, `geleng`, `lihat:arah`, `miring`, `condong:arah`,
+  `garukKepala`, `tepukJidat`, `angkatBahu`, `tegas`, `kaget`, `lompat`,
+  `gemetar`, `lambai`
+- **Pose:** `tunjuk`, `tunjukAtas`, `sorak`, `panik`, `pegang`, `pinggang`, `diam`
+- **Pindah:** `{ aksi: 'jalan', ke: 'kanan' }`, `{ aksi: 'masuk', dari: 'kiri' }`
+  (tokoh tersembunyi sampai berjalan masuk), `{ aksi: 'keluar', ke: 'kanan' }`
+- **Ekspresi saja:** `{ ekspresi: 'aha' }`
+
+Pilih gestur dari isi kalimat (tabel di `references/karakter.md` bagian
+Akting). Gestur pengisi otomatis hanya jaring pengaman, bukan pengganti.
+
+### Siapa bicara
+
+`bicara: 'kepo'` di ketukan → mulut Kepo ikut suku kata mulai frasa itu sampai
+ketukan lain mengganti pembicara (`bicara: false` = diam). Di tingkat adegan
+berlaku sepanjang adegan.
+
+### Teks dan komponen
+
+Tanpa `di`, tempat dipilih otomatis: di atas kepala tokoh yang beraksi (bila
+muat), lalu sudut kosong lain. `di` boleh nama tokoh, `'atas'`, `'bawah'`,
+`'tengah'`, `'kiri'`, `'kanan'`, `'kiri-atas'`, `'kanan-atas'`, `'kiri-bawah'`,
+`'kanan-bawah'`, atau `{ x, y }` (pecahan pandangan kamera). Tambah
+`tetap: true` agar teks tidak dibersihkan oleh teks berikutnya.
+
+| Kunci | Bentuk | Catatan |
+|---|---|---|
+| `label` | `'kata'` / `{ kata, aksen, gaya, teks }` | **harus persis diucapkan**; muncul pada kata itu. `teks` hanya untuk beda huruf besar/kecil |
+| `angka` | `'24 jam'` / `{ kata, warna, ukuran }` | angka besar, juga harus diucapkan |
+| `kartu` | `{ judul, isi, warna }` | kartu istilah |
+| `poin` | `{ judul, poin: [...], kata: [...] }` | tiap poin muncul pada frasa di `kata` |
+| `balon` | `'teks'` / `{ teks, dari: 'kirana' }` | dialog tokoh, ekor menunjuk ke tokoh |
+| `lencana` | `'hati'` / `['hati', { ikon: 'tengkorak', coret: true }]` | ikon dalam lingkaran, satu baris |
+| `batang` | `{ nilai: 70, label }` | batang persen yang terisi |
+| `papan` | `'TEKS'` / `{ teks, x }` | papan di dalam dunia, berdiri di lantai |
+| `coretan` | `'bima'` | coretan stres di atas kepala |
+| `sumber` | `'SUMBER: WHO, 2024'` | label sumber di pojok layar sampai adegan selesai |
+| `cta` | `true` / `{ share, subscribe, sudah }` | tombol share/subscribe di akhir |
+
+Teks juga boleh punya `frasa` sendiri bila muncul pada kata yang berbeda dari
+ketukannya.
+
+## Alur: sketsa dulu, suara kemudian
+
+1. Tulis `naskah` dan `adegan` → buka `index.html` (atau render foto). Tanpa
+   `transcript.js`, sutradara membuat **transkrip perkiraan** dari `naskah`,
+   jadi semua waktu sudah masuk akal. Tunjukkan sketsa ke user **sebelum**
+   memakai kredit suara.
+2. Setelah voice-over dan `transcript.js` ada, berkas yang sama langsung
+   memakai waktu asli. Tidak ada yang perlu ditulis ulang.
+3. Perbaiki semua peringatan: `?debug=1` di browser menampilkan
+   `window.__peringatan` (kunci salah ketik, aksi tak dikenal, tempat tak
+   dikenal) dan `Karakter.laporAkting()`.
+
+Galat yang menghentikan render: set atau pemeran tak dikenal, frasa tidak ada
+di transkrip, adegan yang `mulai`-nya tidak berurutan.
+
+## Batas dan `ekstra`
+
+Format ini mencakup hampir semua adegan explainer. Untuk yang tidak bisa
+(mozaik panel, koran, sisipan, pola latar, gerak benda khusus), tulis kode di
+`ekstra(api)` milik adegan atau milik VIDEO:
+
+```js
+ekstra(api) {
+  // api: { tl, W, H, kapan, dunia, layar, adegan, set, tokoh: { bima: svg }, sorot(spek, t, dur) }
+  const t = api.kapan('koran pagi');
+  const k = Komponen.koran(api.set.dekat, { x: api.W / 2, y: api.H * 0.7, judul: 'JUDUL LUCU' });
+  Komponen.munculDari(api.tl, k, t, 'bawah');
+}
+```
+
+Bila pola `ekstra` yang sama dipakai di dua video, jadikan kunci baru di
+`sutradara.js` supaya agent berikutnya cukup menulis data.
+
+## Set baru
+
+Set baru di `dunia.js` otomatis bisa dipakai. Tambahkan baris di
+`Sutradara.PANGGUNG` bila tokohnya berdiri di balik meja:
+`'mesir-kuno': { mode: 'meja', tinggi: [0.72, 0.46], f: [0.62, 0.72] }` (pasangan
+`[lanskap, potret]`; `f` = bagian tubuh di atas garis meja; `dasar` = nama titik
+garis lain, mis. `'layar'`; `pusat`/`jarak` = letak slot × lebar layar). Lalu
+render foto potret dan lanskap untuk mengecek.
