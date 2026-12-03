@@ -4,19 +4,28 @@
 <meta charset="utf-8">
 <title>Contoh adegan — kepo-studio</title>
 <!--
-  Tiga adegan acuan kualitas (16:9). Buka dengan ?adegan=1, 2, atau 3.
-  1 = infografis kerumunan · 2 = tokoh di meja belajar (depth of field) · 3 = over-the-shoulder di klinik
-  Foto: node ../scripts/render.mjs contoh-adegan.html?adegan=2 --foto 0
+  Adegan acuan kualitas. Buka dengan ?adegan=N (tambah &potret=1 untuk 9:16 pada adegan 5–7, 12).
+   1 infografis kerumunan        2 tokoh di meja belajar (DoF)      3 over-the-shoulder di klinik
+   4 konsep: benda berwajah + kartu istilah + lingkaran ikon + label sumber
+   5 jalan: balon kata + tunjuk + papan di dalam dunia               6 malam: panik + cahaya laptop + coretan
+   7 toko: konter kasir                                              8 diagram: batang persen + lencana + kartu poin
+   9 mozaik panel (tiap panel berisi set)                            10 koran sudut pandang orang pertama
+  11 transisi: sapuan warna, iris, panel geser, logo pembuka, CTA   (animasi, foto di beberapa detik)
+  12 akting: gerak hidup + gestur mengikuti ketukan narasi           (animasi)
+  13 tema topik: Cina kuno (kostum + set senada)                      14 lembar kostum & topi
+  Foto: node ../scripts/render.mjs "contoh-adegan.html?adegan=5" --foto 0
+  Animasi: node ../scripts/render.mjs "contoh-adegan.html?adegan=12" out/akting.mp4
 -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;700;800&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="karakter.js"></script>
 <script src="dunia.js"></script>
+<script src="komponen.js"></script>
 <style>
   :root { --aksen: #FF6B2C; --tinta: #1B2240; }
   html, body { margin: 0; background: #000; }
-  #dunia { position: relative; width: 1920px; height: 1080px; overflow: hidden; font-family: 'Plus Jakarta Sans', sans-serif; }
+  #dunia { position: relative; overflow: hidden; font-family: 'Plus Jakarta Sans', sans-serif; }
   .stat { position: absolute; left: 0; right: 0; text-align: center; color: #F4F5F7; z-index: 10; }
   .stat-besar { top: 120px; font-weight: 800; font-size: 150px; letter-spacing: -.02em; text-shadow: 0 6px 30px rgba(0,0,0,.35); }
   .stat-baris { font-weight: 300; font-size: 50px; letter-spacing: .16em; line-height: 1.45; text-shadow: 0 4px 20px rgba(0,0,0,.5); }
@@ -27,8 +36,23 @@
 <body>
 <div id="dunia"></div>
 <script>
-const adegan = new URLSearchParams(location.search).get('adegan') || '2';
+const Q = new URLSearchParams(location.search);
+const adegan = Q.get('adegan') || '2';
+const POTRET = Q.has('potret');
+const W = POTRET ? 1080 : 1920, H = POTRET ? 1920 : 1080;
 const dunia = document.getElementById('dunia');
+dunia.style.width = W + 'px'; dunia.style.height = H + 'px';
+const tl = gsap.timeline({ paused: true });
+let DURASI = null;   // adegan animasi mengisi ini
+
+/** Tokoh berdiri: kaki di (x, lantai). Manusia & Kepo menapak di 97% tinggi kotaknya. */
+function berdiri(tempat, nama, x, lantai, tinggi, opsi = {}) {
+  const rasio = Karakter.PEMERAN[nama].rasio;
+  Dunia.bayangan(tempat, x, lantai, tinggi / rasio * 0.85, 0.32);
+  const k = Karakter.pasang(tempat, nama, { tinggi, ...opsi });
+  k.style.left = x - tinggi / rasio / 2 + 'px'; k.style.top = lantai - tinggi * 0.97 + 'px';
+  return k;
+}
 
 if (adegan === '1') {
   Dunia.pasang(dunia, 'infografis', { blur: { belakang: 0 } });
@@ -53,7 +77,144 @@ if (adegan === '3') {
   const b = Karakter.pasang(set.depanSubjek, 'bima', { tinggi: 1400, belakang: true, warna: { baju: '#2E3550' } });
   b.style.left = '214px'; b.style.top = '170px';
 }
-window.__ukuran = { w: 1920, h: 1080 };
+
+if (adegan === '4') {   // konsep
+  const set = Dunia.pasang(dunia, 'konsep', { warna: '#4B2C8C' });
+  const c = set.titik.tengah, u = 520;
+  const sel = Karakter.pasang(set.subjek, 'makhluk', { tinggi: u, bentuk: 'sel', label: 'NEURON', warna: { badan: '#F2B33D' }, ekspresi: 'senang' });
+  sel.style.left = c.x - u / 2 + 'px'; sel.style.top = c.y - u * 0.52 + 'px';
+  Komponen.lingkaranIkon(set.subjek, { x: c.x, y: c.y, radius: 470, pipih: 0.78, ukuran: 140, warna: '#2E7D74',
+    ikon: ['buku', 'otak', { ikon: 'not', warna: '#E0524A' }, 'dna', { ikon: 'lampu', warna: '#F2B33D', warnaIkon: '#4B2C8C' }] });
+  Komponen.kartuIstilah(set.subjek, { x: 1580, y: 900, judul: 'NEOKORTEKS', isi: 'Bagian otak untuk berpikir', warna: '#E0524A' });
+  Komponen.labelSumber(dunia, { teks: 'SUMBER: CONTOH, 2024' });
+}
+
+if (adegan === '5') {   // jalan
+  const set = Dunia.pasang(dunia, 'jalan', { seed: 4, w: W, h: H });
+  const L = set.titik.lantai.y, P = POTRET;
+  Komponen.papan(set.subjek, { x: P ? W * 0.5 : W * 0.9, y: L - 40, teks: 'RUMAH INI<br>DIJUAL', lebar: P ? 240 : 280, tiang: P ? 700 : 180 });
+  const bima = berdiri(set.subjek, 'bima', P ? W * 0.27 : W * 0.3, L, P ? H * 0.4 : H * 0.66, { ekspresi: 'kaget' });
+  Karakter.pose(bima, 'panik');
+  const kirana = berdiri(set.subjek, 'kirana', P ? W * 0.73 : W * 0.66, L + 10, P ? H * 0.39 : H * 0.64, { ekspresi: 'senang', cermin: true });
+  Karakter.pose(kirana, 'tunjuk');
+  berdiri(set.subjek, 'bebek', P ? W * 0.52 : W * 0.48, L + 20, P ? 70 : 80, { cermin: true });
+  Komponen.balonKata(set.subjek, { x: P ? W * 0.62 : W * 0.66, y: P ? H * 0.34 : H * 0.16, teks: 'Joki ujian juga ada?!', ekor: 'bawah-kanan', ukuran: P ? 40 : 46 });
+}
+
+if (adegan === '6') {   // malam
+  const set = Dunia.pasang(dunia, 'malam', { seed: 9, w: W, h: H });
+  const s = set.titik.subjek, tb = POTRET ? H * 0.56 : H * 0.8;
+  const bima = Karakter.pasang(set.subjek, 'bima', { tinggi: tb, ekspresi: 'kaget' });
+  bima.style.left = s.x - tb * 0.3 + 'px'; bima.style.top = set.titik.layar.y - tb * 0.6 + 'px';
+  Karakter.pose(bima, 'panik');
+  Komponen.coretan(set.subjek, { x: s.x + tb * 0.36, y: set.titik.layar.y - tb * 0.44, w: tb * 0.2, h: tb * 0.15, warna: '#E0524A', seed: 7 });
+}
+
+if (adegan === '7') {   // toko
+  const set = Dunia.pasang(dunia, 'toko', { seed: 2, w: W, h: H });
+  const s = set.titik.subjek, tk = POTRET ? H * 0.55 : H * 0.88;
+  const k = Karakter.pasang(set.subjek, 'kirana', { tinggi: tk, ekspresi: 'senang', warna: { baju: '#2E7D74', aksen: '#F2B33D' } });
+  k.style.left = s.x - tk * 0.3 + 'px'; k.style.top = set.titik.meja.y - tk * 0.66 + 'px';
+  Karakter.pose(k, 'pegang');
+  Komponen.balonKata(set.subjek, { x: s.x + tk * 0.1, y: set.titik.meja.y - tk * 0.78, teks: 'Mau sekalian\npulsanya, Kak?', ekor: 'bawah-kiri', ukuran: POTRET ? 38 : 42 });
+}
+
+if (adegan === '8') {   // diagram
+  const set = Dunia.pasang(dunia, 'diagram', { warna: '#2F6FB2' });
+  const b = Komponen.batangPersen(set.subjek, { x: 960, y: 250, nilai: 70, lebar: 1100, label: 'PENGARUH GENETIK' });
+  const otak = Karakter.pasang(set.subjek, 'makhluk', { tinggi: 360, bentuk: 'otak', warna: { badan: '#F29BB0' }, ekspresi: 'aha' });
+  otak.style.left = '220px'; otak.style.top = '470px';
+  [['hp', '#3D4A6B', true], ['buku', '#2E7D74'], ['hati', '#F2B33D'], ['tunas', '#5DBB63']].forEach(([ikon, warna, coret], i) =>
+    Komponen.lencana(set.subjek, { x: 700 + i * 160, y: 660, ukuran: 140, ikon, warna, coret }));
+  Komponen.kartuPoin(set.subjek, { x: 1600, y: 680, lebar: 500, judul: 'Yang bisa diubah:', poin: ['Kebiasaan belajar', 'Tidur cukup', 'Lingkungan'] });
+  Komponen.labelSumber(dunia, { teks: 'SUMBER: CONTOH, 2024' });
+}
+
+if (adegan === '9') {   // mozaik
+  const panel = Komponen.mozaik(dunia, { x: 0, y: 0, w: W, h: H, susunan: [[0, 0, 0.5, 1], [0.5, 0, 0.5, 0.5], [0.5, 0.5, 0.5, 0.5]] });
+  const a = Dunia.pasang(panel[0], 'belajar', { w: panel[0].lebar, h: panel[0].tinggi, seed: 3 });
+  const ka = Karakter.pasang(a.subjek, 'kirana', { tinggi: panel[0].tinggi * 0.9, ekspresi: 'senang' });
+  ka.style.left = panel[0].lebar * 0.42 - panel[0].tinggi * 0.27 + 'px'; ka.style.top = panel[0].tinggi * 0.16 + 'px';
+  const b = Dunia.pasang(panel[1], 'jalan', { w: panel[1].lebar, h: panel[1].tinggi, seed: 6, waktu: 'senja' });
+  berdiri(b.subjek, 'bima', panel[1].lebar * 0.4, b.titik.lantai.y, panel[1].tinggi * 0.7, { ekspresi: 'bingung' });
+  const c = Dunia.pasang(panel[2], 'konsep', { w: panel[2].lebar, h: panel[2].tinggi, warna: '#2E7D74' });
+  const v = Karakter.pasang(c.subjek, 'makhluk', { tinggi: panel[2].tinggi * 0.62, bentuk: 'virus', warna: { badan: '#9BD36A' }, ekspresi: 'kesal' });
+  v.style.left = panel[2].lebar / 2 - panel[2].tinggi * 0.31 + 'px'; v.style.top = panel[2].tinggi * 0.16 + 'px';
+}
+
+if (adegan === '10') {   // koran (POV)
+  const set = Dunia.pasang(dunia, 'belajar', { seed: 11, blur: { belakang: 10 } });
+  Komponen.koran(set.dekat, { x: 960, y: 640, w: 1500, judul: 'JOKI UJIAN\nMAKIN LARIS' });   // lapis-dekat: di depan meja
+}
+
+if (adegan === '11') {   // transisi + logo + CTA (animasi)
+  const set = Dunia.pasang(dunia, 'jalan', { seed: 4, waktu: 'senja' });
+  berdiri(set.subjek, 'kepo', 960, set.titik.lantai.y, 380, { ekspresi: 'senang' });
+  Komponen.sapuanWarna(tl, dunia, 0.3);
+  Komponen.iris(tl, dunia, 1.6, { warna: '#4B2C8C' });
+  Komponen.panelGeser(tl, dunia, 3.0);
+  Komponen.logoPembuka(tl, dunia, 4.3, { teks: 'KEPO STUDIO' });
+  Komponen.ctaSubscribe(tl, set.subjek, 6.3, { x: 960, y: 260 });
+  DURASI = 8.5;
+}
+
+if (adegan === '12') {   // akting (animasi): tokoh selalu bergerak sesuai ketukan narasi
+  const set = Dunia.pasang(dunia, 'belajar', { seed: 11, w: W, h: H });
+  const tb = POTRET ? H * 0.6 : H * 0.86, D = 12;
+  const bima = Karakter.pasang(set.subjek, 'bima', { tinggi: tb, ekspresi: 'senang' });
+  bima.style.left = (POTRET ? W * 0.47 : W * 0.33) - tb * 0.3 + 'px'; bima.style.top = (POTRET ? H * 0.22 : H * 0.12) + 'px';
+  const tk = POTRET ? H * 0.12 : H * 0.24, meja = set.titik.meja.y;
+  const kepo = Karakter.pasang(set.el.querySelector('.lapis-meja'), 'kepo', { tinggi: tk, ekspresi: 'senang' });
+  kepo.style.cssText += `;position:absolute;left:${(POTRET ? W * 0.3 : W * 0.78) - tk * 0.435}px;top:${meja - tk * 0.97}px`;
+  Karakter.hidup(tl, bima, D);
+  Karakter.hidup(tl, kepo, D, { seed: 5 });
+  Karakter.bicara(tl, bima, 0.4, 3.2);
+  Karakter.akting(tl, bima, [
+    { t: 0.4, aksi: 'lihat:kanan' }, { t: 1.0, aksi: 'tunjuk' }, { t: 2.2, aksi: 'angguk' },
+    { t: 3.0, aksi: 'diam' }, { t: 3.2, aksi: 'garukKepala', durasi: 1.5 }, { t: 4.9, aksi: 'kaget' },
+    { t: 6.2, aksi: 'tepukJidat' }, { t: 7.6, aksi: 'angkatBahu' }, { t: 8.8, aksi: 'lompat' }, { t: 10.2, aksi: 'geleng' },
+    { t: 11.0, aksi: 'lihat:depan', ekspresi: 'senang' },
+  ]);
+  Karakter.jalan(tl, kepo, 0.6, { dari: 260, ke: 0, durasi: 1.6 });
+  Karakter.akting(tl, kepo, [{ t: 2.4, aksi: 'lambai' }, { t: 4.9, aksi: 'kaget' }, { t: 8.8, aksi: 'lompat' }, { t: 10.4, aksi: 'tegas' }]);
+  DURASI = D;
+  window.__lapor = Karakter.laporAkting(D);
+}
+
+if (adegan === '13') {   // tema topik: Cina kuno — kostum + set yang senada
+  const set = Dunia.pasang(dunia, 'cina-kuno', { seed: 8, w: W, h: H });
+  const L = set.titik.meja.y, P = POTRET;
+  const tb = P ? H * 0.46 : H * 0.7;
+  const bima = Karakter.pasang(set.subjek, 'bima', { tinggi: tb, kostum: 'cina-kuno', ekspresi: 'aha' });
+  bima.style.left = (P ? W * 0.3 : W * 0.24) - tb * 0.3 + 'px'; bima.style.top = L - tb * (P ? 0.74 : 0.62) + 'px';
+  Karakter.pose(bima, 'tunjukAtas');
+  const tk = P ? H * 0.36 : H * 0.56;
+  const kirana = Karakter.pasang(set.subjek, 'kirana', { tinggi: tk, kostum: 'cina-kuno', topi: 'sanggul', warna: { baju: '#2F6E64', aksen: '#E3B04B' }, ekspresi: 'senang', cermin: true });
+  kirana.style.left = (P ? W * 0.72 : W * 0.47) - tk * 0.3 + 'px'; kirana.style.top = L - tk * (P ? 0.74 : 0.62) + 'px';
+  Komponen.kartuIstilah(set.subjek, { x: P ? W * 0.5 : W * 0.75, y: P ? H * 0.12 : H * 0.12, judul: 'DINASTI TANG', isi: '618–907 M', warna: '#B23A30' });
+  Dunia.hidupkan(tl, set, 4); Karakter.hidup(tl, bima, 4); Karakter.hidup(tl, kirana, 4);
+  DURASI = 4;
+}
+
+if (adegan === '14') {   // lembar kostum: setiap kostum bawaan + topi di Kepo & makhluk
+  Dunia.pasang(dunia, 'diagram', { warna: '#3B4A63' });
+  const daftar = Object.keys(Karakter.KOSTUM), kol = 6, lw = W / kol, th = H * 0.36;
+  daftar.forEach((nama, i) => {
+    const x = (i % kol) * lw + lw / 2, y = Math.floor(i / kol) * (H * 0.52) + H * 0.04;
+    const k = Karakter.pasang(dunia, i % 2 ? 'kirana' : 'bima', { tinggi: th, kostum: nama });
+    k.style.left = x - th * 0.3 + 'px'; k.style.top = y + 'px';
+    dunia.insertAdjacentHTML('beforeend', `<div class="stat" style="left:${x - lw / 2}px;right:auto;width:${lw}px;top:${y + th + 6}px;font:800 26px 'Plus Jakarta Sans';letter-spacing:.06em">${nama.toUpperCase()}</div>`);
+  });
+  const t = H * 0.26, x = (kol - 0.5) * lw;   // topi juga untuk Kepo & benda berwajah
+  const kp = Karakter.pasang(dunia, 'kepo', { tinggi: t, topi: 'mahkota' }); kp.style.left = x - t * 0.8 + 'px'; kp.style.top = H * 0.62 + 'px';
+  const mk = Karakter.pasang(dunia, 'makhluk', { tinggi: t * 0.7, topi: 'koki', warna: { badan: '#F29BB0' } }); mk.style.left = x - t * 0.14 + 'px'; mk.style.top = H * 0.7 + 'px';
+}
+
+window.__ukuran = { w: W, h: H };
+window.__durasi = DURASI || 0.1;
+if (DURASI) tl.set({}, {}, DURASI);
+window.__seek = (t) => { tl.seek(t, false); };
+tl.seek(0);
 </script>
 </body>
 </html>

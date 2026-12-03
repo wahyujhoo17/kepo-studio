@@ -1,128 +1,199 @@
 # Kepo Studio
 
-**Skill untuk AI agent (Claude Code, Gemini/Antigravity, Codex, dan agent lain yang
-mendukung format Agent Skills) untuk memproduksi video explainer animasi 2D
-berbahasa Indonesia yang konsisten dari video ke video.**
+**A skill for AI agents (Claude Code, Codex, Cursor, Gemini CLI, Antigravity and
+any agent that supports the Agent Skills format) that produces 2D animated
+explainer videos that stay consistent from one video to the next, in any
+language.**
 
-Judul berupa pertanyaan unik → naskah santai & lucu → voice-over ElevenLabs →
-animasi 2D dengan pemeran tetap → teks di layar persis sesuai ucapan → MP4.
+Curious question as the title → casual, funny script → ElevenLabs voice-over →
+2D animation with a fixed cast → on-screen text that matches the speech word for
+word → MP4.
 
 <p>
-  <img src="docs/adegan-1.png" width="32%" alt="Adegan infografis: kerumunan figur dengan satu figur disorot">
-  <img src="docs/adegan-2.png" width="32%" alt="Adegan medium close-up: tokoh di meja belajar dengan latar buram">
-  <img src="docs/adegan-3.png" width="32%" alt="Adegan over-the-shoulder di ruang periksa">
+  <img src="docs/adegan-1.png" width="32%" alt="Infographic shot: a crowd of figures with one highlighted">
+  <img src="docs/adegan-2.png" width="32%" alt="Medium close-up: a character at a study desk with a blurred background">
+  <img src="docs/adegan-3.png" width="32%" alt="Over-the-shoulder shot in an exam room">
 </p>
 <p>
-  <img src="docs/pemeran.png" width="560" alt="Pemeran default: Bima, Kepo, Kirana, Si Bebek, figur kerumunan">
-  <img src="docs/demo.gif" width="180" alt="Contoh animasi 9:16 dari template: whip-pan antar set">
+  <img src="docs/pemeran.png" width="560" alt="Default cast: Bima, Kepo, Kirana, the Duck, crowd figures">
+  <img src="docs/demo.gif" width="180" alt="9:16 animation from the template: whip-pan between sets">
 </p>
 
-Tiap adegan adalah **set berlapis**: latar dan latar depan buram, subjek tajam,
-vinyet, cahaya lembut, tokoh chibi. Framing-nya sinematik (medium close-up,
-over-the-shoulder, infografis kerumunan).
+Every scene is a **layered set**: blurred background and foreground, a sharp
+subject, vignette, soft light and chibi characters. The framing is cinematic
+(medium close-up, over-the-shoulder, crowd infographic), with one camera that
+moves through the world instead of slides cutting to black.
 
-## Kenapa skill ini
+## Any language
 
-Kalau tiap video dibuat dari prompt yang berbeda, hasilnya juga berbeda-beda:
-karakter berubah bentuk, warna melenceng, gaya narasi bergeser. Skill ini
-mengunci semuanya dalam satu paket — buku gaya, pemeran, template animasi, dan
-alat render — sehingga agent mana pun menghasilkan video yang terasa dari studio
-yang sama.
+The video language is a single setting in your channel profile. Indonesian is
+the default, but the skill writes the script, the on-screen text, the term
+cards and the voice-over in whatever language you choose: English, Spanish,
+Japanese, Arabic, and so on.
 
-Identitas channel Anda (nama, warna, logo, suara narator, maskot) disimpan di
-**satu berkas profil** di folder konten Anda, bukan di dalam skill. Jadi satu
-skill bisa dipakai banyak channel, masing-masing tetap khas.
+- The script rules (hook, structure, humour, pacing) are about tone and rhythm,
+  not about one language. Speaking-rate tables cover many languages.
+- Mouth movement and word timing work for languages with or without spaces
+  between words (Latin scripts, CJK, Thai, Hangul).
+- Non-Latin scripts use the matching Noto font; right-to-left languages are
+  supported.
+- Voice-over uses ElevenLabs multilingual voices.
 
-## Isi
+## Characters that act, dressed for the topic
+
+The cast never freezes. While the narrator speaks, characters breathe, blink,
+shift their weight, nod on stressed words and react to each sentence: scratching
+their head at a question, slapping their forehead at a mistake, jumping at an
+"aha". Gestures are pinned to the exact word in the transcript, so the acting
+follows the narration second by second.
+
+<p>
+  <img src="docs/akting.gif" width="420" alt="Characters acting in sync with the narration: nod, shrug, surprise, walk">
+</p>
+
+When the video talks about a time, place or profession, the whole world changes
+with it. A segment on ancient China puts the cast in Tang-style robes and hats,
+in a palace hall with red pillars, lanterns and a moon gate. Ancient Egypt,
+Rome, royalty, Nusantara, doctor, scientist, chef, worker, astronaut and cowboy
+costumes are built in. New themes follow the same recipe: costume + hat + set +
+props in a matching palette.
+
+<p>
+  <img src="docs/tema.png" width="49%" alt="Themed scene: characters in ancient Chinese costume in a palace hall">
+  <img src="docs/kostum.png" width="49%" alt="Costume sheet: all built-in costumes and hats">
+</p>
+
+## Explainer toolkit
+
+Ready-made components for explaining things: speech balloons, term cards,
+bullet cards, icon badges (crossed out for "don't"), a ring of icons around a
+subject, percentage bars, zoom insets, mosaic panels, a newspaper held to the
+camera, in-world signs, stress scribbles, source labels, colour-wipe and iris
+transitions, a logo sting and a subscribe call to action.
+
+<p>
+  <img src="docs/komponen.png" width="640" alt="Components: concept scene, street scene, night scene, diagram">
+</p>
+
+## Why this skill
+
+If every video comes from a different prompt, every video looks different:
+characters change shape, colours drift, the narration style wanders. This skill
+locks it all into one package (style guide, cast, animation template and render
+tool), so any agent produces videos that feel like they come from the same
+studio.
+
+Your channel identity (name, colours, logo, narrator voice, mascot, language)
+lives in **one profile file** in your content folder, not in the skill. One
+skill can serve many channels, each with its own look.
+
+## Contents
 
 ```
 skills/kepo-studio/
-├── SKILL.md                    # alur kerja & aturan inti (dibaca agent)
-├── profil-template.md          # salin jadi profil-channel.md milik Anda
+├── SKILL.md                    # workflow and core rules (read by the agent)
+├── profil-template.md          # copy to your own profil-channel.md
 ├── references/
-│   ├── naskah.md               # struktur cerita, suara narator, humor
-│   ├── gaya-visual.md          # set, framing, depth of field, kamera, teks
-│   ├── karakter.md             # pemeran & akting
-│   ├── audio-elevenlabs.md     # voice-over, timing per kata, musik
-│   └── qa.md                   # daftar cek sebelum dikirim
+│   ├── naskah.md               # story structure, narrator voice, humour, speaking rates
+│   ├── gaya-visual.md          # sets, topic themes, framing, camera, components, text
+│   ├── karakter.md             # cast, costumes, acting
+│   ├── audio-elevenlabs.md     # voice-over, per-word timing, music
+│   └── qa.md                   # checklist before delivery
 ├── assets/
-│   ├── template.html           # dunia + kamera + label + kontrak render
-│   ├── karakter.js             # pemeran SVG chibi (Kepo, Bima, Kirana, Si Bebek, figur)
-│   ├── dunia.js                # set berlapis + depth of field (belajar, klinik, server, infografis)
-│   ├── contoh-adegan.html      # 3 adegan acuan kualitas
-│   └── karakter-preview.html   # lembar model
+│   ├── template.html           # world + camera + labels + render contract
+│   ├── karakter.js             # chibi SVG cast, costumes & hats, acting API
+│   ├── dunia.js                # layered sets with depth of field
+│   ├── komponen.js             # explainer components, transitions, logo, CTA
+│   ├── contoh-adegan.html      # 14 reference scenes (?adegan=1…14)
+│   └── karakter-preview.html   # model sheet
 └── scripts/
-    ├── render.mjs              # HTML → MP4 / foto QA (Chrome headless + ffmpeg)
-    └── transkrip.mjs           # transkrip per kata → transcript.js
+    ├── render.mjs              # HTML → MP4 / QA stills (headless Chrome + ffmpeg)
+    └── transkrip.mjs           # per-word transcript → transcript.js
 ```
 
-## Pasang
+The file and API names are in Indonesian (the project's origin); the videos
+they produce can be in any language.
 
-Satu perintah, langsung terpasang untuk semua proyek di komputer Anda dan ke
-semua agent (Claude Code, Codex, Cursor, Gemini CLI, Antigravity, dan lainnya)
-tanpa pertanyaan:
+## Install
+
+One command installs it for every project on your machine and for every agent
+(Claude Code, Codex, Cursor, Gemini CLI, Antigravity and others), with no
+prompts:
 
 ```bash
 npx skills add wahyujhoo17/kepo-studio -g --all
 ```
 
-Untuk mengambil versi terbaru:
+To get the latest version:
 
 ```bash
 npx skills update -g
 ```
 
-### Untuk render video
+### For rendering video
 
-Render MP4 butuh Node.js 18+, Google Chrome/Chromium, dan ffmpeg, plus satu kali
-`npm install` di folder `scripts` skill. Agent akan menawarkan langkah ini
-saat pertama kali merender. Kalau mau memasangnya sendiri:
+Rendering MP4 needs Node.js 18+, Google Chrome or Chromium, and ffmpeg, plus a
+one-time `npm install` in the skill's `scripts` folder. The agent offers this
+step the first time it renders. To do it yourself:
 
 ```bash
 npm install --prefix ~/.agents/skills/kepo-studio/scripts
 ```
 
-Belum punya ffmpeg? `brew install ffmpeg` (macOS) atau `winget install Gyan.FFmpeg` (Windows).
+No ffmpeg yet? `brew install ffmpeg` (macOS), `winget install Gyan.FFmpeg`
+(Windows) or your distribution's package manager (Linux).
 
-### Pasang manual (opsional)
+### Manual install (optional)
 
 ```bash
 git clone https://github.com/wahyujhoo17/kepo-studio.git
+```
+
+```bash
 ln -s "$PWD/kepo-studio/skills/kepo-studio" ~/.claude/skills/kepo-studio
 ```
 
-## Pakai
+## Usage
 
-Cukup minta ke agent, misalnya:
+Just ask your agent, in any language, for example:
 
-> Buatkan video Reels 60 detik: "Kok server bisa nyala 24 jam nggak capek?"
+> Make a 60-second Reel: "Why can a server run 24 hours without getting tired?"
 
-Agent akan:
-1. membuat `profil-channel.md` bersama Anda (sekali saja),
-2. menulis naskah dan meminta persetujuan,
-3. membuat voice-over dengan suara channel Anda,
-4. menganimasikan dengan pemeran tetap,
-5. memeriksa hasil dengan daftar cek, lalu merender `out/video.mp4`.
+> Haz un Reel de 60 segundos: "¿Por qué un servidor puede funcionar 24 horas sin cansarse?"
 
-ElevenLabs dipakai lewat konektor/MCP ElevenLabs di agent Anda. Tidak punya
-ElevenLabs? Rekam suara sendiri lalu transkrip dengan alat apa pun yang memberi
-waktu per kata (mis. Whisper) — `transkrip.mjs` mengenali formatnya.
+The agent will:
+1. create `profil-channel.md` with you (once), including the video language,
+2. write the script, with a storyboard of shots and character actions, and ask
+   for your approval,
+3. generate the voice-over with your channel's voice,
+4. animate it with the fixed cast, in costumes and sets that fit the topic,
+5. check the result against the QA checklist, then render `out/video.mp4`.
 
-## Menyesuaikan
+ElevenLabs is used through the ElevenLabs connector/MCP in your agent. No
+ElevenLabs? Record your own voice and transcribe it with any tool that gives
+per-word timing (e.g. Whisper); `transkrip.mjs` understands that format.
 
-- **Warna, nama pemeran, logo, CTA, suara** → `profil-channel.md` Anda.
-- **Bentuk pemeran** → `assets/karakter.js` (lalu cek `karakter-preview.html`).
-- **Aturan gaya** → berkas di `references/`; naikkan `version` di `SKILL.md`.
+## Customising
 
-## Etika
+- **Colours, cast names, logo, CTA, voice, language** → your `profil-channel.md`.
+- **Cast shapes, costumes, hats** → `assets/karakter.js` (then check
+  `karakter-preview.html` and `contoh-adegan.html?adegan=14`).
+- **New sets or topic themes** → `assets/dunia.js`, following the recipe in
+  `references/gaya-visual.md`.
+- **Style rules** → files in `references/`; bump `version` in `SKILL.md`.
 
-Gaya umum explainer (pertanyaan unik + sains + humor) bebas dipakai siapa saja.
-Skill ini sengaja tidak meniru **identitas** channel mana pun — karakter, maskot,
-running gag, frasa khas, dan logo milik orang lain. Saat memberi video referensi,
-agent mempelajari ritme dan strukturnya, lalu membuat semua elemen identitas baru.
-Fakta wajib dicek dan sumbernya dicantumkan.
+## Ethics
 
-## Lisensi
+The general explainer style (curious question + science + humour) is free for
+anyone to use. This skill deliberately does not copy any channel's **identity**:
+other people's characters, mascots, running gags, catchphrases and logos. When
+you give it a reference video, the agent studies its rhythm and structure, then
+creates all identity elements from scratch. Facts must be checked and sources
+cited. Historical and cultural costumes should be respectful and accurate, with
+no stereotypes or ethnic caricature.
 
-MIT — lihat [LICENSE](LICENSE). Font Plus Jakarta Sans dimuat dari Google Fonts
-(SIL Open Font License). GSAP dimuat dari CDN dengan lisensi GSAP sendiri.
+## License
+
+MIT; see [LICENSE](LICENSE). Plus Jakarta Sans and Noto fonts are loaded from
+Google Fonts (SIL Open Font License). GSAP is loaded from a CDN under its own
+license.

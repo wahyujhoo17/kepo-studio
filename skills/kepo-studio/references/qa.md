@@ -29,17 +29,31 @@ Gabungkan jadi satu strip agar cepat diperiksa:
 
 **Gambar & gerak**
 - [ ] Tidak ada potongan/fade ke hitam; tiap pergantian adegan lewat kamera.
-- [ ] Tidak ada detik yang benar-benar diam (kamera bernapas, karakter napas,
-      dunia hidup).
+- [ ] Tidak ada detik yang benar-benar diam (kamera bernapas, tokoh hidup,
+      dunia hidup lewat `Dunia.hidupkan`).
 - [ ] Objek sesuai topik; tidak ada benda dari metafora lain.
 - [ ] Pemeran dari `karakter.js`, bentuk tidak diubah. Si Bebek muncul tepat
       sekali.
 - [ ] Hanya satu titik warna aksen per layar.
-- [ ] Logo asli hanya di end card.
+- [ ] Logo asli tidak digambar ulang (logo pembuka sesudah hook, end card).
+- [ ] Kostum dan set senada dengan topik (zaman/tempat/profesi), konsisten di
+      semua adegan dengan tema yang sama.
+
+**Akting** (bandingkan foto berurutan, atau tonton potongan 5 dtk)
+- [ ] Setiap tokoh yang tampil punya `Karakter.hidup()`: napas, kedip, goyang.
+- [ ] Setiap kalimat punya minimal satu gestur yang cocok dengan isinya, tepat
+      pada kata pemicunya (bukan di tengah kata lain).
+- [ ] Mulut bergerak mengikuti suku kata saat tokoh "berbicara", tertutup saat jeda.
+- [ ] `Karakter.laporAkting()` di konsol browser kosong (tanpa tokoh yang
+      membeku > 6 dtk atau tanpa `hidup`).
+- [ ] Gestur tidak bertumpuk: satu aksi besar per kalimat.
+
+**Bahasa**
+- [ ] Semua teks di layar (label, balon, kartu, papan, CTA) dalam bahasa video.
+- [ ] Font memuat aksaranya (tidak ada kotak kosong/tofu).
 
 **Audio & berkas**
 - [ ] Durasi video = durasi suara (+ ±0,8 dtk napas akhir).
-- [ ] Mulut karakter bergerak saat narasi, diam saat jeda.
 - [ ] `ffprobe` menunjukkan 1 stream video (1080×1920 atau 1920×1080, 30 fps)
       + 1 stream audio.
 - [ ] Konsol halaman bersih dari error (render.mjs mencetak `[halaman]`/`[konsol]`).

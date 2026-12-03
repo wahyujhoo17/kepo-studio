@@ -5,7 +5,8 @@ utuh, dengan latar dan latar depan buram, cahaya lembut, dan vinyet, lalu
 disusuri satu kamera.** Warna konkret diambil dari profil channel; di bawah
 ini nama perannya.
 
-Acuan kualitas: render `assets/contoh-adegan.html?adegan=1|2|3`. Setiap
+Acuan kualitas: render `assets/contoh-adegan.html?adegan=1…14` (1–3 set &
+framing, 4–10 set baru & komponen, 11 transisi, 12 akting, 13 tema topik, 14 kostum). Setiap
 adegan yang kamu buat harus **sekaya itu**. Karakter kecil di atas latar
 polos dianggap gagal.
 
@@ -22,9 +23,12 @@ dan properti. Jangan membuat adegan berupa benda yang melayang di warna polos.
 | Lapisan | Isi | Perlakuan |
 |---|---|---|
 | `lapis-belakang` | dinding, rak, poster, lemari, jendela | **buram 5 px**, sedikit diperbesar, parallax 0,6 |
-| `lapis-subjek` | tokoh & benda utama | **tajam** |
+| `lapis-subjek-belakang` | dekor gantung di antara dinding & tokoh (lentera) | buram tipis 1,5 px |
+| `lapis-subjek` | tokoh & benda utama (`set.subjek`) | **tajam** |
 | `lapis-meja` | meja/konter di depan tokoh | tajam, menutup badan bawah tokoh |
-| `lapis-depan-subjek` | kepala/bahu tokoh lain (over-the-shoulder) | buram 3 px, digelapkan 22% |
+| `lapis-depan-subjek` | kepala/bahu tokoh lain (OTS, `set.depanSubjek`) | buram 3 px, digelapkan 22% |
+| `lapis-sinar` | cahaya yang jatuh ke tokoh (layar laptop, lampu) | mode *screen* |
+| `lapis-dekat` | benda dipegang ke kamera: koran, HP (`set.dekat`) | tajam, di depan meja |
 | `lapis-depan` | tumpukan buku, kabel, tanaman, tepi meja | **sangat buram 12 px**, parallax 1,4 |
 | `lapis-cahaya` | vinyet radial + butiran film 6% | di atas semuanya |
 
@@ -33,6 +37,19 @@ Set bawaan:
 - `klinik`: ruang periksa teal (tirai, bingkai, jam, meja putih).
 - `server`: ruang server biru gelap (rak ber-LED, kabel beraksen).
 - `infografis`: latar abu gelap dengan kerumunan figur; satu figur disorot warna aksen.
+- `malam`: kamar malam, jendela bulan, laptop dari belakang memancarkan cahaya
+  biru ke wajah tokoh (untuk panik tengah malam, begadang, kecanduan layar).
+- `jalan`: deret rumah, tiang lampu, trotoar; `waktu: 'siang' | 'senja'`
+  (contoh sehari-hari, wawancara jalanan, perjalanan).
+- `toko`: rak produk, kulkas kaca, konter kasir (belanja, uang, harga).
+- `cina-kuno`: aula istana bertiang merah, gerbang bulan, lentera, gulungan,
+  meja pernis (contoh **tema topik**, lihat bagian 2).
+- `konsep`: cincin konsentris satu warna (`warna`) untuk metafora, ide besar,
+  benda berwajah. Latar tajam (tanpa blur).
+- `diagram`: warna datar + grid titik (`warna`) untuk mekanisme, alur, angka.
+
+Set dengan tokoh di balik meja otomatis berganti tata letak 9:16 bila set lebih
+tinggi daripada lebar (`belajar`, `malam`, `toko`, `cina-kuno`).
 
 Set baru untuk topik lain (dapur, kelas, jalan, laboratorium, dalam tubuh)
 dibuat dengan **resep yang sama**, ditambahkan ke `SET` di `dunia.js`:
@@ -43,8 +60,38 @@ dibuat dengan **resep yang sama**, ditambahkan ke `SET` di `dunia.js`:
 5. 1–2 benda latar depan.
 
 Set yang dipakai lagi taruh di skill. Set sekali pakai taruh di proyek.
+Benda yang bergerak di set beri kelas (`.lentera`, `.led`, `.jarum`) dan
+`data-o` (titik putar), lalu `Dunia.hidupkan(tl, set, DURASI)` menggerakkannya.
 
-## 2. Framing: pilih satu per kalimat
+## 2. Tema topik: kostum + set + properti yang senada
+
+Saat video membahas zaman, tempat, budaya, atau profesi tertentu, **seluruh
+dunia ikut berganti tema**, bukan hanya teksnya:
+
+| Topik | Kostum (karakter.js) | Set & properti |
+|---|---|---|
+| Tiongkok kuno | `cina-kuno` (+ `sanggul` untuk tokoh lain) | `cina-kuno`: tiang merah, lentera, gerbang bulan, teko |
+| Mesir kuno | `mesir-kuno` | buat: gurun, piramida, kuil bertiang, hieroglif abstrak |
+| Romawi/Yunani | `romawi` | buat: tiang marmer, forum, amfiteater |
+| Kerajaan | `raja` | buat: singgasana, karpet merah, bendera |
+| Nusantara | `nusantara` | buat: pendopo, gamelan, sawah |
+| Kesehatan | `dokter` | `klinik` |
+| Sains | `ilmuwan` | buat: laboratorium (labu, mikroskop) |
+| Luar angkasa | `astronot` | buat: kabin roket, bulan, bintang |
+
+Aturan:
+- **Satu tema untuk satu bagian cerita.** Kembali ke masa kini → kembali ke
+  kostum sehari-hari; pergantian tema adalah momen kamera (whip-pan atau iris).
+- **Bentuk pemeran tidak berubah**: hanya baju, topi, dan warna baju.
+- **Palet set mengikuti tema** (merah-emas untuk Tiongkok kuno, pasir-biru untuk
+  Mesir), tetapi tetap redup supaya aksen masih menonjol.
+- **Tulisan di dunia** (gulungan, papan, prasasti) berupa goresan abstrak, bukan
+  aksara asli yang bisa salah arti, kecuali memang diperiksa benar.
+- **Hormati budayanya:** pakaian dan benda sesuai zaman, tanpa stereotip atau
+  karikatur etnis. Bila ragu, cek referensi sejarah.
+- Tema baru dibuat dengan resep set di atas + entri `KOSTUM`/`TOPI` baru.
+
+## 3. Framing: pilih satu per kalimat
 
 | Shot | Kapan | Contoh |
 |---|---|---|
@@ -62,7 +109,7 @@ Set yang dipakai lagi taruh di skill. Set sekali pakai taruh di proyek.
   15% bawah dan 10% atas dikosongkan dari teks karena tertutup UI aplikasi.
 - **16:9:** tokoh di sepertiga kiri/kanan, properti beraksen di sisi lainnya.
 
-## 3. Bentuk & cahaya
+## 4. Bentuk & cahaya
 
 - **Tanpa outline.** Bentuk dibedakan warna. Garis hanya untuk detail kecil
   (alis, mulut, tali, kabel) dengan warna `tinta`.
@@ -73,7 +120,7 @@ Set yang dipakai lagi taruh di skill. Set sekali pakai taruh di proyek.
   (`Dunia.bayangan`) wajib ada. Tanpa bayangan kontak, benda tampak melayang.
 - **Vinyet + butiran** selalu menyala (otomatis dari `dunia.js`).
 
-## 4. Warna
+## 5. Warna
 
 Tiap set punya **palet redup sendiri** (cokelat hangat, teal, navy, abu
 gelap). Warna latar boleh jauh dari warna brand. Warna brand hidup di:
@@ -87,7 +134,7 @@ gelap). Warna latar boleh jauh dari warna brand. Warna brand hidup di:
 Satu layar idealnya hanya punya **satu** titik aksen. Mata langsung tertuju ke
 sana, jadi taruh di benda yang sedang dibicarakan.
 
-## 5. Kamera dan perpindahan adegan
+## 6. Kamera dan perpindahan adegan
 
 Semua set berada di **satu dunia besar** (`#dunia`), ditaruh berdampingan tanpa
 celah, dan kamera bergerak di atasnya. Tidak ada adegan yang muncul lewat fade
@@ -102,14 +149,46 @@ dari hitam.
   lapisan otomatis mengikuti napas itu, sehingga kedalaman terasa.
 - Perpindahan dimulai pada kata pertama kalimat baru. Goyangan kamera hanya
   untuk momen kaget (maks. 0,3 dtk).
+- **Transisi warna** (`komponen.js`) hanya untuk tanda bab, pergantian tema,
+  atau logo: `sapuanWarna`, `iris`, `panelGeser`. Ketiganya mengembalikan detik
+  layar tertutup penuh; pindahkan kamera tepat di detik itu.
+- **Logo pembuka** (`logoPembuka`, 1–2 dtk) sesudah hook, memakai logo asli.
 
-## 6. Dunia hidup
+## 7. Dunia hidup
 
 Tiap set punya 2–3 gerak latar kecil yang berulang: LED berkedip, jarum jam,
-tirai bergoyang, uap dari cangkir, figur kerumunan bergantian mengangkat
-tangan. Gerakannya pelan dan redup.
+tirai bergoyang, uap dari cangkir, lentera bergoyang, figur kerumunan
+bergantian mengangkat tangan. Gerakannya pelan dan redup. `Dunia.hidupkan()`
+mengurus yang standar; tokoh diurus `Karakter.hidup()` (lihat karakter.md).
 
-## 7. Teks di layar
+## 8. Komponen explainer (`assets/komponen.js`)
+
+Perangkat siap pakai untuk menjelaskan. Semua menempel di koordinat dunia (ikut
+kamera) kecuali yang bertanda *layar*. Contoh: adegan 4–11.
+
+| Komponen | Kapan |
+|---|---|
+| `balonKata` | dialog tokoh, celetukan lucu (bukan narasi) |
+| `kartuIstilah` | istilah teknis pertama kali disebut: judul kapital + arti singkat |
+| `kartuPoin` + `munculPoin` | 2–4 poin, tiap poin muncul pada katanya |
+| `lencana` (`coret: true`) | ikon dalam lingkaran; dicoret = "jangan/tidak" |
+| `lingkaranIkon` | benda utama dikelilingi faktor-faktor (genetik, makanan, tidur…) |
+| `batangPersen` + `isiBatang` | satu angka persen/rasio yang bertambah |
+| `sisipan` | lingkaran "kaca pembesar" yang memperbesar detail benda |
+| `polaLatar` | ikon berulang sebagai latar (mis. rokok, koin) |
+| `mozaik` + `munculPanel` | panel bersekat yang bertambah: contoh-contoh cepat, tokoh terkenal |
+| `koran` (di `set.dekat`) | sudut pandang orang pertama membaca berita, judul lucu |
+| `papan` | tulisan di dalam dunia (papan, tanda) |
+| `coretan` + `gambarCoretan` | coretan krayon di atas kepala: stres, bingung |
+| `ctaSubscribe` | ajakan subscribe di akhir |
+| `labelSumber` *(layar)* | "SUMBER: …" kecil di pojok saat angka/klaim muncul |
+| `sapuanWarna`, `iris`, `panelGeser`, `logoPembuka` *(layar)* | transisi & logo |
+
+Ikon bawaan: `Komponen.IKON` (orang, hati, bintang, petir, jam, koin, buku,
+not, dna, tengkorak, awan, lampu, kaca, centang, silang, otak, tunas,
+kalkulator, gigi, jarum, rumah, hp). Ikon baru: viewBox 100×100, satu warna.
+
+## 9. Teks di layar
 
 Teks adalah penanda, bukan subtitle.
 
@@ -131,19 +210,20 @@ Teks adalah penanda, bukan subtitle.
 - Hindari: subtitle kotak gelap di bawah, teks yang terus bergoyang, teks yang
   berbeda dari ucapan, dan paragraf.
 
-## 8. Font
+## 10. Font
 
 Plus Jakarta Sans 300/400/700/800 (default, bisa diganti di profil). Satu
-keluarga font per video. Bobot 300 dipakai untuk kalimat infografis, 800 untuk
+keluarga font per video. Bahasa dengan aksara non-Latin memakai keluarga Noto
+yang sesuai (lihat SKILL.md, Bahasa video). Bobot 300 dipakai untuk kalimat infografis, 800 untuk
 angka dan label.
 
-## 9. End card
+## 11. End card
 
 Set terakhir (biasanya hasil tarik mundur), logo asli dari profil, dan CTA dari
 profil. Logo tidak digambar ulang, tidak diwarnai ulang, tidak dipotong. Maskot
 boleh melambai di samping logo.
 
-## 10. Cek sebelum render
+## 12. Cek sebelum render
 
 Render 4–6 foto (`--foto`) lalu bandingkan berdampingan dengan contoh adegan:
 - Apakah ada set lengkap, atau hanya warna polos? Kalau polos, perbaiki.
@@ -151,3 +231,4 @@ Render 4–6 foto (`--foto`) lalu bandingkan berdampingan dengan contoh adegan:
 - Apakah ada satu titik aksen, dan letaknya di benda yang dibicarakan?
 - Apakah tokoh cukup besar dan framing-nya jelas (MCU/OTS/infografis)?
 - Apakah ada benda tanpa bayangan kontak yang tampak melayang?
+- Apakah kostum dan set senada dengan topik bagian itu?

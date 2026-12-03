@@ -1,83 +1,176 @@
-# Naskah — cara bercerita
+# Naskah: cara bercerita
 
-Naskah adalah tulang punggung. Visual sebagus apa pun tidak menolong narasi
-yang membosankan, dan narasi yang kuat tetap enak walau visualnya sederhana.
+Naskah adalah tulang punggung video. Visual sebagus apa pun tidak menolong
+narasi yang membosankan, sedangkan narasi yang kuat tetap enak didengar walau
+visualnya sederhana. Video edukasi yang viral hampir selalu menang di **topik,
+pembuka, dan alur cerita**. Visual menguatkan, tetapi bukan penyebab utama.
 
-## 1. Judul = pertanyaan yang bikin penasaran
+## 1. Judul: pertanyaan yang membuat penasaran
 
-Judul berbentuk pertanyaan yang sedikit "salah", aneh, atau terbalik — yang
-membuat orang berpikir "lho, emang bisa?". Jawabannya tetap sains yang benar.
+Judul berbentuk pertanyaan yang sedikit "salah", aneh, terbalik, atau
+**menyangkut diri penonton**, sehingga orang berpikir "lho, emang bisa?" atau
+"aku termasuk yang mana?". Jawabannya tetap sains yang benar.
 
 Pola yang bekerja:
-- **Terbalik:** "Cara tercepat bikin HP cepat rusak?" (padahal isinya cara merawat)
-- **Bagaimana kalau:** "Bagaimana kalau internet mati sedunia selama 1 hari?"
+- **Tentang penonton (paling kuat):** "Bisakah seseorang terlahir pintar?",
+  "Kenapa kamu susah bangun pagi?". Topiknya menyentuh identitas, nasib,
+  keadilan, uang, kesehatan, atau hubungan, dan jawabannya bisa diperdebatkan.
+  Penonton berkomentar karena merasa topiknya tentang mereka.
 - **Kok bisa:** "Kok server bisa nyala 24 jam nggak capek?"
+- **Kenapa + sifat manusia:** "Kenapa curang itu sifat dasar manusia?"
+- **Kenapa susah:** "Kenapa berhenti merokok itu susah?" Judul ini menjanjikan
+  penjelasan sekaligus solusi.
+- **Bagaimana kalau:** "Bagaimana kalau internet mati sedunia selama 1 hari?"
 - **Angka mengejutkan:** "Kenapa VPS 12 ribu bisa ngalahin laptop 12 juta?"
 - **Mitos:** "Benarkah charger nyolok semalaman bikin baterai rusak?"
 
-Hindari judul clickbait yang bohong. Penonton yang merasa ditipu tidak kembali.
+Pendek: 3–7 kata. Hindari clickbait yang bohong, karena penonton yang merasa
+ditipu tidak kembali.
 
-## 2. Struktur (dengan porsi durasi)
+## 2. Pembuka (hook): tiga resep
+
+Pembuka menentukan apakah penonton bertahan. Pilih **satu** resep di bawah.
+Logo channel baru muncul **setelah** hook selesai (lihat bagian 4).
+
+**A. Cerita sehari-hari** (paling serbaguna)
+Tiga contoh cepat yang dialami penonton, makin lama makin absurd, lalu ditutup
+dengan "Tapi pertanyaan besarnya: kenapa?".
+> Joki tugas, joki skripsi, bahkan joki aplikasi lari. Ada yang sampai bayar
+> joki ujian masuk kampus seharga rumah…
+
+**B. Kuis ke penonton**
+"Coba tebak, berapa…?" Beri jeda sebentar, lalu ungkap angka yang mengejutkan.
+Visualnya bisa wawancara jalanan, tokoh dengan mikrofon, atau angka besar.
+> Coba tebak: ada berapa perokok di dunia? 100 juta? Ternyata 1,3 miliar.
+
+**C. Adegan dramatis + metafora + tokoh terkenal** (untuk video panjang)
+Urutannya:
+1. Satu adegan dramatis, misalnya kelahiran, malam panik, atau kecelakaan.
+2. Metafora visual pertanyaannya, misalnya bayi melayang dikelilingi rumus.
+3. 2–3 contoh tokoh terkenal yang tampil cepat sebagai **mozaik panel**.
+4. Pindah ke "lalu bagaimana dengan kita?".
+5. Ulangi pertanyaan judul sambil kembali ke gambar pembuka.
+
+Untuk reels (≤ 60 dtk), hook selesai dalam 3 detik. Untuk video panjang, hook
+boleh 30–90 detik asal tiap 5–8 detik ada gambar baru.
+
+## 3. Alur isi (dengan porsi durasi)
 
 | Bagian | Porsi | Isi |
 |---|---|---|
-| **Hook** | 0–3 dtk (reels) / 0–15 dtk (panjang) | Pertanyaan judul dalam situasi sehari-hari yang dialami penonton. Langsung, tanpa "halo guys". |
-| **Taruhan** | ~10% | Kenapa ini penting / kenapa jawaban umum salah. Satu lelucon pertama di sini. |
-| **Metafora** | ~10% | Satu benda sehari-hari yang dipakai sampai akhir. Petakan tiap istilah teknis ke bagian benda itu. |
-| **Penjelasan** | ~50% | 2–4 langkah, masing-masing satu ide. Tiap langkah ditutup "jadi…" (ringkasan satu kalimat). |
-| **Putaran** | ~10% | Fakta mengejutkan atau sanggahan mitos — momen "oh!" kedua. |
-| **Jawaban + bawa pulang** | ~10% | Jawab pertanyaan judul secara langsung. Satu kalimat yang bisa diulang penonton ke temannya. |
+| **Hook** | lihat di atas | Satu resep A/B/C. Tanpa "halo guys". |
+| **Logo** | 1–2 dtk | Logo channel tampil (profil). Jembatan menuju "Tapi pertanyaan besarnya…". |
+| **Taruhan** | ~10% | Kenapa ini penting dan kenapa jawaban umum salah. Lelucon pertama ada di sini. |
+| **Metafora** | ~10% | Satu benda sehari-hari yang dipakai sampai akhir. Tiap istilah teknis dipetakan ke bagian benda itu. |
+| **Bukti berlapis** | ~45% | 2–4 lapis, masing-masing satu ide, makin dalam (lihat di bawah). Tiap lapis ditutup kalimat ringkas "jadi…". |
+| **Putaran** | ~10% | Momen "oh!" kedua: angka yang ternyata tidak seperti dugaan, atau sanggahan mitos. |
+| **Jawaban + harapan** | ~10% | Jawab judul secara langsung. Tutup dengan **pesan yang memberdayakan**, satu kalimat yang bisa diulang penonton ke temannya. |
+| **Penutup lucu** | 3–5 dtk | Opsional: lelucon yang **memanggil balik hook** (joki → "dokter hasil joki"). |
 | **CTA** | ≤ 5 dtk | Dari profil channel. Satu ajakan saja. |
 
-Panjang narasi kira-kira **2,3 kata per detik** (bahasa Indonesia santai):
-45 dtk ≈ 100 kata · 60 dtk ≈ 140 kata · 90 dtk ≈ 200 kata · 10 mnt ≈ 1.350 kata.
+**Urutan bukti berlapis** (pilih 2–4 lapis yang cocok):
+1. **Eksperimen atau penelitian:** "Ada penelitian yang menunjukkan anak-anak
+   bisa bohong tanpa diajari…"
+2. **Mekanisme:** apa yang terjadi di otak, tubuh, atau mesin. Di sini mode
+   diagram dan benda berwajah dipakai.
+3. **Kisah manusia yang mengejutkan:** kasus nyata bernama, misalnya kembar
+   yang dipisah 39 tahun tapi hidupnya mirip. Kisah seperti ini yang
+   diceritakan ulang penonton ke temannya.
+4. **Angka:** satu angka utama, divisualkan sebagai batang persen, rasio, atau
+   kerumunan.
+5. **Pembalik:** "Tapi 70% bukan berarti takdir…". Selalu ada sisi lain.
+6. **Sisi lain atau dampak:** kerja sama, kerugian, efek samping.
 
-## 3. Suara narator
+**Video "kenapa susah X" atau topik kesehatan:** setelah mekanisme, tambahkan
+bagian **solusi**, lalu **peringatan atau efek samping**. Tutup dengan
+"konsultasikan ke tenaga kesehatan". Jangan memberi dosis atau saran pribadi.
 
-- Seperti teman pintar yang sedang cerita di tongkrongan, bukan guru di depan
-  kelas. Sapaan sesuai profil (default "kamu").
-- Kalimat pendek, satu napas. Kalimat yang butuh koma dua kali → pecah.
-- Bahasa lisan wajar: "nah", "jadi gini", "eh tapi", "ternyata". Jangan
-  berlebihan — maksimal satu kata pengisi per kalimat.
-- Istilah teknis boleh, tapi **langsung diterjemahkan** dalam kalimat yang
-  sama: "RAM — anggap aja meja kerja si komputer".
-- Bicara ke penonton, bukan tentang penonton: "kamu pernah…" bukan "banyak
+**Segmen dukungan atau sponsor** (opsional, dari profil): paling lama 20 detik,
+di sekitar 60–70% durasi atau sebelum CTA. Beri set sendiri (misalnya kafe atau
+meja kerja) dan sebutkan dengan jelas bahwa itu iklan atau ajakan dukungan.
+Bila memungkinkan, sambungkan secara alami ke pesan video.
+
+Panjang narasi mengikuti laju bicara santai bahasa video:
+
+| Bahasa | Laju | 60 dtk ≈ |
+|---|---|---|
+| Indonesia / Melayu | 2,3 kata/dtk | 140 kata |
+| English | 2,5 kata/dtk | 150 kata |
+| Español / Português / Italiano | 2,7 kata/dtk | 160 kata |
+| Deutsch / Français | 2,4 kata/dtk | 145 kata |
+| 中文 | 4 aksara/dtk | 240 aksara |
+| 日本語 | 7 mora/dtk (±5 aksara) | 300 aksara |
+| 한국어 | 4 suku kata/dtk | 240 suku kata |
+| bahasa lain | ukur: minta ElevenLabs membaca 1 paragraf, hitung | |
+
+Kalikan untuk durasi lain (5 mnt ≈ 5× angka 60 dtk, kurangi ±5% untuk jeda).
+
+**Bahasa selain Indonesia:** semua aturan di berkas ini berlaku, tetapi tulis
+dengan idiom, humor, dan rujukan budaya penonton sasaran. Contoh kalimat di sini
+adalah contoh nada, bukan untuk diterjemahkan kata per kata.
+
+## 4. Logo dan tanda bab
+
+- **Logo pembuka:** setelah hook, logo asli dari profil muncul 1–2 detik (lihat
+  `Komponen.logoPembuka`). Logo tidak digambar ulang.
+- **Tanda bab** untuk video lebih dari 3 menit: transisi sapuan warna atau iris
+  setiap pindah lapis bukti, supaya penonton merasa ada kemajuan.
+
+## 5. Suara narator
+
+- Seperti teman pintar yang sedang bercerita di tongkrongan, bukan guru di
+  depan kelas. Sapaan mengikuti profil (default "kamu").
+- Kalimat pendek, satu napas. Kalimat yang butuh dua koma sebaiknya dipecah.
+- Bahasa lisan wajar: "nah", "jadi gini", "eh tapi", "ternyata". Maksimal satu
+  kata pengisi per kalimat.
+- Istilah teknis boleh, tetapi **langsung diterjemahkan** dalam kalimat yang
+  sama: "RAM, anggap aja meja kerja si komputer". Di layar, istilah itu muncul
+  sebagai kartu istilah.
+- Bicara ke penonton, bukan tentang penonton: "kamu pernah…", bukan "banyak
   orang pernah…".
+- **Sumber disebut singkat** saat angka muncul: "menurut WHO…". Di layar, label
+  sumber kecil muncul di pojok.
 
-## 4. Humor
+## 6. Humor
 
-Humor adalah bumbu, bukan menu utama. Patokan: **satu beat lucu tiap 15–25
-detik**, dan setiap lelucon harus tetap mengajarkan sesuatu atau menguatkan
-metafora.
+Humor adalah bumbu, bukan menu utama. Patokannya: **satu beat lucu tiap 15–25
+detik**, dan setiap lelucon tetap mengajarkan sesuatu atau menguatkan metafora.
 
 Jenis yang cocok:
 - **Pengakuan jujur yang absurd:** "Secara teknis, kamu bisa. Tapi jangan."
-- **Personifikasi:** sel/server/paket data punya perasaan dan mengeluh.
+- **Personifikasi:** sel, server, molekul, atau otak punya wajah, perasaan, dan
+  bisa mengeluh.
+- **Tulisan di dalam dunia:** judul koran ("LIGA KORUPSI BABAK TIGA"), papan
+  ("RUMAH INI DIJUAL"), nisan, atau balon kata. Tidak diucapkan; ini hadiah
+  untuk penonton yang membaca.
 - **Visual gag** (ditulis di storyboard, tidak diucapkan): Bima melakukan hal
   bodoh di latar, Kepo berekspresi berlebihan.
-- **Running gag** dari profil (default: Si Bebek nyelip di satu adegan) — tidak
-  disebut di narasi, hadiah kecil untuk penonton yang jeli.
+- **Running gag** dari profil (default: Si Bebek nyelip di satu adegan), tidak
+  disebut di narasi.
 - **Plesetan ringan** yang paham konteks Indonesia.
+- **Penutup yang memanggil balik hook.**
 
-Jangan: humor yang merendahkan kelompok, SARA, body shaming, atau menertawakan
-penyakit/korban. Topik sensitif (kanker, kematian, bencana) boleh dibahas
-dengan humor, tetapi yang ditertawakan adalah situasi atau mitosnya, bukan
-penderitanya.
+Hindari humor yang merendahkan kelompok, SARA, body shaming, atau
+menertawakan penyakit dan korban. Topik sensitif (kanker, kematian, bencana)
+boleh dibahas dengan humor, tetapi yang ditertawakan adalah situasi atau
+mitosnya, bukan penderitanya.
 
-## 5. Format berkas `naskah.md`
+## 7. Format berkas `naskah.md`
 
 ```markdown
 # <Judul pertanyaan>
-Format: 9:16 · Target: 75 dtk · ±170 kata
+Format: 9:16 · Bahasa: id · Target: 75 dtk · ±170 kata · Hook: resep A · Tema: <mis. Cina kuno / klinik / luar angkasa>
 
 ## Narasi
 [HOOK] Kalimat… kalimat…
+[LOGO]
 [TARUHAN] …
 [METAFORA] …
-[JELAS-1] …
-[JELAS-2] …
+[BUKTI-1 eksperimen] …
+[BUKTI-2 mekanisme] …
 [PUTARAN] …
 [JAWAB] …
+[PENUTUP] …
 [CTA] …
 
 ## Catatan arah suara
@@ -85,19 +178,29 @@ Format: 9:16 · Target: 75 dtk · ±170 kata
 - [PUTARAN] jeda sebelum fakta, nada kaget
 
 ## Sumber
-- <judul, penerbit, tahun, URL>
+- <judul, penerbit, tahun, URL>  ← tiap angka/klaim, juga muncul sebagai label sumber di layar
 ```
 
-Tag `[…]` hanya untuk struktur; hapus saat mengirim teks ke ElevenLabs.
-Arah suara (mis. `[excited]`, `[whispers]`, `[laughs]`) baru ditambahkan di
-tahap audio — lihat `audio-elevenlabs.md`.
+Tag `[…]` hanya untuk struktur; hapus saat mengirim teks ke ElevenLabs. Arah
+suara (misalnya `[excited]`, `[whispers]`, `[laughs]`) baru ditambahkan di
+tahap audio, lihat `audio-elevenlabs.md`.
 
-## 6. Cek naskah sebelum ditunjukkan ke user
+## 8. Cek naskah sebelum ditunjukkan ke user
 
+Isi:
 - [ ] Pertanyaan judul dijawab secara eksplisit di bagian JAWAB.
 - [ ] Hanya satu metafora, dan dipakai sampai akhir.
 - [ ] Tiap istilah teknis diterjemahkan saat pertama muncul.
 - [ ] Ada beat lucu tiap 15–25 detik.
 - [ ] Jumlah kata sesuai target durasi (±10%).
-- [ ] Semua angka/klaim punya sumber di bagian Sumber.
+- [ ] Semua angka dan klaim punya sumber di bagian Sumber.
+- [ ] Topik kesehatan/keuangan: ada peringatan dan saran ke tenaga ahli, tanpa
+      saran pribadi.
 - [ ] Tidak ada frasa khas, karakter, atau lelucon milik channel lain.
+
+Layak viral:
+- [ ] Judul menyangkut diri penonton atau memancing "lho, emang bisa?".
+- [ ] Hook memakai satu resep (A/B/C) dan selesai sebelum logo.
+- [ ] Ada minimal satu kisah manusia atau contoh yang bisa diceritakan ulang.
+- [ ] Ada minimal satu angka mengejutkan, lengkap dengan pembaliknya.
+- [ ] Penutup memberi harapan atau memanggil balik hook, bukan sekadar ringkasan.

@@ -17,6 +17,7 @@ baru → ubah `karakter.js` sekali, supaya semua video berikutnya ikut.
 | **Kirana** | Si ahli — memberi jawaban dan fakta | Tenang, sedikit jahil, tidak menggurui | Chibi, cardigan ungu + kartu nama, rambut bob, jepit kuning |
 | **Si Bebek** | Running gag, tidak pernah disebut | Diam saja, selalu nyelip di satu adegan per video | Bebek karet kuning |
 | **orang** | Figur tanpa wajah untuk kerumunan/infografis | — | Siluet membulat satu warna; pose `diam` / `angkat` |
+| **makhluk** | Benda berwajah: sel, virus, otak, molekul, zat | Ikut suasana kalimat | `bentuk`: `bulat`, `virus`, `sel` (neuron), `otak`; `label` pita mis. `'NIKOTIN'`; warna lewat `warna.badan`; otomatis melayang |
 
 ## Bahasa bentuk (v2)
 
@@ -32,6 +33,45 @@ baru → ubah `karakter.js` sekali, supaya semua video berikutnya ikut.
   Kunci warna manusia: `kulit, rambut, baju, dalam, celana, sepatu, pipi, aksen`;
   Kepo/orang: `badan`.
 
+## Kostum & topi sesuai topik
+
+Pemeran **berganti kostum mengikuti topik**, seperti aktor yang sama di film
+yang berbeda. Wajah, proporsi, dan warna kulit tetap; baju, bawahan, dan topi
+berubah. Set di `dunia.js` dibuat senada (lihat gaya-visual.md, Tema topik).
+
+```js
+Karakter.pasang(set.subjek, 'bima',   { tinggi, kostum: 'cina-kuno' });                       // hanfu + topi pejabat
+Karakter.pasang(set.subjek, 'kirana', { tinggi, kostum: 'cina-kuno', topi: 'sanggul',
+                                        warna: { baju: '#2F6E64' } });                           // ganti topi & warna
+Karakter.pasang(set.subjek, 'kepo',   { tinggi, topi: 'mahkota' });                           // maskot & makhluk: topi saja
+```
+
+| Kostum | Isi | Untuk topik |
+|---|---|---|
+| `cina-kuno` | hanfu kerah silang, lengan lebar, sabuk emas, topi `futou` | Tiongkok kuno, dinasti, Jalur Sutra |
+| `mesir-kuno` | linen putih, kalung lebar, rok, `nemes` bergaris | Mesir kuno, firaun, piramida |
+| `romawi` | toga dengan selempang, mahkota daun `laurel` | Romawi/Yunani kuno, filsafat |
+| `raja` | jubah ungu, kerah bulu, kalung, `mahkota` | kerajaan, monarki, abad pertengahan |
+| `nusantara` | beskap, kain batik, `blangkon` | sejarah & budaya Nusantara |
+| `dokter` | jas putih, stetoskop | kesehatan, rumah sakit |
+| `ilmuwan` | jas lab, pena, `kacamata` pelindung di dahi | sains, eksperimen |
+| `koki` | baju koki, celemek, topi `koki` | makanan, dapur, kimia makanan |
+| `pekerja` | rompi reflektif, `helm` proyek | teknik, konstruksi, pabrik |
+| `astronot` | baju antariksa, `helmAstronot` | luar angkasa |
+| `koboi` | rompi kulit, topi `koboi` | Wild West, sejarah Amerika |
+
+Topi tersedia sendiri-sendiri: `futou`, `sanggul`, `mahkota`, `nemes`,
+`laurel`, `koki`, `helm`, `blangkon`, `kacamata`, `helmAstronot`, `koboi`.
+`topi: false` melepas topi bawaan kostum. Lihat semuanya di
+`contoh-adegan.html?adegan=14`.
+
+**Tema baru** (Jepang Edo, Viking, Maya, Ottoman, Majapahit, …): tambahkan
+entri di `KOSTUM` (warna + `baju` + `bawah` + `topi`) dan topi di `TOPI` dalam
+`karakter.js`, mengikuti bahasa bentuk yang sama: bentuk tebal sederhana, tanpa
+outline, satu-dua detail khas yang langsung terbaca dari jauh. Hormati budaya
+yang digambarkan: pakaian yang benar untuk zamannya, tanpa karikatur etnis.
+Tema sekali pakai → `karakter.js` proyek; tema yang akan dipakai lagi → skill.
+
 Siapa bicara? Narator adalah **suara Kepo** (satu suara untuk seluruh video).
 Bima dan Kirana tidak bersuara; mereka berakting: menunjuk, kaget, mencoba,
 gagal. Ini menjaga biaya suara tetap satu voice ID dan konsisten.
@@ -45,35 +85,77 @@ bima.style.cssText += `;position:absolute;left:${W * 0.47 - H * 0.18}px;top:${H 
 const ots  = Karakter.pasang(set.depanSubjek, 'bima', { tinggi: 1400, belakang: true });  // over-the-shoulder
 const kepo = Karakter.pasang(set.subjek, 'kepo', { tinggi: 360, ekspresi: 'senang', cermin: true }); // menghadap kiri
 Dunia.bayangan(set.subjek, kakiX, kakiY, 300);         // bayangan kontak untuk tokoh yang berdiri di lantai
-Karakter.napas(tl, kepo, DURASI);                       // selalu: karakter tak pernah beku
-Karakter.kedip(tl, kepo, [1.4, 4.1, 7.2]);              // tiap 3–5 detik, waktu tak beraturan
-Karakter.bicara(tl, kepo, waktu('jadi gini'), 2.0);     // mulut bergerak saat narasi
-Karakter.ekspresiPada(tl, kepo, 'aha', waktu('ternyata'));
-Karakter.lambai(tl, kepo, 1.0, 1.4);
-gsap.set(bima.querySelector('.k-tangan-kanan'), { rotation: -38 });             // meraih benda di meja
-tl.to(bima.querySelector('.k-kepala'), { rotation: 8, duration: .3, yoyo: true, repeat: 1 }, 3.2); // menoleh/miring
+Karakter.hidup(tl, kepo, DURASI);                      // WAJIB: napas, kedip acak, goyang kepala/badan
+Karakter.bicaraTranskrip(tl, kepo, waktu('jadi gini'), waktu('ternyata'));   // mulut ikut suku kata
+Karakter.akting(tl, bima, [                             // gestur diikat ke kata narasi
+  { frasa: 'joki skripsi', aksi: 'tunjuk', ekspresi: 'kaget' },
+  { frasa: 'kenapa',       aksi: 'garukKepala' },
+  { frasa: 'ternyata',     aksi: 'kaget', geser: -0.2 },   // reaksi sedikit sebelum fakta
+]);
+Karakter.jalan(tl, kepo, waktu('masuk'), { dari: -600, ke: 0, durasi: 1.4 });  // masuk dari kiri
 ```
 
 Proporsi kotak gambar: manusia lebar = `tinggi × 0.6`, Kepo lebar = `tinggi × 0.87`,
-orang lebar = `tinggi × 0.58`. Pakai ini untuk menengahkan tokoh.
+orang lebar = `tinggi × 0.58`, makhluk lebar = `tinggi`. Pakai ini untuk menengahkan tokoh.
 
 Ekspresi: `senang`, `datar`, `kaget`, `bingung`, `sedih`, `aha`, `kesal`.
 Bagian yang bisa diputar/digeser dengan GSAP (titik sendinya sudah dipasang):
 `.k-badan`, `.k-kepala`, `.k-tangan-kiri`, `.k-tangan-kanan`, `.k-antena`.
+Gerak hidup memakai lapisan terpisah (`.k-hidup`, `.k-kepala-hidup`) sehingga
+gestur buatan sendiri di `.k-kepala`/`.k-badan` tidak bertabrakan dengannya.
 
-## Akting
+## Akting: tokoh selalu bergerak, mengikuti narasi
 
-- **Ekspresi mengikuti kalimat**, berganti pada kata kunci (pakai `waktu()`),
-  bukan di tengah kata.
-- **Reaksi lebih dulu dari penjelasan:** karakter kaget 0,2 dtk *sebelum*
-  fakta mengejutkan diucapkan — penonton membaca wajah lebih cepat daripada
-  mendengar.
-- **Satu aksi besar per kalimat.** Karakter yang melambai, berjalan, dan
-  berganti ekspresi sekaligus terlihat panik.
+Tokoh yang diam saat narasi berjalan terasa seperti gambar tempel. Aturannya:
+
+1. **Gerak hidup selalu menyala.** `Karakter.hidup(tl, svg, DURASI)` untuk
+   setiap tokoh yang tampil (termasuk Si Bebek dan makhluk): napas, kedip acak,
+   kepala dan badan bergoyang pelan, antena Kepo bergoyang, makhluk melayang.
+2. **Satu gestur per kalimat, pada kata pemicunya.** Tulis kolom *aksi tokoh*
+   di storyboard, lalu `Karakter.akting(tl, svg, [{ frasa, aksi, ekspresi }])`.
+   Gestur tidak diletakkan di tengah kata lain.
+3. **Mulut ikut suku kata** dengan `bicaraTranskrip()` saat tokoh "berbicara"
+   (Kepo sebagai narator, atau tokoh yang sedang memberi dialog di balon kata).
+   Kata yang ditekan (`!`/`?`, kata panjang, `opsi.tekan`) diberi anggukan kecil.
+4. **Reaksi sedikit lebih dulu:** kaget 0,2 dtk *sebelum* fakta mengejutkan
+   (`geser: -0.2`). Penonton membaca wajah lebih cepat daripada mendengar.
+5. **Satu aksi besar per kalimat.** Melambai + berjalan + ganti ekspresi
+   sekaligus terlihat panik. Gestur kecil (`angguk`, `tegas`, `lihat`) boleh
+   menemani.
+6. **Arah pandang ke benda yang dibahas** (`lihat:kanan`) dan kembali ke depan
+   (`lihat:depan`) saat bicara ke penonton.
+
+Kamus kata → gestur (sesuaikan dengan bahasa video):
+
+| Isi kalimat | Gestur | Ekspresi |
+|---|---|---|
+| "ini", "di sana", menyebut benda | `tunjuk` / `tunjukAtas`, `lihat:<arah>` | senang/datar |
+| pertanyaan, "kenapa?", "gimana bisa?" | `garukKepala`, `miring` | bingung |
+| fakta mengejutkan, "ternyata", angka besar | `kaget` (geser −0,2) | kaget |
+| setuju, "betul", "iya" | `angguk` | senang |
+| membantah mitos, "bukan", "nggak" | `geleng` | datar/kesal |
+| "entahlah", "ya begitulah", ketidakpastian | `angkatBahu` | datar |
+| kesalahan konyol, "aduh" | `tepukJidat` | kesal |
+| menekankan poin, daftar langkah | `tegas` pada tiap poin | aha |
+| berhasil, kabar baik, "aha!" | `lompat` / `sorak` | aha/senang |
+| takut, bahaya, dingin | `gemetar`, `panik` | sedih/kaget |
+| memegang/menunjukkan benda | `pegang` | senang |
+| datang/pergi, pindah tempat | `jalan({ dari, ke })` | — |
+| menyimak, mendekat ke lawan bicara | `condong:<arah>` | datar |
+
+Pose (ditahan sampai pose lain): `diam`, `tunjuk`, `tunjukAtas`, `panik`,
+`pegang`, `sorak`, `pinggang`. Gestur (selesai sendiri lalu kembali ke `kembali`,
+default `diam`): `angguk`, `geleng`, `garukKepala`, `tepukJidat`, `angkatBahu`,
+`tegas`, `kaget`, `lompat`, `gemetar`, `lambai`. Ditahan: `lihat`, `miring`,
+`condong`. Makhluk dan Kepo memakai versi gestur yang sesuai bentuknya.
+
+Lainnya:
 - Karakter tidak menutupi objek yang sedang dibahas atau label kata kunci.
 - Ukuran di layar: pada medium close-up kepala tokoh 25–45% tinggi layar,
   badan bawah tertutup meja. Tokoh kecil seluruh badan hanya untuk wide set.
 - Tokoh yang menapak lantai selalu diberi bayangan kontak.
+- Cek: `Karakter.laporAkting()` di konsol menyebut tokoh tanpa `hidup` dan
+  jeda > 6 dtk tanpa gestur. Contoh lengkap: `contoh-adegan.html?adegan=12`.
 
 ## Running gag
 

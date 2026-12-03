@@ -10,7 +10,9 @@ Kolom yang dikosongkan memakai nilai default di sebelahnya.
 - **Nama channel:** <isi>
 - **Topik utama:** <mis. sains sehari-hari, teknologi, cloud & server, kesehatan>
 - **Target penonton:** <mis. anak SMA–mahasiswa, pemilik UMKM, developer pemula>
-- **Bahasa & sapaan:** Indonesia santai, "kamu" *(default)*
+- **Bahasa video:** Indonesia *(default)* — bisa bahasa apa pun: English, Español, 日本語, العربية, …
+- **Sapaan & nada:** santai, "kamu" *(default)* — mis. English: casual, "you"
+- **Font (aksara non-Latin):** <mis. Noto Sans JP; kosong = Plus Jakarta Sans>
 - **Tagline (opsional):** <isi>
 
 ## Warna
