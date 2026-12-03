@@ -1,0 +1,6 @@
+node_modules/
+package-lock.json
+.DS_Store
+out/
+*.tanpa-suara.mp4
+profil-channel.md

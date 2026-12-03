@@ -1,0 +1,9 @@
+{
+  "name": "kepo-studio-render",
+  "private": true,
+  "type": "module",
+  "description": "Render HTML animasi kepo-studio menjadi MP4",
+  "dependencies": {
+    "puppeteer-core": "^24.0.0"
+  }
+}
