@@ -8,9 +8,18 @@ Judul berupa pertanyaan unik → naskah santai & lucu → voice-over ElevenLabs 
 animasi 2D dengan pemeran tetap → teks di layar persis sesuai ucapan → MP4.
 
 <p>
-  <img src="docs/pemeran.png" width="560" alt="Pemeran default: Bima, Kepo, Kirana, Si Bebek">
-  <img src="docs/demo.gif" width="180" alt="Contoh animasi dari template">
+  <img src="docs/adegan-1.png" width="32%" alt="Adegan infografis: kerumunan figur dengan satu figur disorot">
+  <img src="docs/adegan-2.png" width="32%" alt="Adegan medium close-up: tokoh di meja belajar dengan latar buram">
+  <img src="docs/adegan-3.png" width="32%" alt="Adegan over-the-shoulder di ruang periksa">
 </p>
+<p>
+  <img src="docs/pemeran.png" width="560" alt="Pemeran default: Bima, Kepo, Kirana, Si Bebek, figur kerumunan">
+  <img src="docs/demo.gif" width="180" alt="Contoh animasi 9:16 dari template: whip-pan antar set">
+</p>
+
+Tiap adegan adalah **set berlapis**: latar dan latar depan buram, subjek tajam,
+vinyet, cahaya lembut, tokoh chibi. Framing-nya sinematik (medium close-up,
+over-the-shoulder, infografis kerumunan).
 
 ## Kenapa skill ini
 
@@ -32,13 +41,15 @@ skills/kepo-studio/
 ├── profil-template.md          # salin jadi profil-channel.md milik Anda
 ├── references/
 │   ├── naskah.md               # struktur cerita, suara narator, humor
-│   ├── gaya-visual.md          # bentuk, warna, kamera, teks di layar
+│   ├── gaya-visual.md          # set, framing, depth of field, kamera, teks
 │   ├── karakter.md             # pemeran & akting
 │   ├── audio-elevenlabs.md     # voice-over, timing per kata, musik
 │   └── qa.md                   # daftar cek sebelum dikirim
 ├── assets/
 │   ├── template.html           # dunia + kamera + label + kontrak render
-│   ├── karakter.js             # pemeran SVG (Kepo, Bima, Kirana, Si Bebek)
+│   ├── karakter.js             # pemeran SVG chibi (Kepo, Bima, Kirana, Si Bebek, figur)
+│   ├── dunia.js                # set berlapis + depth of field (belajar, klinik, server, infografis)
+│   ├── contoh-adegan.html      # 3 adegan acuan kualitas
 │   └── karakter-preview.html   # lembar model
 └── scripts/
     ├── render.mjs              # HTML → MP4 / foto QA (Chrome headless + ffmpeg)

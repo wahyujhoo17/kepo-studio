@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Contoh adegan — kepo-studio</title>
+<!--
+  Tiga adegan acuan kualitas (16:9). Buka dengan ?adegan=1, 2, atau 3.
+  1 = infografis kerumunan · 2 = tokoh di meja belajar (depth of field) · 3 = over-the-shoulder di klinik
+  Foto: node ../scripts/render.mjs contoh-adegan.html?adegan=2 --foto 0
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="karakter.js"></script>
+<script src="dunia.js"></script>
+<style>
+  :root { --aksen: #FF6B2C; --tinta: #1B2240; }
+  html, body { margin: 0; background: #000; }
+  #dunia { position: relative; width: 1920px; height: 1080px; overflow: hidden; font-family: 'Plus Jakarta Sans', sans-serif; }
+  .stat { position: absolute; left: 0; right: 0; text-align: center; color: #F4F5F7; z-index: 10; }
+  .stat-besar { top: 120px; font-weight: 800; font-size: 150px; letter-spacing: -.02em; text-shadow: 0 6px 30px rgba(0,0,0,.35); }
+  .stat-baris { font-weight: 300; font-size: 50px; letter-spacing: .16em; line-height: 1.45; text-shadow: 0 4px 20px rgba(0,0,0,.5); }
+  .stat-baris b { font-weight: 800; letter-spacing: .06em; }
+  .karakter { position: absolute; }
+</style>
+</head>
+<body>
+<div id="dunia"></div>
+<script>
+const adegan = new URLSearchParams(location.search).get('adegan') || '2';
+const dunia = document.getElementById('dunia');
+
+if (adegan === '1') {
+  Dunia.pasang(dunia, 'infografis', { blur: { belakang: 0 } });
+  dunia.insertAdjacentHTML('beforeend', `
+    <div class="stat stat-besar">1 : 100</div>
+    <div class="stat stat-baris" style="top:330px">SATU DARI SERATUS ORANG<br><b>CONTOH</b> TEKS INFOGRAFIS <b>KEPO STUDIO</b></div>`);
+}
+
+if (adegan === '2') {
+  const set = Dunia.pasang(dunia, 'belajar', { seed: 11 });
+  const k = Karakter.pasang(set.subjek, 'kirana', { tinggi: 1000, ekspresi: 'datar' });
+  k.style.left = '660px'; k.style.top = '150px';
+  gsap.set(k.querySelector('.k-tangan-kanan'), { rotation: -38 });   // meraih botol
+  const bebek = Karakter.pasang(set.el.querySelector('.lapis-meja'), 'bebek', { tinggi: 60 });
+  bebek.style.cssText += ';position:absolute;left:1790px;top:742px';
+}
+
+if (adegan === '3') {
+  const set = Dunia.pasang(dunia, 'klinik', { seed: 5 });
+  const k = Karakter.pasang(set.subjek, 'kirana', { tinggi: 860, ekspresi: 'senang', warna: { baju: '#F3F5F4', dalam: '#7FA8C9', aksen: '#4E9A84' } });
+  k.style.left = '990px'; k.style.top = '70px';
+  const b = Karakter.pasang(set.depanSubjek, 'bima', { tinggi: 1400, belakang: true, warna: { baju: '#2E3550' } });
+  b.style.left = '214px'; b.style.top = '170px';
+}
+window.__ukuran = { w: 1920, h: 1080 };
+</script>
+</body>
+</html>

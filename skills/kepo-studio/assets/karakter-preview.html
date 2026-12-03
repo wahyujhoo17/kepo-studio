@@ -22,14 +22,22 @@
 <script>
   const EKS = ['senang', 'datar', 'kaget', 'bingung', 'sedih', 'aha', 'kesal'];
   const isi = document.getElementById('isi');
-  const tinggi = { kepo: 150, bima: 230, kirana: 230 };
+  const tinggi = { kepo: 150, bima: 240, kirana: 240 };
   // baris pemeran bersama (skala relatif)
   const bersama = document.createElement('div');
   bersama.innerHTML = '<h2>Skala bersama</h2>';
   const b = document.createElement('div'); b.className = 'baris'; bersama.appendChild(b); isi.appendChild(bersama);
-  [['bima', 300], ['kepo', 170], ['kirana', 300], ['bebek', 60]].forEach(([n, t]) => {
+  [['bima', 300], ['kepo', 170], ['kirana', 300], ['bebek', 60], ['orang', 200]].forEach(([n, t]) => {
     const s = document.createElement('div'); s.className = 'sel'; b.appendChild(s);
     Karakter.pasang(s, n, { tinggi: t }); s.insertAdjacentHTML('beforeend', n);
+  });
+  // tampak belakang (over-the-shoulder) + pose figur kerumunan
+  const ekstra = document.createElement('div'); ekstra.innerHTML = '<h2>Tampak belakang &amp; figur</h2>';
+  const be = document.createElement('div'); be.className = 'baris'; ekstra.appendChild(be); isi.appendChild(ekstra);
+  [['bima', { tinggi: 240, belakang: true }, 'bima belakang'], ['kirana', { tinggi: 240, belakang: true }, 'kirana belakang'],
+   ['orang', { tinggi: 200 }, 'orang diam'], ['orang', { tinggi: 200, pose: 'angkat', warna: { badan: '#FF6B2C' } }, 'orang angkat']].forEach(([n, o, lbl]) => {
+    const s = document.createElement('div'); s.className = 'sel'; be.appendChild(s);
+    Karakter.pasang(s, n, o); s.insertAdjacentHTML('beforeend', lbl);
   });
   ['kepo', 'bima', 'kirana'].forEach((n) => {
     const blok = document.createElement('div');

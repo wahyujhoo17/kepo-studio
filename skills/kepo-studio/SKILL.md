@@ -3,7 +3,7 @@ name: kepo-studio
 description: Produksi video explainer animasi 2D berbahasa Indonesia yang konsisten dari video ke video — judul berupa pertanyaan unik yang memancing penasaran, narasi santai dan lucu, pemeran tetap (maskot + tokoh), voice-over ElevenLabs, teks di layar persis sesuai ucapan, satu kamera yang terus bergerak, lalu dirender jadi MP4. Identitas tiap channel (nama, warna, logo, suara, maskot) diatur lewat satu berkas profil, jadi skill ini bisa dipakai channel mana pun. Gunakan setiap kali user minta membuat video penjelasan, video edukasi, konten "kok bisa / kenapa / gimana / bagaimana kalau", explainer sains, teknologi, kesehatan, sejarah, atau produk, reels/shorts/TikTok penjelasan, naskah video edukasi, voice-over video, atau ingin video yang "senada", "konsisten", "seperti video sebelumnya" — walaupun user tidak menyebut nama skill ini. Juga untuk merevisi, melanjutkan, atau mengecek video bergaya ini.
 license: MIT
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
   updated: "2026-12-03"
 ---
 
@@ -47,7 +47,9 @@ voice ID, maskot, running gag, logo, CTA.
 | `references/audio-elevenlabs.md` | Saat membuat voice-over, musik, efek suara, atau timing teks. |
 | `references/qa.md` | Sebelum menunjukkan hasil ke user. Wajib. |
 | `assets/template.html` | Titik awal setiap video (dunia + kamera + label + audio). |
-| `assets/karakter.js` | Pemeran default dalam SVG, bisa diwarnai ulang lewat profil. |
+| `assets/karakter.js` | Pemeran default (chibi SVG, tampak depan & belakang), bisa diwarnai ulang lewat profil. |
+| `assets/dunia.js` | Set adegan berlapis dengan depth of field, vinyet, butiran, parallax (`belajar`, `klinik`, `server`, `infografis`). |
+| `assets/contoh-adegan.html` | **Acuan kualitas**: tiga adegan contoh (infografis, meja belajar, over-the-shoulder). Render & bandingkan sebelum menunjukkan hasil. |
 | `assets/karakter-preview.html` | Lembar model untuk mengecek karakter & ekspresi. |
 | `scripts/render.mjs` | Render HTML → MP4 frame-per-frame + gabung audio; juga foto untuk QA (`--foto`). |
 | `scripts/transkrip.mjs` | Ubah transkrip per kata (ElevenLabs/Whisper) → `transcript.js`. |
@@ -73,8 +75,10 @@ suara terpakai), jadi tiap tahap punya titik "tunjukkan ke user".
 5. **Timing.** Transkrip audio → `transcript.json` (waktu per kata). Label dan
    aksi diikat ke waktu kata, bukan dibagi rata.
 6. **Animasi.** Salin `assets/template.html` (jadi `index.html`) dan
-   `assets/karakter.js` ke folder proyek; bangun dunia & kamera sesuai
-   storyboard.
+   `assets/karakter.js` + `assets/dunia.js` ke folder proyek. Tiap adegan =
+   satu **set** dari `dunia.js` (atau set baru dengan resep yang sama); pilih
+   framing (medium close-up / over-the-shoulder / infografis) per kalimat;
+   bangun kamera sesuai storyboard.
 7. **QA** (`references/qa.md`) dengan screenshot di detik kunci. Perbaiki
    semua yang gagal sebelum user melihat.
 8. **Render**: `node <skill>/scripts/render.mjs index.html out/video.mp4`.
@@ -93,6 +97,7 @@ kata. Sisanya sama.
     ├── storyboard.md
     ├── index.html         # dari assets/template.html
     ├── karakter.js        # salinan assets/karakter.js
+    ├── dunia.js           # salinan assets/dunia.js (+ set baru khusus video)
     ├── audio/vo.mp3
     ├── audio/musik.mp3    # opsional
     ├── transcript.json
@@ -112,6 +117,10 @@ kata. Sisanya sama.
   benda, geser, naik-turun. Benda penutup adegan = pembuka adegan berikutnya.
 - **Objek sesuai topik.** Bicara jaringan → server, kabel, paket. Bicara sel →
   sel, DNA, protein. Metafora boleh, tapi dari dunia yang dekat dengan topik.
+- **Setiap adegan punya ruang yang utuh, bukan warna polos.** Latar dan latar
+  depan buram, subjek tajam, vinyet, cahaya lembut. Inilah yang membedakan
+  explainer yang terasa "mahal" dari clip-art. Standarnya ada di
+  `assets/contoh-adegan.html`.
 - **Pemeran dari `karakter.js`, bukan digambar ulang.** Bentuk yang berubah
   antar video menghapus rasa "channel yang sama".
 - **Logo asli dari profil, hanya di end card.**

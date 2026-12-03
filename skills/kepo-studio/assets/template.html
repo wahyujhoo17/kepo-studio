@@ -15,9 +15,10 @@
 -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;700;800&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="karakter.js"></script>
+<script src="dunia.js"></script>
 <script src="transcript.js" onerror="window.TRANSKRIP = null"></script>
 <style>
   :root {
@@ -59,21 +60,9 @@
   <div id="kamera"><div id="dunia">
     <!-- ================= DUNIA =================
          Semua benda ditaruh dengan koordinat dunia (px). Kamera menyorot titik-titik di sini.
-         Contoh demo: lantai, rak server, Kepo, dan Si Bebek. Ganti sesuai storyboard. -->
-    <svg id="lantai" style="left:0;top:0" width="4000" height="3000" viewBox="0 0 4000 3000">
-      <rect width="4000" height="3000" fill="var(--latar)"/>
-      <rect y="1900" width="4000" height="1100" fill="#F3E6D3"/>
-      <rect y="1900" width="4000" height="14" fill="#E8D6BE"/>
-    </svg>
-    <svg id="rak" style="left:1700px;top:1060px" width="440" height="860" viewBox="0 0 440 860">
-      <rect x="40" y="20" width="360" height="820" rx="40" fill="var(--utama)"/>
-      <rect x="250" y="20" width="150" height="820" rx="40" fill="#000" opacity=".12"/>
-      <g id="unit-unit"></g>
-      <rect x="60" y="836" width="60" height="24" rx="10" fill="var(--tinta)"/>
-      <rect x="320" y="836" width="60" height="24" rx="10" fill="var(--tinta)"/>
-    </svg>
-    <div id="kepo" style="left:1260px;top:1600px"></div>
-    <div id="bebek" style="left:1980px;top:1000px"></div>
+         Tiap adegan = satu SET dari dunia.js (latar berlapis + depth of field), ditaruh berdampingan
+         di dunia; kamera berpindah antar set. Lihat references/gaya-visual.md. -->
+    <!-- Set (Dunia.pasang) dan karakter dipasang dari skrip ADEGAN di bawah. Benda tambahan boleh ditaruh di sini. -->
     <!-- =============== /DUNIA =============== -->
   </div></div>
   <svg class="butir" width="100%" height="100%"><filter id="noise"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch"/></filter><rect width="100%" height="100%" filter="url(#noise)"/></svg>
@@ -123,6 +112,7 @@ function terapkanKamera() {
   const x = kam.x + kam.nx, y = kam.y + kam.ny;
   kamera.style.transform = `translate(${W / 2 - x * kam.z}px, ${H / 2 - y * kam.z}px) scale(${kam.z})`;
   dunia.style.setProperty('--z', kam.z);
+  if (window.Dunia) Dunia.parallax(kam.nx, kam.ny);              // lapisan dekat bergerak lebih jauh
 }
 /** Arahkan kamera ke titik dunia (x,y) dengan zoom z, mulai detik t. */
 function sorot(t, x, y, z, dur = 1.1, ease = 'power2.inOut') {
@@ -197,32 +187,45 @@ function muncul(el, t, dur = 0.5) { gsap.set(el, { autoAlpha: 0 }); tl.set(el, {
    Tulis animasi di sini. Semua waktu sebaiknya dari waktu('frasa') supaya ikut suara.
    Angka kedua di waktu() adalah cadangan untuk fase sketsa sebelum audio ada. */
 function adegan(DURASI) {
-  // --- isi demo rak server ---
-  const unit = document.getElementById('unit-unit');
-  for (let i = 0; i < 7; i++) {
-    const y = 70 + i * 108;
-    unit.insertAdjacentHTML('beforeend', `<rect x="80" y="${y}" width="280" height="84" rx="18" fill="#fff" opacity=".14"/>
-      <circle class="led" cx="120" cy="${y + 42}" r="11" fill="var(--mint)"/><circle class="led" cx="156" cy="${y + 42}" r="11" fill="var(--kuning)"/>
-      <rect x="196" y="${y + 34}" width="130" height="16" rx="8" fill="#fff" opacity=".22"/>`);
-  }
-  document.querySelectorAll('.led').forEach((led, i) =>
+  // ===== DEMO (ganti): dua set berdampingan, kamera pindah dengan whip-pan =====
+  // Set A: Bima bingung di meja belajar
+  const POTRET = H > W;
+  const A = Dunia.pasang(dunia, 'belajar', { x: 0, y: 0, w: W, h: H, seed: 11 });
+  // potret: Bima di balik meja (badan bawah tertutup) · lanskap: Bima di kiri meja
+  const tb = POTRET ? H * 0.6 : H * 0.86;
+  const bima = Karakter.pasang(A.subjek, 'bima', { tinggi: tb, ekspresi: 'bingung' });
+  bima.style.cssText += `;position:absolute;left:${(POTRET ? W * 0.47 : W * 0.33) - tb * 0.3}px;top:${POTRET ? H * 0.22 : H * 0.12}px`;
+  Karakter.napas(tl, bima, DURASI);
+  Karakter.kedip(tl, bima, [0.9, 2.6]);
+  // Set B: Kepo di ruang server — set menempel langsung (tanpa celah) supaya whip-pan mulus
+  const BX = W;
+  const B = Dunia.pasang(dunia, 'server', { x: BX, y: 0, w: W, h: H, seed: 3 });
+  const lantai = H * 0.82, tk = POTRET ? H * 0.24 : H * 0.36;
+  Dunia.bayangan(B.subjek, W * 0.5, lantai, tk * 0.8, 0.5);
+  const kepo = Karakter.pasang(B.subjek, 'kepo', { tinggi: tk, ekspresi: 'senang' });
+  kepo.style.cssText += `;position:absolute;left:${W * 0.5 - tk * 0.435}px;top:${lantai - tk * 0.97}px`;
+  const tbk = tk * 0.2;                                                // running gag: bebek di lantai
+  Dunia.bayangan(B.subjek, W * 0.72, lantai, tbk * 1.1, 0.45);
+  const bebek = Karakter.pasang(B.subjek, 'bebek', { tinggi: tbk, cermin: true });
+  bebek.style.cssText += `;position:absolute;left:${W * 0.72 - tbk * 0.55}px;top:${lantai - tbk * 0.95}px`;
+  Karakter.napas(tl, kepo, DURASI);
+  Karakter.kedip(tl, kepo, [4.6, 7.2]);
+  document.querySelectorAll('.set-server .led').forEach((led, i) =>
     tl.to(led, { opacity: 0.25, duration: 0.18, repeat: Math.ceil(DURASI / 0.5), yoyo: true, repeatDelay: 0.3 + (i % 5) * 0.11 }, (i % 7) * 0.13));
 
-  const kepo = Karakter.pasang('#kepo', 'kepo', { tinggi: 360, ekspresi: 'senang' });
-  Karakter.pasang('#bebek', 'bebek', { tinggi: 70 });            // running gag: nyelip di atas rak
-  Karakter.napas(tl, kepo, DURASI);
-  Karakter.kedip(tl, kepo, [1.4, 4.1, 7.2]);
-
-  sorot(0, 1600, 1500, 0.62, 0);                                 // pembuka: lebar
+  sorot(0, W / 2, H / 2, 1, 0);
   napasKamera(DURASI);
-  Karakter.bicara(tl, kepo, waktu('server', 0.3) - 0.2, 1.6);
-  label({ kata: 'server', cadangan: 1.0, x: 1920, y: 1040, gaya: 'pop' });
-  Karakter.lambai(tl, kepo, 1.0, 1.4);
-  sorot(waktu('24 jam', 3.2) - 0.4, 1920, 1380, 1.05);           // zoom ke rak
-  angka({ kata: '24 jam', cadangan: 3.2, x: 1920, y: 1250, ukuran: 170 });
-  Karakter.ekspresiPada(tl, kepo, 'kaget', 3.4);
-  label({ kata: 'nggak capek', cadangan: 4.8, x: 1920, y: 1560, aksen: true, gaya: 'stempel' });
-  sorot(6.0, 1700, 1480, 0.7, 1.3);                              // tarik mundur: ringkasan
+  label({ kata: 'server', cadangan: 1.0, x: POTRET ? W * 0.5 : W * 0.33, y: POTRET ? H * 0.17 : H * 0.08, gaya: 'pop', sampai: 2.9 });
+  Karakter.ekspresiPada(tl, bima, 'kaget', 1.9);
+  sorot(3.0, BX + W / 2, H / 2, 1, 0.55, 'power3.inOut');            // whip-pan ke set B
+  gsap.set(kamera, { filter: 'blur(0px)' });
+  tl.to(kamera, { filter: 'blur(14px)', duration: 0.2, yoyo: true, repeat: 1, ease: 'power2.in' }, 3.08);   // motion blur
+  Karakter.lambai(tl, kepo, 3.4, 1.3);
+  Karakter.bicara(tl, kepo, 3.4, 2.2);
+  angka({ kata: '24 jam', cadangan: 3.6, x: BX + W * 0.5, y: POTRET ? H * 0.36 : H * 0.2, ukuran: POTRET ? 190 : 150 });
+  Karakter.ekspresiPada(tl, kepo, 'kaget', 3.7);
+  label({ kata: 'nggak capek', cadangan: 4.8, x: BX + W * 0.5, y: POTRET ? H * 0.47 : H * 0.36, aksen: true, gaya: 'stempel' });
+  sorot(6.0, BX + W / 2, POTRET ? H * 0.56 : H * 0.5, 1.25, 1.2);                       // dorong pelan ke Kepo
   Karakter.ekspresiPada(tl, kepo, 'aha', 6.4);
   tl.to(kepo.querySelector('.k-antena'), { rotation: 14, duration: 0.15, yoyo: true, repeat: 3 }, 6.4);
 }

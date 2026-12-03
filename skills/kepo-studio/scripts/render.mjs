@@ -30,7 +30,9 @@ if (!htmlArg) {
   console.error('Pakai: node render.mjs index.html out/video.mp4  |  node render.mjs index.html --foto 0,2.5');
   process.exit(1);
 }
-const htmlPath = path.resolve(htmlArg);
+// boleh membawa parameter: contoh-adegan.html?adegan=2
+const [htmlBerkas, kueri = ''] = htmlArg.split('?');
+const htmlPath = path.resolve(htmlBerkas);
 const fps = Number(opsi('fps', 30));
 const foto = opsi('foto', null);
 
@@ -59,7 +61,7 @@ try {
   page.on('pageerror', (e) => console.error('[halaman]', e.message));
   page.on('console', (m) => { if (m.type() === 'error') console.error('[konsol]', m.text()); });
   await page.setViewport({ width: 1080, height: 1920, deviceScaleFactor: 1 });
-  const url = pathToFileURL(htmlPath).href + (htmlPath.includes('?') ? '&' : '?') + 'render=1';
+  const url = pathToFileURL(htmlPath).href + '?' + (kueri ? kueri + '&' : '') + 'render=1';
   await page.goto(url, { waitUntil: 'networkidle0', timeout: 120000 });
 
   const info = await page.evaluate(async () => {

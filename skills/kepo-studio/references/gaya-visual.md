@@ -1,94 +1,153 @@
 # Gaya visual
 
-Satu kalimat: **ilustrasi 2D datar, bentuk membulat tanpa garis tepi, dua
-nada warna, dunia hidup yang disusuri satu kamera.** Warna konkret diambil dari
-profil channel; di bawah ini nama perannya.
+Satu kalimat: **ilustrasi 2D sinematik. Tokoh chibi tinggal di ruangan yang
+utuh, dengan latar dan latar depan buram, cahaya lembut, dan vinyet, lalu
+disusuri satu kamera.** Warna konkret diambil dari profil channel; di bawah
+ini nama perannya.
 
-## 1. Bentuk dan bayangan
+Acuan kualitas: render `assets/contoh-adegan.html?adegan=1|2|3`. Setiap
+adegan yang kamu buat harus **sekaya itu**. Karakter kecil di atas latar
+polos dianggap gagal.
 
-- **Tanpa outline.** Bentuk dibedakan oleh warna, bukan garis. Garis hanya
-  untuk detail kecil (mata, alis, mulut, garis kabel) dengan warna `tinta`.
-- **Sudut membulat** (radius ≥ 12% sisi terpendek). Tidak ada sudut tajam kecuali
-  benda yang memang tajam (pisau, petir).
-- **Dua nada:** tiap benda punya warna dasar + satu bentuk bayangan datar
-  (warna dasar digelapkan ±15%) di sisi kanan-bawah. Tidak ada gradien halus
-  pada benda; gradien hanya untuk langit/latar.
-- **Sorotan kecil** (putih 40% opasitas) di kiri-atas benda mengilap.
-- Tekstur: noise halus 3–4% di seluruh layar agar tidak terasa steril.
+```bash
+node scripts/render.mjs assets/contoh-adegan.html?adegan=2 --foto 0
+```
 
-## 2. Warna (peran dari profil)
+## 1. Adegan = SET berlapis (`assets/dunia.js`)
+
+Setiap adegan adalah satu **set**: ruangan lengkap dengan dinding, perabot,
+dan properti. Jangan membuat adegan berupa benda yang melayang di warna polos.
+`Dunia.pasang()` menyusun lapisan berikut dengan *depth of field*:
+
+| Lapisan | Isi | Perlakuan |
+|---|---|---|
+| `lapis-belakang` | dinding, rak, poster, lemari, jendela | **buram 5 px**, sedikit diperbesar, parallax 0,6 |
+| `lapis-subjek` | tokoh & benda utama | **tajam** |
+| `lapis-meja` | meja/konter di depan tokoh | tajam, menutup badan bawah tokoh |
+| `lapis-depan-subjek` | kepala/bahu tokoh lain (over-the-shoulder) | buram 3 px, digelapkan 22% |
+| `lapis-depan` | tumpukan buku, kabel, tanaman, tepi meja | **sangat buram 12 px**, parallax 1,4 |
+| `lapis-cahaya` | vinyet radial + butiran film 6% | di atas semuanya |
+
+Set bawaan:
+- `belajar`: kamar/perpustakaan hangat (cokelat, rak buku, poster, kursi kayu).
+- `klinik`: ruang periksa teal (tirai, bingkai, jam, meja putih).
+- `server`: ruang server biru gelap (rak ber-LED, kabel beraksen).
+- `infografis`: latar abu gelap dengan kerumunan figur; satu figur disorot warna aksen.
+
+Set baru untuk topik lain (dapur, kelas, jalan, laboratorium, dalam tubuh)
+dibuat dengan **resep yang sama**, ditambahkan ke `SET` di `dunia.js`:
+1. Dinding bergradien lembut.
+2. Satu sorotan radial hangat di belakang tokoh.
+3. 4–8 properti latar yang menceritakan tempatnya.
+4. Satu meja/konter.
+5. 1–2 benda latar depan.
+
+Set yang dipakai lagi taruh di skill. Set sekali pakai taruh di proyek.
+
+## 2. Framing: pilih satu per kalimat
+
+| Shot | Kapan | Contoh |
+|---|---|---|
+| **Medium close-up di balik meja** | tokoh bereaksi/bertanya; badan bawah tertutup meja | adegan 2 |
+| **Over-the-shoulder (OTS)** | percakapan, konsultasi, "kamu vs ahli" | adegan 3: bahu & kepala belakang tokoh lain besar dan buram di kiri |
+| **Infografis kerumunan** | statistik, perbandingan, "1 dari 100" | adegan 1 |
+| **Wide set** | memperkenalkan tempat (1–2 dtk), lalu dorong masuk | awal tiap set |
+| **Insert / close-up benda** | benda yang sedang dijelaskan | botol, chip, sel |
+
+- Tokoh **besar**: kepala 25–45% tinggi layar pada medium close-up. Tokoh kecil
+  di tengah ruangan hanya untuk wide set.
+- Sisakan ruang di arah pandang tokoh. Benda yang dibahas ada di sisi itu.
+- **9:16:** meja melintang penuh, tokoh di tengah dan "duduk" di baliknya
+  (`belajar` otomatis berganti tata letak bila set lebih tinggi daripada lebar).
+  15% bawah dan 10% atas dikosongkan dari teks karena tertutup UI aplikasi.
+- **16:9:** tokoh di sepertiga kiri/kanan, properti beraksen di sisi lainnya.
+
+## 3. Bentuk & cahaya
+
+- **Tanpa outline.** Bentuk dibedakan warna. Garis hanya untuk detail kecil
+  (alis, mulut, tali, kabel) dengan warna `tinta`.
+- **Sudut membulat**, bentuk tebal dan sederhana. Detail hanya di properti
+  yang penting.
+- **Cahaya:** gradien lembut boleh dipakai (kulit, dinding, rambut). Bayangan
+  bawah dagu dan bayangan kontak di bawah setiap benda yang menapak
+  (`Dunia.bayangan`) wajib ada. Tanpa bayangan kontak, benda tampak melayang.
+- **Vinyet + butiran** selalu menyala (otomatis dari `dunia.js`).
+
+## 4. Warna
+
+Tiap set punya **palet redup sendiri** (cokelat hangat, teal, navy, abu
+gelap). Warna latar boleh jauh dari warna brand. Warna brand hidup di:
 
 | Peran | Pakai untuk | Porsi layar |
 |---|---|---|
-| `latar` | dasar dunia, ruang kosong | ±50% |
-| `utama` | benda inti yang sedang dibahas | ±20% |
-| `pendukung` | benda sekunder, tanaman, dekor | ±20% |
-| `aksen` | kata kunci, angka, tanda bahaya, penawaran | ≤ 10% |
+| `aksen` | **satu** benda per adegan (botol, figur yang disorot), angka, label istilah | ≤ 10% |
+| `utama` / `pendukung` | baju tokoh, properti sekunder | ±20% |
 | `tinta` | teks, mata, detail | sedikit |
 
-Aksen yang dipakai di mana-mana kehilangan fungsinya sebagai penunjuk.
-Satu layar idealnya hanya punya **satu** titik aksen.
+Satu layar idealnya hanya punya **satu** titik aksen. Mata langsung tertuju ke
+sana, jadi taruh di benda yang sedang dibicarakan.
 
-## 3. Komposisi
+## 5. Kamera dan perpindahan adegan
 
-- **9:16:** objek utama di tengah sepertiga atas–tengah; 15% bawah dan 10% atas
-  dikosongkan (tertutup UI aplikasi). Objek utama ≥ 40% lebar layar.
-- **16:9:** objek utama di sepertiga kiri/kanan, ruang sisanya untuk label atau
-  reaksi karakter.
-- Maksimal **3–5 benda bermakna** per adegan; sisanya hiasan berwarna redup
-  (opasitas 60% atau dekat warna latar).
-- Kedalaman: 3 lapis (latar jauh pucat → lapis tengah → depan). Lapis jauh
-  bergerak lebih lambat saat kamera bergeser (parallax).
+Semua set berada di **satu dunia besar** (`#dunia`), ditaruh berdampingan tanpa
+celah, dan kamera bergerak di atasnya. Tidak ada adegan yang muncul lewat fade
+dari hitam.
 
-## 4. Kamera dan perpindahan adegan
+- **Dorong masuk** pelan (zoom 1 → 1,15–1,3) saat penjelasan memuncak.
+- **Whip-pan** ke set sebelah (0,5–0,6 dtk, `power3.inOut`) dengan motion blur
+  14 px untuk ganti tempat. Contohnya ada di `assets/template.html`.
+- **Zoom masuk ke benda** → benda itu menjadi set berikutnya.
+- **Tarik mundur** untuk ringkasan.
+- Di antara perpindahan, kamera **tetap bernapas** (`napasKamera`). Parallax
+  lapisan otomatis mengikuti napas itu, sehingga kedalaman terasa.
+- Perpindahan dimulai pada kata pertama kalimat baru. Goyangan kamera hanya
+  untuk momen kaget (maks. 0,3 dtk).
 
-Semua adegan berada di **satu dunia besar** (`#dunia`) dan kamera bergerak di
-atasnya. Tidak ada adegan yang muncul dengan fade dari hitam.
+## 6. Dunia hidup
 
-Gerak yang dipakai:
-- **Zoom masuk ke benda** → benda itu menjadi ruangan adegan berikutnya
-  (gedung → ruang server → satu chip).
-- **Geser** ke samping mengikuti benda yang berjalan (paket, kurir, sel darah).
-- **Naik/turun** antar lantai atau dari permukaan ke "dalam".
-- **Tarik mundur** untuk ringkasan: perlihatkan semua yang sudah dijelaskan.
+Tiap set punya 2–3 gerak latar kecil yang berulang: LED berkedip, jarum jam,
+tirai bergoyang, uap dari cangkir, figur kerumunan bergantian mengangkat
+tangan. Gerakannya pelan dan redup.
 
-Aturan gerak:
-- Perpindahan 0,8–1,4 detik, easing `power2.inOut`. Di antara perpindahan
-  kamera **tetap bernapas** (geser/zoom 1–2% sangat lambat) agar tidak beku.
-- Perpindahan dimulai pada kata pertama kalimat baru, bukan di tengah kalimat.
-- Tidak ada goyangan kamera kecuali momen kaget (maks. 0,3 dtk).
-
-## 5. Dunia hidup
-
-Tiap adegan punya 2–3 gerak latar kecil yang berulang: LED berkedip, awan
-lewat, daun bergoyang, orang kecil lewat, kipas berputar. Pelan dan berwarna
-redup — tujuannya "dunia ini hidup", bukan menarik perhatian.
-
-## 6. Teks di layar
+## 7. Teks di layar
 
 Teks adalah penanda, bukan subtitle.
 
-- **Label kata kunci:** 1–3 kata yang **persis** diucapkan narator, muncul pada
-  waktu kata itu diucapkan (dari `transcript.json`), menempel pada benda yang
+- **Label kata kunci:** 1–3 kata yang **persis** diucapkan narator, muncul
+  pada waktu kata itu diucapkan (`waktu('frasa')`), menempel pada benda yang
   dimaksud.
-  - Pil putih + teks `tinta`, bold 800. Istilah kunci: pil warna `aksen` + teks putih.
-  - Ukuran (pada kanvas 1080 lebar): 36–44 px; minimal 28 px.
-- **Angka besar:** angka penting tampil besar (90–160 px) di/atas benda.
-- **Gerak masuk** 0,3–0,6 dtk lalu diam. Variasikan cara masuk antar label
-  (pop, ketik, geser dari benda, tumbuh dari titik, tinta tercoret, stempel,
-  terbuka seperti tag) — tetapi satu label hanya satu gerak.
-- **Keluar** saat bendanya keluar frame atau saat label berikutnya di benda yang
-  sama masuk. Maksimal 3 label di layar bersamaan.
-- Tidak ada: subtitle kotak gelap di bawah, teks yang terus bergoyang, teks
-  yang beda dari ucapan, judul + subjudul + paragraf dalam satu layar.
+  - Gayanya pil putih dengan teks `tinta` bold 800. Istilah kunci memakai pil
+    `aksen` dengan teks putih.
+  - Ukuran pada kanvas 1080 lebar: 36–44 px, minimal 28 px.
+- **Angka besar:** 90–190 px, bold 800, di atas benda/kepala tokoh.
+- **Tipografi infografis** (latar gelap): angka/rasio sangat besar (800), lalu
+  satu-dua baris huruf kapital tipis 300 berspasi lebar (`letter-spacing
+  .16em`). Kata penting di dalamnya dibuat **bold 800**. Teks putih kebiruan,
+  diberi bayangan lembut. Lihat adegan 1.
+- **Gerak masuk** 0,3–0,6 dtk lalu diam. Variasikan antar label, tetapi satu
+  label hanya punya satu gerak.
+- Maksimal 3 label di layar sekaligus. Teks tidak menutupi wajah tokoh atau
+  figur yang disorot.
+- Hindari: subtitle kotak gelap di bawah, teks yang terus bergoyang, teks yang
+  berbeda dari ucapan, dan paragraf.
 
-## 7. Font
+## 8. Font
 
-Plus Jakarta Sans 700/800 (default; bisa diganti di profil). Satu keluarga font
-saja per video.
+Plus Jakarta Sans 300/400/700/800 (default, bisa diganti di profil). Satu
+keluarga font per video. Bobot 300 dipakai untuk kalimat infografis, 800 untuk
+angka dan label.
 
-## 8. End card
+## 9. End card
 
-Ilustrasi akhir (biasanya hasil tarik mundur) + logo asli dari profil + CTA
-dari profil. Logo tidak digambar ulang, tidak diwarnai ulang, tidak dipotong.
-Maskot boleh melambai di samping logo.
+Set terakhir (biasanya hasil tarik mundur), logo asli dari profil, dan CTA dari
+profil. Logo tidak digambar ulang, tidak diwarnai ulang, tidak dipotong. Maskot
+boleh melambai di samping logo.
+
+## 10. Cek sebelum render
+
+Render 4–6 foto (`--foto`) lalu bandingkan berdampingan dengan contoh adegan:
+- Apakah ada set lengkap, atau hanya warna polos? Kalau polos, perbaiki.
+- Apakah latar dan latar depan buram sementara subjek tajam?
+- Apakah ada satu titik aksen, dan letaknya di benda yang dibicarakan?
+- Apakah tokoh cukup besar dan framing-nya jelas (MCU/OTS/infografis)?
+- Apakah ada benda tanpa bayangan kontak yang tampak melayang?
