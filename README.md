@@ -58,19 +58,17 @@ skills/kepo-studio/
 
 ## Pasang
 
-Satu perintah, untuk Claude Code, Codex, Cursor, Gemini CLI, dan agent lain
-yang mendukung Agent Skills:
+Satu perintah, berlaku untuk semua proyek di komputer Anda. Bisa dipakai di
+Claude Code, Codex, Cursor, Gemini CLI, dan agent lain yang mendukung Agent Skills:
 
 ```bash
-npx skills add wahyujhoo17/kepo-studio
+npx skills add wahyujhoo17/kepo-studio -g
 ```
 
-Anda akan ditanya mau memasang ke agent mana. Pilihan lain:
+Pilih agent yang ingin dipasangi saat ditanya. Untuk mengambil versi terbaru:
 
 ```bash
-npx skills add wahyujhoo17/kepo-studio -g      # untuk semua proyek di komputer ini
-npx skills add wahyujhoo17/kepo-studio --all   # ke semua agent tanpa bertanya
-npx skills update                              # ambil versi terbaru
+npx skills update -g
 ```
 
 ### Untuk render video
@@ -78,7 +76,7 @@ npx skills update                              # ambil versi terbaru
 Render MP4 butuh Node.js 18+, Google Chrome/Chromium, dan ffmpeg, plus satu kali
 `npm install` di folder `scripts` skill. Agent akan menawarkan langkah ini
 saat pertama kali merender. Kalau mau memasangnya sendiri (contoh untuk Claude
-Code yang dipasang dengan `-g`):
+Code):
 
 ```bash
 npm install --prefix ~/.claude/skills/kepo-studio/scripts
