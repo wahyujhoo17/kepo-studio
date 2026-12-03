@@ -3,7 +3,7 @@ name: kepo-studio
 description: Produce consistent 2D animated explainer videos in any language (Indonesian default) — curious question title, casual funny script, fixed cast (mascot + characters) that acts in sync with every spoken word and wears topic costumes (ancient China, Egypt, doctor, astronaut…), ElevenLabs voice-over, auto-ducked music, built-in SFX, speech-matched on-screen text, layered sets with one moving camera, rendered to MP4 with a matching .srt subtitle file and a click-worthy thumbnail. Channel identity lives in one profile file. Use whenever the user asks for an explainer/educational video, "why/how/what if" content, science/tech/health/history/product explainers, Reels/Shorts/TikTok explainers, educational scripts/VO, subtitles/captions or thumbnails for such videos, or a video "consistent" or "like the previous one" — even without naming this skill, including revising or checking videos. Juga dipicu untuk video penjelasan, video edukasi, konten "kok bisa / kenapa / gimana / bagaimana kalau".
 license: MIT
 metadata:
-  version: "1.5.0"
+  version: "1.6.0"
   updated: "2026-12-03"
 ---
 
@@ -71,7 +71,7 @@ voice ID, maskot, running gag, logo, CTA.
 | [`assets/template.html`](./assets/template.html) | Halaman pemutar & kontrak render (dunia + kamera + label + audio). Tidak diubah kecuali warna/rasio. |
 | [`assets/video.js`](./assets/video.js) | **Isi video sebagai data** (format adegan): naskah, adegan, ketukan. Contoh yang bisa dijalankan; ganti seluruhnya. |
 | [`assets/sutradara.js`](./assets/sutradara.js) | Mesin format adegan: mengubah `video.js` menjadi set, pemeran, kamera, teks, akting; menjamin aturan gaya. |
-| [`assets/karakter.js`](./assets/karakter.js) | Pemeran default (chibi SVG, tampak depan & belakang), benda berwajah, **kostum & topi** sesuai topik, pose, dan **sistem akting** (gerak hidup, gestur, mulut ikut suku kata). |
+| [`assets/karakter.js`](./assets/karakter.js) | Pemeran default (chibi SVG, tampak depan, samping & belakang), benda berwajah, **kostum & topi** sesuai topik, pose, dan **sistem akting** (gerak hidup, gestur, mulut viseme per bunyi huruf). |
 | [`assets/dunia.js`](./assets/dunia.js) | Set adegan berlapis dengan depth of field, vinyet, butiran, parallax (`belajar`, `klinik`, `server`, `infografis`, `malam`, `jalan`, `toko`, `cina-kuno`, `konsep`, `diagram`). |
 | [`assets/komponen.js`](./assets/komponen.js) | Perangkat explainer: balon kata, kartu istilah, kartu poin, lencana ikon, lingkaran ikon, batang persen, sisipan, pola latar, mozaik panel, koran, papan, coretan, label sumber, transisi (sapuan warna, iris, panel geser), logo pembuka, CTA subscribe. |
 | [`assets/contoh-adegan.html`](./assets/contoh-adegan.html) | **Acuan kualitas**: 14 adegan contoh (`?adegan=1…14`), termasuk komponen, transisi, akting, tema Cina kuno, dan lembar kostum. Render & bandingkan sebelum menunjukkan hasil. |

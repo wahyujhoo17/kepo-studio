@@ -80,7 +80,7 @@ try {
       bisaSeek: typeof window.__seek === 'function',
       audio: window.__audio || [],
       peringatan: window.__peringatan || [],
-      akting: window.Karakter && typeof window.Karakter.laporAkting === 'function' ? window.Karakter.laporAkting() : [],
+      akting: typeof window.__seek === 'function' && window.Karakter && typeof window.Karakter.laporAkting === 'function' ? window.Karakter.laporAkting() : [],
       transkrip: window.TRANSKRIP && !window.TRANSKRIP.sintetis ? window.TRANSKRIP.kata : null,
     };
   });

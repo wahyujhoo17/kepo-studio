@@ -163,7 +163,9 @@
       const w = tinggi / def.rasio;
       const x = ots ? (POTRET ? W * 0.12 : W * 0.11 + w / 2) : batas(slotX(a, o.posisi), w * 0.45 + W * 0.02, W - w * 0.45 - W * 0.02);   // tak terpotong tepi
       const cermin = o.cermin ?? (!ots && x > W / 2 + 1);
-      const opsi = { ...o, tinggi, cermin, belakang: ots || o.belakang };
+      const sudut = ots ? 'belakang' : (o.sudut || (o.samping ? 'samping' : o.belakang ? 'belakang' : 'depan'));
+      if (!['depan', 'samping', 'belakang'].includes(sudut)) awas(`${kunci}: sudut "${sudut}" tidak dikenal (depan, samping, belakang)`);
+      const opsi = { ...o, tinggi, cermin, sudut, belakang: sudut === 'belakang', samping: sudut === 'samping' };
       ['posisi', 'pemeran', 'skala'].forEach((k) => delete opsi[k]);
       let tempat = a.S.subjek, top, bayang = null;
       if (ots) { tempat = a.S.depanSubjek; top = POTRET ? H * 0.47 : H * 0.157; }

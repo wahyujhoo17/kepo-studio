@@ -161,7 +161,7 @@ skills/kepo-studio/
 │   ├── thumbnail.html          # thumbnail from the same video.js (16:9 / 9:16, A/B variants)
 │   ├── video.js                # the video itself, written as data (runnable example)
 │   ├── sutradara.js            # "director": turns video.js into sets, camera, text, acting
-│   ├── karakter.js             # chibi SVG cast, costumes & hats, acting API
+│   ├── karakter.js             # chibi SVG cast (front/side/back), costumes & hats, viseme lip-sync, acting API
 │   ├── dunia.js                # layered sets with depth of field
 │   ├── komponen.js             # explainer components, transitions, logo, CTA
 │   ├── sfx/                    # 12 built-in MIT sound effects (pop, whoosh, ding, …)

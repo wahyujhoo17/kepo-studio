@@ -26,8 +26,13 @@ baru → ubah `karakter.js` sekali, supaya semua video berikutnya ikut.
   mulut kecil, pipi merona. Tidak ada hidung, tidak ada outline.
 - **Cahaya lembut:** kulit bergradien, bayangan di bawah dagu, rambut dua
   nada dengan kilau tipis. Bayangan kontak di kaki (otomatis).
-- **Tampak belakang** (`belakang: true`) untuk shot over-the-shoulder: kepala
-  belakang + bahu, ditaruh di `set.depanSubjek` agar otomatis buram & gelap.
+- **Tampak samping** (`sudut: 'samping'` atau `samping: true`, hadap kanan;
+  `cermin: true` = hadap kiri): untuk adegan berjalan (`jalan`/`masuk`/`keluar`,
+  kaki & tangan mengayun berlawanan arah dan otomatis menghadap arah jalan) atau
+  dua tokoh saling berhadapan. Kompatibel dengan semua kostum & topi.
+- **Tampak belakang** (`sudut: 'belakang'` atau `belakang: true`) untuk shot
+  over-the-shoulder: kepala belakang + bahu, ditaruh di `set.depanSubjek` agar
+  otomatis buram & gelap.
 - **Kostum per adegan** lewat `warna`: Kirana jadi dokter →
   `warna: { baju: '#F3F5F4', dalam: '#7FA8C9', aksen: '#4E9A84' }`.
   Kunci warna manusia: `kulit, rambut, baju, dalam, celana, sepatu, pipi, aksen`;
@@ -97,10 +102,11 @@ const set  = Dunia.pasang(dunia, 'belajar', { x: 0, y: 0, w: W, h: H });       /
 const bima = Karakter.pasang(set.subjek, 'bima', { tinggi: H * 0.6, ekspresi: 'bingung' });
 bima.style.cssText += `;position:absolute;left:${W * 0.47 - H * 0.18}px;top:${H * 0.22}px`;
 const ots  = Karakter.pasang(set.depanSubjek, 'bima', { tinggi: 1400, belakang: true });  // over-the-shoulder
+const side = Karakter.pasang(set.subjek, 'bima', { tinggi: 360, sudut: 'samping' });       // tampak samping (hadap kanan)
 const kepo = Karakter.pasang(set.subjek, 'kepo', { tinggi: 360, ekspresi: 'senang', cermin: true }); // menghadap kiri
 Dunia.bayangan(set.subjek, kakiX, kakiY, 300);         // bayangan kontak untuk tokoh yang berdiri di lantai
 Karakter.hidup(tl, kepo, DURASI);                      // WAJIB: napas, kedip acak, goyang kepala/badan
-Karakter.bicaraTranskrip(tl, kepo, waktu('jadi gini'), waktu('ternyata'));   // mulut ikut suku kata
+Karakter.bicaraTranskrip(tl, kepo, waktu('jadi gini'), waktu('ternyata'));   // mulut viseme per bunyi huruf
 Karakter.akting(tl, bima, [                             // gestur diikat ke kata narasi
   { frasa: 'joki skripsi', aksi: 'tunjuk', ekspresi: 'kaget' },
   { frasa: 'kenapa',       aksi: 'garukKepala' },
@@ -128,9 +134,14 @@ Tokoh yang diam saat narasi berjalan terasa seperti gambar tempel. Aturannya:
 2. **Satu gestur per kalimat, pada kata pemicunya.** Tulis aksinya di ketukan
    `video.js` (atau `Karakter.akting(tl, svg, [{ frasa, aksi, ekspresi }])`).
    Gestur tidak diletakkan di tengah kata lain.
-3. **Mulut ikut suku kata** dengan `bicaraTranskrip()` saat tokoh "berbicara"
-   (Kepo sebagai narator, atau tokoh yang sedang memberi dialog di balon kata).
-   Kata yang ditekan (`!`/`?`, kata panjang, `opsi.tekan`) diberi anggukan kecil.
+3. **Mulut ikut bunyi huruf (*viseme*)** dengan `bicaraTranskrip()` saat tokoh
+   "berbicara" (Kepo sebagai narator, atau tokoh yang sedang memberi dialog di
+   balon kata). Bentuk mulut otomatis berubah mengikuti bunyi huruf:
+   `mbp` (M/B/P rapat), `a` (buka lebar), `ei` (E/I pipih + gigi), `ou` (O/U/W
+   bulat), `fv` (F/V gigi-bibir), `sedang` (konsonan lain), dan `tutup` saat
+   jeda. Bisa juga disetel manual dengan `Karakter.mulut(svg, 'ou')` /
+   `mulutPada(tl, svg, 'a', t)`. Kata yang ditekan (`!`/`?`, kata panjang,
+   `opsi.tekan`) diberi anggukan kecil.
 4. **Reaksi sedikit lebih dulu:** kaget 0,2 dtk *sebelum* fakta mengejutkan
    (`geser: -0.2`). Penonton membaca wajah lebih cepat daripada mendengar.
 5. **Satu aksi besar per kalimat.** Melambai + berjalan + ganti ekspresi

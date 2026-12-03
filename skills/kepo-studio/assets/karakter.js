@@ -3,9 +3,11 @@
  *
  * Pemakaian (muat GSAP lebih dulu):
  *   const kepo = Karakter.pasang('#tempat', 'kepo', { tinggi: 420, ekspresi: 'senang' });
- *   const bima = Karakter.pasang('#tempat2', 'bima', { tinggi: 600, belakang: true }); // tampak belakang (over-the-shoulder)
+ *   const bima = Karakter.pasang('#tempat2', 'bima', { tinggi: 600, belakang: true });       // tampak belakang (over-the-shoulder)
+ *   const side = Karakter.pasang('#tempat3', 'bima', { tinggi: 600, sudut: 'samping' });     // tampak samping (hadap kanan; cermin: true = hadap kiri)
  *   Karakter.ekspresi(kepo, 'kaget');                 // ganti wajah seketika
  *   Karakter.ekspresiPada(tl, kepo, 'aha', 5.0);       // ganti ekspresi di detik t (timeline GSAP)
+ *   Karakter.mulut(kepo, 'ou');                        // ganti bentuk mulut (viseme: tutup, mbp, a, ei, ou, fv, sedang)
  *   Karakter.bicara(tl, kepo, 2.1, 1.8);               // mulut bergerak 2.1–3.9 dtk
  *   Karakter.kedip(tl, kepo, [1.2, 4.6]);
  *   Karakter.lambai(tl, kepo, 1.0, 1.4);
@@ -46,22 +48,27 @@
   }
   const gradV = (id, a, b) => `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
 
-  // ---------- wajah ----------
+  // ---------- wajah (depan & samping) + mulut per bunyi huruf (viseme) ----------
+  const VISEME = ['tutup', 'mbp', 'a', 'ei', 'ou', 'fv', 'sedang'];
+
   function wajah(ekspresi, o) {
-    const { cx, cy, s, jarak, besar } = o;
+    const { cx, cy, s, jarak, besar, samping } = o;
     const t = TINTA;
     const kx = cx - jarak / 2, kn = cx + jarak / 2;
+    const ex = cx + jarak * 0.56;                                      // posisi mata tunggal (tampak samping, hadap kanan)
+    const mx = samping ? ex + (besar ? 8 : 11) * s : cx;
     const my = cy + (besar ? 36 : 32) * s;
-    let mata = '', alis = '', tutup = '', buka = '';
+    let mata = '', alis = '', tutup = '';
 
-    const rx = (besar ? 19 : 8.5) * s, ry = (besar ? 23 : 12.5) * s;
+    const rx = (besar ? (samping ? 16.5 : 19) : (samping ? 8 : 8.5)) * s;
+    const ry = (besar ? 23 : 12.5) * s;
     const bulat = (x, k = 1, dy = 0) => besar
       ? `<ellipse cx="${x}" cy="${cy}" rx="${rx * k}" ry="${ry * k}" fill="#fff"/>
-         <ellipse cx="${x + 2 * s}" cy="${cy + 3 * s + dy}" rx="${9.5 * s * (k > 1 ? 0.75 : 1)}" ry="${11 * s * (k > 1 ? 0.75 : 1)}" fill="${t}"/>
-         <circle cx="${x - 2 * s}" cy="${cy - 4 * s + dy}" r="${3.6 * s}" fill="#fff"/>`
+         <ellipse cx="${x + (samping ? 4.5 : 2) * s}" cy="${cy + 3 * s + dy}" rx="${(samping ? 8.2 : 9.5) * s * (k > 1 ? 0.75 : 1)}" ry="${11 * s * (k > 1 ? 0.75 : 1)}" fill="${t}"/>
+         <circle cx="${x + (samping ? 1.5 : -2) * s}" cy="${cy - 4 * s + dy}" r="${3.6 * s}" fill="#fff"/>`
       : `<ellipse cx="${x}" cy="${cy + dy}" rx="${rx * k}" ry="${ry * k}" fill="${t}"/>
-         <circle cx="${x - 2.6 * s}" cy="${cy - 4.6 * s + dy}" r="${3.3 * s}" fill="#fff"/>
-         <circle cx="${x + 2.4 * s}" cy="${cy + 4.5 * s + dy}" r="${1.4 * s}" fill="#fff" opacity=".7"/>`;
+         <circle cx="${x + (samping ? 1.6 : -2.6) * s}" cy="${cy - 4.6 * s + dy}" r="${3.2 * s}" fill="#fff"/>
+         <circle cx="${x + (samping ? -1.4 : 2.4) * s}" cy="${cy + 4.5 * s + dy}" r="${1.3 * s}" fill="#fff" opacity=".7"/>`;
     const lengkung = (x) => `<path d="M${x - rx * 1.1} ${cy + 3 * s} Q${x} ${cy - 11 * s} ${x + rx * 1.1} ${cy + 3 * s}" stroke="${t}" stroke-width="${4.4 * s}" fill="none" stroke-linecap="round"/>`;
     // mata sayu: bola mata biasa, kelopak atas warna kulit menutup ±40% dan miring ke luar
     const sayu = (x, kiri) => bulat(x, 1, 3 * s) +
@@ -74,57 +81,76 @@
       const luar = kiri ? x - aw : x + aw, dalam = kiri ? x + aw : x - aw;
       return `<path d="M${luar} ${ay - angkat} L${dalam} ${ay - angkat + dDalam}" stroke="${t}" stroke-width="${4.6 * s}" stroke-linecap="round"/>`;
     };
-    const lm = (besar ? 18 : 10) * s;
-    const mulutBuka = (h) => `<path d="M${cx - lm} ${my - 2 * s} Q${cx} ${my - 5 * s} ${cx + lm} ${my - 2 * s} Q${cx + lm * 0.85} ${my + h * s} ${cx} ${my + h * s} Q${cx - lm * 0.85} ${my + h * s} ${cx - lm} ${my - 2 * s}Z" fill="${t}"/>
-      <ellipse cx="${cx}" cy="${my + h * 0.64 * s}" rx="${lm * 0.48}" ry="${h * 0.2 * s}" fill="#E8707E"/>`;
-    const senyum = (w = 1) => `<path d="M${cx - lm * w} ${my - 2 * s} Q${cx} ${my + 9 * s * w} ${cx + lm * w} ${my - 2 * s}" stroke="${t}" stroke-width="${4.2 * s}" fill="none" stroke-linecap="round"/>`;
+    const lm = (besar ? 18 : 11) * s * (samping ? 0.85 : 1);
+    const mulutBuka = (h, kw = 1, gigi = false) => {
+      const w = lm * kw;
+      const g = gigi ? `<path d="M${mx - w * 0.72} ${my - 1.5 * s} Q${mx} ${my - 3.2 * s} ${mx + w * 0.72} ${my - 1.5 * s} L${mx + w * 0.62} ${my + 2.4 * s} Q${mx} ${my + 3.2 * s} ${mx - w * 0.62} ${my + 2.4 * s}Z" fill="#fff"/>` : '';
+      return `<path d="M${mx - w} ${my - 2 * s} Q${mx} ${my - 5 * s} ${mx + w} ${my - 2 * s} Q${mx + w * 0.85} ${my + h * s} ${mx} ${my + h * s} Q${mx - w * 0.85} ${my + h * s} ${mx - w} ${my - 2 * s}Z" fill="${t}"/>${g}
+        <ellipse cx="${mx}" cy="${my + h * 0.68 * s}" rx="${w * 0.46}" ry="${h * 0.19 * s}" fill="#E8707E"/>`;
+    };
+    const senyum = (w = 1) => samping
+      ? `<path d="M${mx - lm * w * 0.9} ${my - 1 * s} Q${mx + lm * 0.2} ${my + 8 * s * w} ${mx + lm * w * 0.85} ${my - 3 * s}" stroke="${t}" stroke-width="${4.2 * s}" fill="none" stroke-linecap="round"/>`
+      : `<path d="M${mx - lm * w} ${my - 2 * s} Q${mx} ${my + 9 * s * w} ${mx + lm * w} ${my - 2 * s}" stroke="${t}" stroke-width="${4.2 * s}" fill="none" stroke-linecap="round"/>`;
 
     switch (ekspresi) {
       case 'kaget':
-        mata = bulat(kx, 1.18) + bulat(kn, 1.18);
-        alis = alisSatu(kx, true, 9 * s, -2 * s) + alisSatu(kn, false, 9 * s, -2 * s);
-        tutup = `<ellipse cx="${cx}" cy="${my + 3 * s}" rx="${6 * s}" ry="${8 * s}" fill="${t}"/>`;
-        buka = `<ellipse cx="${cx}" cy="${my + 4 * s}" rx="${8 * s}" ry="${11 * s}" fill="${t}"/>`;
+        mata = samping ? bulat(ex, 1.18) : bulat(kx, 1.18) + bulat(kn, 1.18);
+        alis = samping ? alisSatu(ex, true, 9 * s, -2 * s) : alisSatu(kx, true, 9 * s, -2 * s) + alisSatu(kn, false, 9 * s, -2 * s);
+        tutup = `<ellipse cx="${mx}" cy="${my + 3 * s}" rx="${6 * s}" ry="${8 * s}" fill="${t}"/>`;
         break;
       case 'bingung':
-        mata = bulat(kx) + bulat(kn, 0.9);
-        alis = alisSatu(kx, true, 7 * s, -4 * s) + alisSatu(kn, false, -1 * s, 3 * s);
-        tutup = `<path d="M${cx - lm} ${my + 2 * s} Q${cx - lm / 2} ${my - 5 * s} ${cx} ${my + 2 * s} T${cx + lm} ${my + 2 * s}" stroke="${t}" stroke-width="${4.2 * s}" fill="none" stroke-linecap="round"/>`;
-        buka = mulutBuka(9);
+        mata = samping ? bulat(ex, 0.96) : bulat(kx) + bulat(kn, 0.9);
+        alis = samping ? alisSatu(ex, true, 6 * s, -4 * s) : alisSatu(kx, true, 7 * s, -4 * s) + alisSatu(kn, false, -1 * s, 3 * s);
+        tutup = `<path d="M${mx - lm} ${my + 2 * s} Q${mx - lm / 2} ${my - 5 * s} ${mx} ${my + 2 * s} T${mx + lm} ${my + 2 * s}" stroke="${t}" stroke-width="${4.2 * s}" fill="none" stroke-linecap="round"/>`;
         break;
       case 'sedih':
-        mata = sayu(kx, true) + sayu(kn, false);
-        alis = alisSatu(kx, true, 2 * s, -6 * s) + alisSatu(kn, false, 2 * s, -6 * s);
-        tutup = `<path d="M${cx - lm * 0.8} ${my + 6 * s} Q${cx} ${my - 4 * s} ${cx + lm * 0.8} ${my + 6 * s}" stroke="${t}" stroke-width="${4.2 * s}" fill="none" stroke-linecap="round"/>`;
-        buka = mulutBuka(8);
+        mata = samping ? sayu(ex, true) : sayu(kx, true) + sayu(kn, false);
+        alis = samping ? alisSatu(ex, true, 2 * s, -6 * s) : alisSatu(kx, true, 2 * s, -6 * s) + alisSatu(kn, false, 2 * s, -6 * s);
+        tutup = `<path d="M${mx - lm * 0.8} ${my + 6 * s} Q${mx} ${my - 4 * s} ${mx + lm * 0.8} ${my + 6 * s}" stroke="${t}" stroke-width="${4.2 * s}" fill="none" stroke-linecap="round"/>`;
         break;
       case 'kesal':
-        mata = bulat(kx, 0.92, 1 * s) + bulat(kn, 0.92, 1 * s);
-        alis = alisSatu(kx, true, -1 * s, 7 * s) + alisSatu(kn, false, -1 * s, 7 * s);
-        tutup = `<path d="M${cx - lm * 0.7} ${my + 2 * s} L${cx + lm * 0.7} ${my + 2 * s}" stroke="${t}" stroke-width="${4.2 * s}" stroke-linecap="round"/>`;
-        buka = mulutBuka(8);
+        mata = samping ? bulat(ex, 0.92, 1 * s) : bulat(kx, 0.92, 1 * s) + bulat(kn, 0.92, 1 * s);
+        alis = samping ? alisSatu(ex, true, -1 * s, 7 * s) : alisSatu(kx, true, -1 * s, 7 * s) + alisSatu(kn, false, -1 * s, 7 * s);
+        tutup = `<path d="M${mx - lm * 0.7} ${my + 2 * s} L${mx + lm * 0.7} ${my + 2 * s}" stroke="${t}" stroke-width="${4.2 * s}" stroke-linecap="round"/>`;
         break;
       case 'aha':
-        mata = lengkung(kx) + lengkung(kn);
-        alis = alisSatu(kx, true, 10 * s, -1 * s) + alisSatu(kn, false, 10 * s, -1 * s);
-        tutup = mulutBuka(16);
-        buka = mulutBuka(20);
+        mata = samping ? lengkung(ex) : lengkung(kx) + lengkung(kn);
+        alis = samping ? alisSatu(ex, true, 10 * s, -1 * s) : alisSatu(kx, true, 10 * s, -1 * s) + alisSatu(kn, false, 10 * s, -1 * s);
+        tutup = mulutBuka(besar ? 16 : 14);
         break;
       case 'datar':
-        mata = bulat(kx) + bulat(kn);
-        tutup = besar ? `<path d="M${cx - lm * 0.5} ${my + 2 * s} L${cx + lm * 0.5} ${my + 2 * s}" stroke="${t}" stroke-width="${4.2 * s}" stroke-linecap="round"/>` : '';
-        buka = mulutBuka(8);
+        mata = samping ? bulat(ex) : bulat(kx) + bulat(kn);
+        tutup = (besar || samping) ? `<path d="M${mx - lm * 0.55} ${my + 2 * s} L${mx + lm * 0.55} ${my + 2 * s}" stroke="${t}" stroke-width="${4.2 * s}" stroke-linecap="round"/>` : '';
         break;
       default: // senang
-        mata = bulat(kx) + bulat(kn);
+        mata = samping ? bulat(ex) : bulat(kx) + bulat(kn);
         tutup = senyum(besar ? 1 : 0.8);
-        buka = mulutBuka(12);
     }
+
+    // 6 bentuk mulut bicara (viseme): mbp, a, ei, ou, fv, sedang
+    const vMbp = `<path d="M${mx - lm * 0.78} ${my + 2 * s} Q${mx} ${my + 4.5 * s} ${mx + lm * 0.78} ${my + 2 * s}" stroke="${t}" stroke-width="${5.2 * s}" fill="none" stroke-linecap="round"/>`;
+    const vA = ekspresi === 'kaget'
+      ? `<ellipse cx="${mx}" cy="${my + 4 * s}" rx="${8 * s}" ry="${11 * s}" fill="${t}"/>`
+      : mulutBuka(besar ? 18 : 15, 1.04);
+    const vEi = `<path d="M${mx - lm * 1.15} ${my - 1.5 * s} Q${mx} ${my - 4 * s} ${mx + lm * 1.15} ${my - 1.5 * s} Q${mx + lm * 1.02} ${my + (besar ? 9.5 : 8) * s} ${mx} ${my + (besar ? 9.5 : 8) * s} Q${mx - lm * 1.02} ${my + (besar ? 9.5 : 8) * s} ${mx - lm * 1.15} ${my - 1.5 * s}Z" fill="${t}"/>
+      <path d="M${mx - lm * 0.9} ${my - 1.2 * s} Q${mx} ${my - 2.6 * s} ${mx + lm * 0.9} ${my - 1.2 * s} L${mx + lm * 0.8} ${my + 3 * s} Q${mx} ${my + 3.6 * s} ${mx - lm * 0.8} ${my + 3 * s}Z" fill="#fff"/>`;
+    const vOu = `<ellipse cx="${mx}" cy="${my + 3.5 * s}" rx="${lm * 0.54}" ry="${(besar ? 10.5 : 8) * s}" fill="${t}"/>
+      <ellipse cx="${mx}" cy="${my + (besar ? 9 : 7.5) * s}" rx="${lm * 0.3}" ry="${2.4 * s}" fill="#E8707E"/>`;
+    const vFv = `<path d="M${mx - lm * 0.85} ${my + 3 * s} Q${mx} ${my + 7 * s} ${mx + lm * 0.85} ${my + 3 * s}" stroke="${t}" stroke-width="${4.2 * s}" fill="none" stroke-linecap="round"/>
+      <rect x="${mx - lm * 0.58}" y="${my - 2.2 * s}" width="${lm * 1.16}" height="${5 * s}" rx="${2 * s}" fill="#fff" stroke="${t}" stroke-width="${1.6 * s}"/>`;
+    const vSedang = mulutBuka(besar ? 12 : 10, 0.84, true);
+
     const kel = (x) => `<rect x="${x - rx * 1.4}" y="${cy - ry * 1.4}" width="${rx * 2.8}" height="${ry * 2.8}" rx="${rx}" fill="var(--kulit)"/>
       <path d="M${x - rx * 1.1} ${cy + 1 * s} Q${x} ${cy + 6 * s} ${x + rx * 1.1} ${cy + 1 * s}" stroke="${t}" stroke-width="${3.8 * s}" fill="none" stroke-linecap="round"/>`;
     return `<g class="k-mata">${mata}</g><g class="k-alis">${alis}</g>
-      <g class="k-mulut-tutup">${tutup}</g><g class="k-mulut-buka" style="display:none">${buka}</g>
-      <g class="k-kelopak" style="display:none">${kel(kx)}${kel(kn)}</g>`;
+      <g class="k-mulut k-mulut-tutup" data-v="tutup">${tutup}</g>
+      <g class="k-mulut k-mulut-buka" data-v="a" style="display:none">${vA}</g>
+      <g class="k-mulut" data-v="mbp" style="display:none">${vMbp}</g>
+      <g class="k-mulut" data-v="ei" style="display:none">${vEi}</g>
+      <g class="k-mulut" data-v="ou" style="display:none">${vOu}</g>
+      <g class="k-mulut" data-v="fv" style="display:none">${vFv}</g>
+      <g class="k-mulut" data-v="sedang" style="display:none">${vSedang}</g>
+      <g class="k-kelopak" style="display:none">${samping ? kel(ex) : kel(kx) + kel(kn)}</g>`;
   }
 
   // ---------- TOPI: digambar di koordinat lokal, titik (0,0) = puncak tengah kepala, lebar kepala ±192 ----------
@@ -205,21 +231,33 @@
 
   // ---------- tubuh manusia chibi (viewBox 0 0 240 400; kepala squircle x24–216, y36–220) ----------
   const KEPALA = { x: 24, y: 36, w: 192, h: 184, rx: 80 };
-  function manusia(w, id, v, belakang, k, topiNama) {
+  function manusia(w, id, v, sudut, k, topiNama) {
     k = k || {};
+    const belakang = sudut === true || sudut === 'belakang';
+    const samping = sudut === 'samping';
     const kG = campur(w.kulit, 0.86), kT = campur(w.kulit, 1.08);
     const bG = campur(w.baju, 0.8), bT = campur(w.baju, 1.1);
     const rG = campur(w.rambut, 0.82), rT = campur(w.rambut, 1.14);
+    const kp = samping ? { x: 34, y: 36, w: 172, h: 184, rx: 76 } : KEPALA;
     const defs = `<defs>${gradV('kl' + id, kT, w.kulit)}${gradV('bj' + id, bT, bG)}${gradV('rb' + id, rT, w.rambut)}
       <linearGradient id="ks${id}" x1="0" y1="0" x2="0" y2="1"><stop offset=".6" stop-color="${kG}" stop-opacity="0"/><stop offset="1" stop-color="${kG}" stop-opacity=".55"/></linearGradient>
-      <clipPath id="kp${id}"><rect x="${KEPALA.x}" y="${KEPALA.y}" width="${KEPALA.w}" height="${KEPALA.h}" rx="${KEPALA.rx}"/></clipPath></defs>`;
-    const kaki = `
-      <rect x="88" y="330" width="30" height="50" rx="13" fill="${w.celana}"/>
-      <rect x="122" y="330" width="30" height="50" rx="13" fill="${campur(w.celana, 0.82)}"/>
-      <rect x="80" y="370" width="42" height="20" rx="10" fill="${w.sepatu}"/>
-      <rect x="118" y="370" width="42" height="20" rx="10" fill="${campur(w.sepatu, 0.85)}"/>`;
+      <clipPath id="kp${id}"><rect x="${kp.x}" y="${kp.y}" width="${kp.w}" height="${kp.h}" rx="${kp.rx}"/></clipPath></defs>`;
+    const kaki = samping
+      ? `<g class="k-kaki-kiri" data-o="116 332"><rect x="102" y="330" width="28" height="50" rx="13" fill="${campur(w.celana, 0.82)}"/><rect x="100" y="370" width="44" height="20" rx="10" fill="${campur(w.sepatu, 0.85)}"/></g>
+         <g class="k-kaki-kanan" data-o="122 332"><rect x="108" y="330" width="28" height="50" rx="13" fill="${w.celana}"/><rect x="106" y="370" width="46" height="20" rx="10" fill="${w.sepatu}"/></g>`
+      : `<g class="k-kaki-kiri" data-o="103 332"><rect x="88" y="330" width="30" height="50" rx="13" fill="${w.celana}"/><rect x="80" y="370" width="42" height="20" rx="10" fill="${w.sepatu}"/></g>
+         <g class="k-kaki-kanan" data-o="137 332"><rect x="122" y="330" width="30" height="50" rx="13" fill="${campur(w.celana, 0.82)}"/><rect x="118" y="370" width="42" height="20" rx="10" fill="${campur(w.sepatu, 0.85)}"/></g>`;
     const tangan = (sisi) => {
-      const kiri = sisi === 'kiri', x = kiri ? 50 : 160, ox = kiri ? 70 : 170;
+      const kiri = sisi === 'kiri';
+      if (samping) {
+        const x = kiri ? 114 : 104, ox = kiri ? 128 : 119;
+        const lengan = k.lengan === 'lebar' ? `<path d="M${x - 4} 236 L${x + 34} 236 L${x + 44} 316 Q${x + 15} 328 ${x - 14} 316Z" fill="${kiri ? bG : bT}"/>
+          <path d="M${x - 14} 316 Q${x + 15} 328 ${x + 44} 316" stroke="${w.aksen || bG}" stroke-width="5" fill="none"/>` : '';
+        const bayangLengan = kiri ? '' : `<rect x="${x - 3}" y="240" width="30" height="86" rx="14" fill="${TINTA}" opacity=".1"/>`;
+        return `<g class="k-tangan-${sisi}" data-o="${ox} 246">${bayangLengan}<rect x="${x}" y="236" width="28" height="86" rx="14" fill="${kiri ? bG : campur(w.baju, 1.07)}"/>
+          <circle cx="${x + 14}" cy="321" r="13.5" fill="${kiri ? kG : w.kulit}"/>${lengan}</g>`;
+      }
+      const x = kiri ? 50 : 160, ox = kiri ? 70 : 170;
       const lengan = k.lengan === 'lebar' ? `<path d="M${x - 4} 236 L${x + 34} 236 L${x + 48} 316 Q${x + 15} 330 ${x - 18} 316Z" fill="${kiri ? w.baju : bG}"/>
         <path d="M${x - 18} 316 Q${x + 15} 330 ${x + 48} 316" stroke="${w.aksen || bT}" stroke-width="5" fill="none"/>` : '';
       return `<g class="k-tangan-${sisi}" data-o="${ox} 246"><rect x="${x}" y="236" width="30" height="88" rx="15" fill="${kiri ? w.baju : bG}"/>
@@ -228,20 +266,29 @@
     const torso = `<path d="M64 264 Q64 228 120 228 Q176 228 176 264 L182 338 Q120 352 58 338Z" fill="url(#bj${id})"/>
       <path d="M152 231 Q176 238 176 264 L182 338 Q166 343 150 345Z" fill="${bG}" opacity=".55"/>`;
     const leher = `<rect x="104" y="204" width="32" height="34" rx="10" fill="${kG}"/>
-      <ellipse cx="120" cy="226" rx="30" ry="8" fill="${TINTA}" opacity=".12"/>`;
-    const kepalaKulit = `<rect x="${KEPALA.x}" y="${KEPALA.y}" width="${KEPALA.w}" height="${KEPALA.h}" rx="${KEPALA.rx}" fill="url(#kl${id})"/>
-      <rect x="${KEPALA.x}" y="${KEPALA.y}" width="${KEPALA.w}" height="${KEPALA.h}" rx="${KEPALA.rx}" fill="url(#ks${id})"/>`;
-    const telinga = `<circle cx="27" cy="146" r="16" fill="${kG}"/><circle cx="213" cy="146" r="16" fill="${kG}"/>
-      <circle cx="29" cy="146" r="7" fill="${campur(w.kulit, 0.75)}" opacity=".5"/><circle cx="211" cy="146" r="7" fill="${campur(w.kulit, 0.75)}" opacity=".5"/>`;
-    const pipi = `<ellipse cx="66" cy="178" rx="13" ry="7" fill="${w.pipi}" opacity=".28"/><ellipse cx="174" cy="178" rx="13" ry="7" fill="${w.pipi}" opacity=".28"/>`;
-    const bayang = `<ellipse cx="120" cy="390" rx="74" ry="9" fill="${TINTA}" opacity=".16"/>`;
+      <ellipse cx="120" cy="226" rx="${samping ? 22 : 30}" ry="8" fill="${TINTA}" opacity=".12"/>`;
+    const kepalaKulit = `<rect x="${kp.x}" y="${kp.y}" width="${kp.w}" height="${kp.h}" rx="${kp.rx}" fill="url(#kl${id})"/>
+      <rect x="${kp.x}" y="${kp.y}" width="${kp.w}" height="${kp.h}" rx="${kp.rx}" fill="url(#ks${id})"/>`;
+    const telinga = samping
+      ? `<circle cx="92" cy="152" r="15" fill="${kG}"/><circle cx="94" cy="152" r="7" fill="${campur(w.kulit, 0.75)}" opacity=".5"/>`
+      : `<circle cx="27" cy="146" r="16" fill="${kG}"/><circle cx="213" cy="146" r="16" fill="${kG}"/>
+         <circle cx="29" cy="146" r="7" fill="${campur(w.kulit, 0.75)}" opacity=".5"/><circle cx="211" cy="146" r="7" fill="${campur(w.kulit, 0.75)}" opacity=".5"/>`;
+    const pipi = samping
+      ? `<ellipse cx="144" cy="178" rx="13" ry="7" fill="${w.pipi}" opacity=".32"/>`
+      : `<ellipse cx="66" cy="178" rx="13" ry="7" fill="${w.pipi}" opacity=".28"/><ellipse cx="174" cy="178" rx="13" ry="7" fill="${w.pipi}" opacity=".28"/>`;
+    const bayang = `<ellipse cx="120" cy="390" rx="${samping ? 58 : 74}" ry="9" fill="${TINTA}" opacity=".16"/>`;
 
     const bawah = k.bawah && BAWAH[k.bawah] ? BAWAH[k.bawah](w, bG, id) : '';
-    const topi = topiSVG(topiNama, 120, 18, 1, id);
+    const topi = topiSVG(topiNama, 120, 18, samping ? 0.94 : 1, id);
     const baju = k.baju ? k.baju(w, bG, bT) : v.baju(w, bG, bT);
     if (belakang) {
       return `${defs}${bayang}<g class="k-badan" data-o="120 388">${kaki}${bawah}${tangan('kiri')}${tangan('kanan')}${torso}${!k.baju && v.bajuBelakang ? v.bajuBelakang(w, bG) : ''}${leher}
         <g class="k-kepala" data-o="120 220">${telinga}${kepalaKulit}${v.rambutBelakangPenuh(w, rG, rT, id)}${topi}</g></g>`;
+    }
+    if (samping) {
+      const pipih = (isi) => `<g transform="translate(120 0) scale(0.76 1) translate(-120 0)">${isi}</g>`;
+      return `${defs}${bayang}<g class="k-badan" data-o="120 388">${tangan('kiri')}${kaki}${pipih(bawah + torso + baju)}${leher}
+        <g class="k-kepala" data-o="120 220">${kepalaKulit}${pipi}<g class="k-wajah"></g>${v.rambutSamping ? v.rambutSamping(w, rG, rT, id) : v.rambutDepan(w, rG, rT, id)}${telinga}${topi}</g>${tangan('kanan')}</g>`;
     }
     return `${defs}${bayang}<g class="k-badan" data-o="120 388">${kaki}${bawah}${tangan('kiri')}${torso}${baju}${tangan('kanan')}${leher}
       <g class="k-kepala" data-o="120 220">${v.rambutBelakang(w, rG)}${telinga}${kepalaKulit}${pipi}<g class="k-wajah"></g>${v.rambutDepan(w, rG, rT, id)}${topi}</g></g>`;
@@ -258,6 +305,11 @@
       rambutBelakangPenuh: (w, rG, rT, id) => `
         <path d="M18 140 C12 40 70 14 120 14 C172 14 228 40 222 140 C222 180 212 204 194 212 Q180 222 166 210 Q152 224 136 212 Q120 226 104 212 Q88 224 74 210 Q60 222 46 212 C28 204 18 180 18 140Z" fill="url(#rb${id})"/>
         <path d="M60 60 Q100 30 150 36 Q104 46 76 76Z" fill="${rT}" opacity=".35"/>`,
+      rambutSamping: (w, rG, rT, id) => `
+        <path d="M26 140 C22 44 72 18 122 18 C170 18 208 46 208 112 L194 98 L178 112 L162 94 L144 108 L126 92 L114 118 Q106 142 98 156 L92 192 Q66 202 44 186 C30 176 26 160 26 140Z"
+          fill="url(#rb${id})" stroke="url(#rb${id})" stroke-width="6" stroke-linejoin="round"/>
+        <path d="M110 20 Q120 -6 140 8 Q128 12 126 24Z" fill="${w.rambut}"/>
+        <path d="M58 56 Q96 30 144 36 Q102 46 74 74Z" fill="${rT}" opacity=".45"/>`,
       baju: (w, bG) => `
         <path d="M76 232 Q120 252 164 232 Q156 246 120 250 Q84 246 76 232Z" fill="${bG}"/>
         <path d="M108 246 L105 282 M132 246 L135 282" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".9"/>
@@ -276,6 +328,10 @@
         <path d="M10 140 Q6 26 120 22 Q234 26 230 140 L234 218 Q120 236 6 218Z" fill="url(#rb${id})"/>
         <rect x="150" y="56" width="34" height="11" rx="5.5" fill="#FFC93C" transform="rotate(-24 167 61)"/>
         <path d="M56 56 Q100 32 152 40 Q104 50 72 80Z" fill="${rT}" opacity=".35"/>`,
+      rambutSamping: (w, rG, rT, id) => `
+        <path d="M22 138 Q18 30 120 26 Q204 30 208 112 Q186 86 154 84 Q138 106 112 114 Q102 152 106 214 Q62 228 20 212Z" fill="url(#rb${id})"/>
+        <rect x="116" y="74" width="32" height="10" rx="5" fill="#FFC93C" transform="rotate(-18 132 79)"/>
+        <path d="M54 58 Q96 34 146 38 Q100 50 70 80Z" fill="${rT}" opacity=".45"/>`,
       baju: (w, bG) => `
         <path d="M96 230 L120 284 L144 230Z" fill="${w.dalam}"/>
         <path d="M96 230 L110 246 L104 254Z M144 230 L130 246 L136 254Z" fill="${campur(w.dalam, 0.9)}"/>
@@ -295,13 +351,40 @@
       wajah: { cx: 100, cy: 110, s: 1, jarak: 56, besar: true },
       gambar(w, id, o) {
         const g = campur(w.badan, 0.78), t = campur(w.badan, 1.18);
+        const samping = o.sudut === 'samping' || o.samping;
+        if (samping) {
+          return `<defs>${gradV('kb' + id, t, campur(w.badan, 0.92))}
+            <clipPath id="kc${id}"><rect x="34" y="44" width="132" height="156" rx="58"/></clipPath>
+            <radialGradient id="kg${id}"><stop offset="0" stop-color="${w.lampu}" stop-opacity=".8"/><stop offset="1" stop-color="${w.lampu}" stop-opacity="0"/></radialGradient></defs>
+          <ellipse cx="100" cy="221" rx="54" ry="8" fill="${TINTA}" opacity=".16"/>
+          <g class="k-badan" data-o="100 218">
+            <g class="k-tangan-kiri" data-o="148 138"><rect x="142" y="128" width="32" height="20" rx="10" fill="${campur(g, 0.88)}"/></g>
+            <g class="k-kaki-kiri" data-o="94 190"><rect x="82" y="186" width="24" height="34" rx="12" fill="${campur(g, 0.88)}"/></g>
+            <g class="k-kaki-kanan" data-o="106 190"><rect x="94" y="186" width="24" height="34" rx="12" fill="${g}"/></g>
+            <g class="k-antena" data-o="102 48">
+              <path d="M102 48 Q106 28 118 16" stroke="${TINTA}" stroke-width="5" fill="none" stroke-linecap="round"/>
+              <circle class="k-antena-glow" cx="118" cy="13" r="28" fill="url(#kg${id})" opacity="0"/>
+              <circle class="k-antena-lampu" cx="118" cy="13" r="10" fill="${w.lampu}"/>
+              <circle cx="115" cy="10" r="3" fill="#fff" opacity=".7"/>
+            </g>
+            <rect x="34" y="44" width="132" height="156" rx="58" fill="url(#kb${id})"/>
+            <g clip-path="url(#kc${id})">
+              <ellipse cx="44" cy="206" rx="92" ry="72" fill="${g}" opacity=".65"/>
+              <ellipse cx="154" cy="116" rx="12" ry="64" fill="#fff" opacity=".18"/>
+            </g>
+            <ellipse cx="78" cy="70" rx="16" ry="8" fill="#fff" opacity=".5" transform="rotate(-28 78 70)"/>
+            <ellipse cx="114" cy="144" rx="12" ry="7" fill="${w.pipi}" opacity=".55"/>
+            <g class="k-kepala"><g class="k-wajah"></g></g>${topiSVG(o._topi, 100, 40, 0.74, id)}
+            <g class="k-tangan-kanan" data-o="86 138"><rect x="73" y="132" width="24" height="36" rx="12" fill="${TINTA}" opacity=".1" transform="rotate(-10 85 138)"/><rect x="75" y="130" width="22" height="36" rx="11" fill="${g}" transform="rotate(-10 86 138)"/></g>
+          </g>`;
+        }
         return `<defs>${gradV('kb' + id, t, campur(w.badan, 0.92))}
           <clipPath id="kc${id}"><rect x="24" y="44" width="152" height="156" rx="64"/></clipPath>
           <radialGradient id="kg${id}"><stop offset="0" stop-color="${w.lampu}" stop-opacity=".8"/><stop offset="1" stop-color="${w.lampu}" stop-opacity="0"/></radialGradient></defs>
         <ellipse cx="100" cy="221" rx="66" ry="8" fill="${TINTA}" opacity=".16"/>
         <g class="k-badan" data-o="100 218">
-          <rect x="60" y="186" width="26" height="34" rx="13" fill="${g}"/>
-          <rect x="114" y="186" width="26" height="34" rx="13" fill="${campur(g, 0.9)}"/>
+          <g class="k-kaki-kiri" data-o="73 190"><rect x="60" y="186" width="26" height="34" rx="13" fill="${g}"/></g>
+          <g class="k-kaki-kanan" data-o="127 190"><rect x="114" y="186" width="26" height="34" rx="13" fill="${campur(g, 0.9)}"/></g>
           <g class="k-tangan-kiri" data-o="40 140"><rect x="8" y="126" width="40" height="24" rx="12" fill="${g}"/></g>
           <g class="k-tangan-kanan" data-o="160 140"><rect x="152" y="126" width="40" height="24" rx="12" fill="${campur(g, 0.9)}"/></g>
           <g class="k-antena" data-o="100 48">
@@ -327,14 +410,14 @@
       viewBox: '0 0 240 400', rasio: 400 / 240,
       warna: { kulit: '#EDB48C', rambut: '#2C2433', baju: '#F2B33D', celana: '#34406B', sepatu: '#F1F1F1', pipi: '#E8826E' },
       wajah: { cx: 120, cy: 150, s: 1, jarak: 66, besar: false },
-      gambar: (w, id, o) => manusia(w, id, VARIAN.bima, o.belakang, o._k, o._topi),
+      gambar: (w, id, o) => manusia(w, id, VARIAN.bima, o.sudut || (o.samping ? 'samping' : o.belakang ? 'belakang' : 'depan'), o._k, o._topi),
       kulit: (w) => w.kulit,
     },
     kirana: {
       viewBox: '0 0 240 400', rasio: 400 / 240,
       warna: { kulit: '#C98B62', rambut: '#2E1F28', baju: '#6E58E0', dalam: '#F7F5F0', celana: '#2B2B3A', sepatu: '#3A2A30', pipi: '#D56F5E', aksen: '#FF6B2C' },
       wajah: { cx: 120, cy: 152, s: 1, jarak: 66, besar: false },
-      gambar: (w, id, o) => manusia(w, id, VARIAN.kirana, o.belakang, o._k, o._topi),
+      gambar: (w, id, o) => manusia(w, id, VARIAN.kirana, o.sudut || (o.samping ? 'samping' : o.belakang ? 'belakang' : 'depan'), o._k, o._topi),
       kulit: (w) => w.kulit,
     },
     orang: {
@@ -391,7 +474,9 @@
             <path d="M100 174 A70 70 0 0 0 168 120 Q150 160 100 164 Q60 164 36 130 A70 70 0 0 0 100 174Z" fill="${g}" opacity=".5"/>`;
         }
         const kilau = `<ellipse cx="66" cy="62" rx="16" ry="8" fill="#fff" opacity=".45" transform="rotate(-34 66 62)"/>`;
-        const pipi = `<ellipse cx="66" cy="128" rx="11" ry="6" fill="${w.pipi}" opacity=".5"/><ellipse cx="134" cy="128" rx="11" ry="6" fill="${w.pipi}" opacity=".5"/>`;
+        const pipi = (o.sudut === 'samping' || o.samping)
+          ? `<ellipse cx="114" cy="128" rx="11" ry="6" fill="${w.pipi}" opacity=".5"/>`
+          : `<ellipse cx="66" cy="128" rx="11" ry="6" fill="${w.pipi}" opacity=".5"/><ellipse cx="134" cy="128" rx="11" ry="6" fill="${w.pipi}" opacity=".5"/>`;
         const lbl = o.label ? `<g class="k-pita"><rect x="40" y="52" width="120" height="26" rx="6" fill="${w.pita}"/>
           <text x="100" y="70.5" text-anchor="middle" font-family="'Plus Jakarta Sans', sans-serif" font-weight="800" font-size="${Math.min(15, 150 / o.label.length)}" letter-spacing=".06em" fill="${TINTA}">${o.label}</text></g>` : '';
         return `${defs}<ellipse cx="100" cy="194" rx="56" ry="6" fill="${TINTA}" opacity=".14"/>
@@ -442,15 +527,73 @@
     return h ? h.length : Math.max(1, Math.round(teks.length / 3));
   };
 
+  // Urutan viseme (bentuk mulut per bunyi huruf) dari sebuah kata, untuk bahasa apa pun:
+  //   'mbp' (m/b/p rapat), 'fv' (f/v gigi-bibir), 'a' (buka lebar), 'ei' (e/i pipih lebar),
+  //   'ou' (o/u/w bulat), 'sedang' (konsonan lain). Setiap item: { v, bobot } (vokal ditahan lebih lama).
+  function urutanViseme(teks) {
+    const bersih = String(teks || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '');
+    const out = [];
+    const dorong = (v, bobot = 1) => {
+      if (out.length && out[out.length - 1].v === v) { out[out.length - 1].bobot = Math.max(out[out.length - 1].bobot, bobot); return; }
+      out.push({ v, bobot });
+    };
+    // aksara Jepang (Hiragana/Katakana): petakan ke vokal barisnya
+    const kana = bersih.match(/[\u3041-\u3096\u30A1-\u30F6]/g);
+    if (kana && !/[a-z]/.test(bersih)) {
+      const aSet = 'あかがさざただなはばぱまやらわアカガサザタダナハバパマヤラワ';
+      const iSet = 'いきぎしじちぢにひびぴみりイキギシジチヂニヒビピミリ';
+      const uSet = 'うくぐすずつづぬふぶぷむゆるウクグスズツヅヌフブプムユル';
+      const eSet = 'えけげせぜてでねへべぺめれエケゲセゼテデネヘベペメレ';
+      const oSet = 'おこごそぞとどのほぼぽもよろをオコゴソゾトドノホボポモヨロヲ';
+      const mbpSet = 'ばびぶべぼぱぴぷぺぽまみむめもんバビブベボパピプペポマミムメモ';
+      kana.forEach((ch) => {
+        if (ch === 'ん' || ch === 'ン') { dorong('mbp', 1); return; }
+        if (mbpSet.includes(ch)) dorong('mbp', 0.7);
+        if (aSet.includes(ch)) dorong('a', 1.6);
+        else if (iSet.includes(ch) || eSet.includes(ch)) dorong('ei', 1.5);
+        else if (uSet.includes(ch) || oSet.includes(ch)) dorong('ou', 1.5);
+        else dorong('sedang', 1.1);
+      });
+      return out.length ? out : [{ v: 'sedang', bobot: 1 }];
+    }
+    // aksara CJK / Hangul / Thai / Arab tanpa Latin
+    const nonLatin = bersih.match(/[\u0600-\u06FF\u0900-\u097F\u0E00-\u0E7F\u3400-\u9FFF\uAC00-\uD7AF]/g);
+    if (nonLatin && !/[a-z]/.test(bersih)) {
+      const pola = ['a', 'ou', 'ei', 'sedang', 'mbp'];
+      nonLatin.forEach((ch) => dorong(pola[ch.charCodeAt(0) % pola.length], 1.4));
+      return out.length ? out : [{ v: 'sedang', bobot: 1 }];
+    }
+    // aksara Latin (Indonesia, Melayu, Inggris, Spanyol, Prancis, Jerman, dsb.)
+    const huruf = bersih.replace(/[^a-z0-9]/g, '');
+    for (let i = 0; i < huruf.length; i++) {
+      const dua = huruf.slice(i, i + 2);
+      const c = huruf[i];
+      if (dua === 'oo' || dua === 'ou' || dua === 'au') { dorong('ou', 1.7); i++; continue; }
+      if (dua === 'ee' || dua === 'ea' || dua === 'ie') { dorong('ei', 1.7); i++; continue; }
+      if (dua === 'ng' || dua === 'ny' || dua === 'sy' || dua === 'ch' || dua === 'sh' || dua === 'th') { dorong('sedang', 0.9); i++; continue; }
+      if (c === 'a') dorong('a', 1.7);
+      else if (c === 'e' || c === 'i' || c === 'y') dorong('ei', 1.6);
+      else if (c === 'o' || c === 'u') dorong('ou', 1.6);
+      else if (c === 'w') dorong('ou', 1.0);
+      else if (c === 'm' || c === 'b' || c === 'p') dorong('mbp', 0.95);
+      else if (c === 'f' || c === 'v') dorong('fv', 0.95);
+      else if (/[0-9]/.test(c)) dorong(['ou', 'a', 'ou', 'ei', 'a', 'ei', 'a', 'ou', 'a', 'ei'][Number(c)], 1.4);
+      else dorong('sedang', 0.85);
+    }
+    return out.length ? out : [{ v: 'sedang', bobot: 1 }];
+  }
+
   const Karakter = {
     PEMERAN,
     KOSTUM,
     TOPI,
+    VISEME,
+    urutanViseme,
     campur,
     semua: [],
 
     /** Pasang pemeran ke elemen. tinggi dalam px (unit dunia). Mengembalikan <svg>.
-     *  opsi: { tinggi, ekspresi, warna:{...}, cermin, belakang, pose } */
+     *  opsi: { tinggi, ekspresi, warna:{...}, cermin, belakang, samping, sudut:'depan'|'samping'|'belakang', pose } */
     pasang(tempat, nama, opsi = {}) {
       const def = PEMERAN[nama];
       if (!def) throw new Error('Pemeran tidak dikenal: ' + nama);
@@ -460,12 +603,13 @@
       const w = Object.assign({}, def.warna, k ? k.warna : {}, opsi.warna || {});
       if (k && k.kakiKulit && !(opsi.warna && opsi.warna.celana)) w.celana = w.kulit || w.celana;
       const topi = opsi.topi === false ? null : (opsi.topi || (k && k.topi) || null);
-      opsi = { ...opsi, _k: k, _topi: topi };
+      const sudut = opsi.sudut || (opsi.samping ? 'samping' : opsi.belakang ? 'belakang' : 'depan');
+      opsi = { ...opsi, sudut, belakang: sudut === 'belakang', samping: sudut === 'samping', _k: k, _topi: topi };
       const id = 'k' + (++seq);
       const tinggi = opsi.tinggi || 300;
       const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
       svg.setAttribute('viewBox', def.viewBox);
-      svg.setAttribute('class', 'karakter karakter-' + nama);
+      svg.setAttribute('class', 'karakter karakter-' + nama + (sudut !== 'depan' ? ' sudut-' + sudut : ''));
       svg.style.height = tinggi + 'px';
       svg.style.width = tinggi / def.rasio + 'px';
       svg.style.overflow = 'visible';
@@ -473,6 +617,8 @@
       svg.innerHTML = def.gambar(w, id, opsi);
       svg._def = def;
       svg._nama = nama;
+      svg._sudut = sudut;
+      svg._samping = sudut === 'samping';
       svg._arah = opsi.cermin ? -1 : 1;
       svg._x = 0;
       svg._aksi = [];
@@ -504,7 +650,7 @@
     ekspresi(svg, nama) {
       const def = svg._def, tempat = svg.querySelector('.k-wajah');
       if (!def || !def.wajah || !tempat) return;
-      tempat.innerHTML = wajah(nama, def.wajah);
+      tempat.innerHTML = wajah(nama, { ...def.wajah, samping: svg._samping });
       svg.dataset.ekspresi = nama;
       const glow = svg.querySelector('.k-antena-glow');
       if (glow) glow.setAttribute('opacity', nama === 'aha' ? '1' : '0');
@@ -513,15 +659,22 @@
     // Callback GSAP dijalankan saat playhead melewati t; render.mjs selalu maju frame demi frame.
     ekspresiPada(tl, svg, nama, t) { catat(svg, t); tl.call(() => Karakter.ekspresi(svg, nama), null, t); },
 
-    bicara(tl, svg, mulai, durasi, laju = 7) {
+    /** Ganti bentuk mulut seketika: 'tutup' | 'mbp' | 'a' | 'ei' | 'ou' | 'fv' | 'sedang'. */
+    mulut(svg, bentuk = 'tutup') {
+      const daftar = svg.querySelectorAll('.k-mulut');
+      if (!daftar.length) return;
+      const target = VISEME.includes(bentuk) ? bentuk : 'tutup';
+      daftar.forEach((g) => { g.style.display = g.dataset.v === target ? '' : 'none'; });
+      svg.dataset.mulut = target;
+    },
+    mulutPada(tl, svg, bentuk, t) { tl.call(() => Karakter.mulut(svg, bentuk), null, t); },
+
+    bicara(tl, svg, mulai, durasi, laju = 8) {
       catat(svg, mulai);
-      const q = (c) => svg.querySelector(c);
+      const pola = ['a', 'sedang', 'ou', 'mbp', 'ei', 'sedang'];
       const n = Math.max(1, Math.floor(durasi * laju));
-      for (let i = 0; i < n; i++) {
-        const buka = i % 2 === 0;
-        tl.call(() => { if (!q('.k-mulut-buka')) return; q('.k-mulut-buka').style.display = buka ? '' : 'none'; q('.k-mulut-tutup').style.display = buka ? 'none' : ''; }, null, mulai + i / laju);
-      }
-      tl.call(() => { if (!q('.k-mulut-buka')) return; q('.k-mulut-buka').style.display = 'none'; q('.k-mulut-tutup').style.display = ''; }, null, mulai + durasi);
+      for (let i = 0; i < n; i++) Karakter.mulutPada(tl, svg, pola[i % pola.length], mulai + i / laju);
+      Karakter.mulutPada(tl, svg, 'tutup', mulai + durasi);
     },
 
     kedip(tl, svg, waktu) {
@@ -555,25 +708,40 @@
       const ki = svg.querySelector('.k-tangan-kiri'), ka = svg.querySelector('.k-tangan-kanan');
       if (!ki || !ka) return;
       const manusia = svg.viewBox.baseVal && svg.viewBox.baseVal.height === 400;
-      const P = manusia ? {
-        diam: [{ rotation: 0 }, { rotation: 0 }],
-        tunjuk: [{ rotation: 0 }, { rotation: -100 }],
-        tunjukAtas: [{ rotation: 0 }, { rotation: -152 }],
-        panik: [{ rotation: 127 }, { rotation: -127 }],
-        pegang: [{ rotation: -32 }, { rotation: 32 }],
-        sorak: [{ rotation: 158 }, { rotation: -158 }],
-        pinggang: [{ rotation: 28 }, { rotation: -28 }],
-      } : {
-        diam: [{ x: 0, y: 0, rotation: 0 }, { x: 0, y: 0, rotation: 0 }],
-        tunjuk: [{ x: 0, y: 0, rotation: 0 }, { x: 8, y: -20, rotation: -30 }],
-        sorak: [{ x: -10, y: -46, rotation: 35 }, { x: 10, y: -46, rotation: -35 }],
-        panik: [{ x: 14, y: -40, rotation: 60 }, { x: -14, y: -40, rotation: -60 }],
-      };
+      const P = manusia
+        ? (svg._samping ? {
+            diam: [{ rotation: -6 }, { rotation: 4 }],
+            tunjuk: [{ rotation: -6 }, { rotation: -84 }],
+            tunjukAtas: [{ rotation: -6 }, { rotation: -136 }],
+            panik: [{ rotation: -124 }, { rotation: -136 }],
+            pegang: [{ rotation: -56 }, { rotation: -44 }],
+            sorak: [{ rotation: -146 }, { rotation: -158 }],
+            pinggang: [{ rotation: 18 }, { rotation: 24 }],
+          } : {
+            diam: [{ rotation: 0 }, { rotation: 0 }],
+            tunjuk: [{ rotation: 0 }, { rotation: -100 }],
+            tunjukAtas: [{ rotation: 0 }, { rotation: -152 }],
+            panik: [{ rotation: 127 }, { rotation: -127 }],
+            pegang: [{ rotation: -32 }, { rotation: 32 }],
+            sorak: [{ rotation: 158 }, { rotation: -158 }],
+            pinggang: [{ rotation: 28 }, { rotation: -28 }],
+          })
+        : (svg._samping ? {
+            diam: [{ x: 0, y: 0, rotation: 0 }, { x: 0, y: 0, rotation: 0 }],
+            tunjuk: [{ x: 0, y: 0, rotation: 0 }, { x: 18, y: -14, rotation: -24 }],
+            sorak: [{ x: 10, y: -44, rotation: -32 }, { x: 8, y: -48, rotation: -42 }],
+            panik: [{ x: 14, y: -38, rotation: -55 }, { x: 10, y: -42, rotation: -62 }],
+          } : {
+            diam: [{ x: 0, y: 0, rotation: 0 }, { x: 0, y: 0, rotation: 0 }],
+            tunjuk: [{ x: 0, y: 0, rotation: 0 }, { x: 8, y: -20, rotation: -30 }],
+            sorak: [{ x: -10, y: -46, rotation: 35 }, { x: 10, y: -46, rotation: -35 }],
+            panik: [{ x: 14, y: -40, rotation: 60 }, { x: -14, y: -40, rotation: -60 }],
+          });
       const p = P[nama] || P.diam;
-      // 'pegang': tangan kiri harus di depan badan
-      if (manusia && !svg._kiAsal) svg._kiAsal = ki.nextSibling;
+      // 'pegang' (tampak depan): tangan kiri pindah ke depan badan
+      if (manusia && !svg._samping && !svg._kiAsal) svg._kiAsal = ki.nextSibling;
       const depan = () => {
-        if (!manusia) return;
+        if (!manusia || svg._samping) return;
         const b = svg.querySelector('.k-badan');
         if (nama === 'pegang') b.insertBefore(ki, svg.querySelector('.k-kepala'));
         else if (svg._kiAsal) b.insertBefore(ki, svg._kiAsal);
@@ -620,9 +788,9 @@
     },
 
     /**
-     * Mulut mengikuti KATA di transkrip (bukan buka-tutup rata), plus anggukan kecil pada kata
-     * yang ditekan (kata panjang, akhir kalimat ?/!, atau yang ada di opsi.tekan).
-     * Tanpa TRANSKRIP → jatuh ke bicara() biasa.  opsi: { tekan: ['miliar', ...], angguk = true }
+     * Mulut mengikuti BUNYI HURUF (viseme: mbp, a, ei, ou, fv, sedang) setiap kata di transkrip,
+     * plus anggukan kecil pada kata yang ditekan (kata panjang, akhir kalimat ?/!, atau opsi.tekan).
+     * Tanpa TRANSKRIP → jatuh ke bicara().  opsi: { tekan: ['miliar', ...], angguk = true, viseme = true }
      */
     bicaraTranskrip(tl, svg, dari, sampai, opsi = {}) {
       const T = window.TRANSKRIP;
@@ -630,19 +798,39 @@
       const kata = T.kata.filter((w) => w.mulai >= dari - 0.01 && w.mulai < sampai);
       if (!kata.length) return;
       catat(svg, kata[0].mulai);
-      const q = (c) => svg.querySelector(c);
-      const mulut = (buka) => () => { const b = q('.k-mulut-buka'), tt = q('.k-mulut-tutup'); if (!b) return; b.style.display = buka ? '' : 'none'; tt.style.display = buka ? 'none' : ''; };
       const tekan = (opsi.tekan || []).map((s) => s.toLowerCase());
-      const kh = q('.k-kepala-hidup');
+      const kh = svg.querySelector('.k-kepala-hidup');
       let anggukTerakhir = -9;
       kata.forEach((w, i) => {
-        const n = sukuKata(w.teks), d = Math.max(0.06, w.selesai - w.mulai), langkah = d / n;
-        for (let s = 0; s < n; s++) {
-          tl.call(mulut(true), null, w.mulai + s * langkah);
-          if (langkah > 0.1) tl.call(mulut(false), null, w.mulai + s * langkah + langkah * 0.62);
+        const d = Math.max(0.06, w.selesai - w.mulai);
+        if (opsi.viseme === false) {
+          const n = sukuKata(w.teks), langkah = d / n;
+          for (let s = 0; s < n; s++) {
+            Karakter.mulutPada(tl, svg, 'a', w.mulai + s * langkah);
+            if (langkah > 0.1) Karakter.mulutPada(tl, svg, 'tutup', w.mulai + s * langkah + langkah * 0.62);
+          }
+        } else {
+          // petakan huruf ke viseme; pangkas 'sedang' dulu bila kata cepat agar tidak berkedip > ~15fps
+          let seqV = urutanViseme(w.teks);
+          const maks = Math.max(1, Math.floor(d / 0.065));
+          if (seqV.length > maks) {
+            const tanpaSedang = seqV.filter((x) => x.v !== 'sedang');
+            if (tanpaSedang.length) seqV = tanpaSedang;
+          }
+          if (seqV.length > maks) {
+            const saring = [];
+            for (let k = 0; k < maks; k++) saring.push(seqV[Math.floor((k * seqV.length) / maks)]);
+            seqV = saring;
+          }
+          const totalBobot = seqV.reduce((a, b) => a + b.bobot, 0) || 1;
+          let pos = w.mulai;
+          seqV.forEach((item) => {
+            Karakter.mulutPada(tl, svg, item.v, pos);
+            pos += (d * item.bobot) / totalBobot;
+          });
         }
         const berikut = kata[i + 1];
-        if (!berikut || berikut.mulai - w.selesai > 0.1) tl.call(mulut(false), null, w.selesai);
+        if (!berikut || berikut.mulai - w.selesai > 0.09) Karakter.mulutPada(tl, svg, 'tutup', w.selesai);
         const bersih = w.teks.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
         const ditekan = tekan.includes(bersih) || /[!?]$/.test(w.teks) || d > 0.55;
         if (kh && opsi.angguk !== false && ditekan && w.mulai - anggukTerakhir > 0.7) {
@@ -650,7 +838,7 @@
           tl.to(kh, { y: 5, duration: 0.12, ease: 'power2.out' }, w.mulai).to(kh, { y: 0, duration: 0.28, ease: 'power2.inOut' }, w.mulai + 0.12);
         }
       });
-      tl.call(mulut(false), null, kata[kata.length - 1].selesai);
+      Karakter.mulutPada(tl, svg, 'tutup', kata[kata.length - 1].selesai);
     },
 
     // ---------- gestur kepala ----------
@@ -714,8 +902,8 @@
     /** Angkat bahu ("entahlah", "ya begitulah"). */
     angkatBahu(tl, svg, t, opsi = {}) {
       const ki = bagian(svg, '.k-tangan-kiri'), ka = bagian(svg, '.k-tangan-kanan'), kp = bagian(svg, '.k-kepala'); if (!ki) return; catat(svg, t);
-      const m = manusiaKah(svg);
-      tl.to(ki, { ...(m ? { rotation: 48 } : { x: -6, y: -20, rotation: 40 }), duration: 0.25, ease: 'back.out(2)' }, t)
+      const m = manusiaKah(svg), sp = svg._samping;
+      tl.to(ki, { ...(m ? { rotation: sp ? -36 : 48 } : { x: sp ? 6 : -6, y: -20, rotation: sp ? -32 : 40 }), duration: 0.25, ease: 'back.out(2)' }, t)
         .to(ka, { ...(m ? { rotation: -48 } : { x: 6, y: -20, rotation: -40 }), duration: 0.25, ease: 'back.out(2)' }, t);
       if (kp) tl.to(kp, { y: 7, rotation: 5, duration: 0.25 }, t).to(kp, { y: 0, rotation: 0, duration: 0.3 }, t + 0.85);
       Karakter.pose(svg, opsi.kembali || 'diam', tl, t + 0.85);
@@ -767,12 +955,32 @@
       catat(svg, t);
       const dari = opsi.dari ?? svg._x, ke = opsi.ke ?? 0, durasi = opsi.durasi || 1.2, lk = opsi.langkah || 0.26;
       const hd = bagian(svg, '.k-hidup'), ki = bagian(svg, '.k-tangan-kiri'), ka = bagian(svg, '.k-tangan-kanan');
-      const n = Math.max(2, Math.round(durasi / lk)), naik = manusiaKah(svg) ? 7 : 9, ayun = manusiaKah(svg) ? 18 : 14;
+      const kki = bagian(svg, '.k-kaki-kiri'), kka = bagian(svg, '.k-kaki-kanan');
+      const n = Math.max(2, Math.round(durasi / lk)), naik = manusiaKah(svg) ? 7 : 9, ayun = manusiaKah(svg) ? (svg._samping ? 26 : 18) : 14;
+      // tampak samping: otomatis hadap ke arah tujuan jalan
+      if (svg._samping && ke !== dari) {
+        const arahBaru = ke < dari ? -1 : 1;
+        if (arahBaru !== svg._arah) {
+          tl.set(svg, { scaleX: arahBaru }, t);
+          svg._arah = arahBaru;
+        }
+      }
       tl.fromTo(svg, { x: dari }, { x: ke, duration: durasi, ease: 'power1.inOut', immediateRender: false }, t);
       if (hd) tl.to(hd, { y: -naik, duration: lk / 2, yoyo: true, repeat: n * 2 - 1, ease: 'sine.inOut' }, t);
       if (ki && ka) for (let i = 0; i < n; i++) {
         const s = i % 2 ? 1 : -1;
-        tl.to(ki, { rotation: ayun * s, duration: lk, ease: 'sine.inOut' }, t + i * lk).to(ka, { rotation: ayun * s, duration: lk, ease: 'sine.inOut' }, t + i * lk);
+        const arahKa = svg._samping ? -s : s;                          // samping: tangan depan & belakang berlawanan
+        tl.to(ki, { rotation: ayun * s, duration: lk, ease: 'sine.inOut' }, t + i * lk)
+          .to(ka, { rotation: ayun * arahKa, duration: lk, ease: 'sine.inOut' }, t + i * lk);
+      }
+      if (svg._samping && kki && kka) {
+        const ayunKaki = manusiaKah(svg) ? 22 : 18;
+        for (let i = 0; i < n; i++) {
+          const s = i % 2 ? 1 : -1;
+          tl.to(kki, { rotation: -ayunKaki * s, duration: lk, ease: 'sine.inOut' }, t + i * lk)
+            .to(kka, { rotation: ayunKaki * s, duration: lk, ease: 'sine.inOut' }, t + i * lk);
+        }
+        tl.to(kki, { rotation: 0, duration: 0.2 }, t + durasi - 0.1).to(kka, { rotation: 0, duration: 0.2 }, t + durasi - 0.1);
       }
       Karakter.pose(svg, opsi.kembali || 'diam', tl, t + durasi - 0.1, 0.25);
       svg._x = ke;

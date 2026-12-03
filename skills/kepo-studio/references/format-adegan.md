@@ -60,6 +60,7 @@ Pemeran yang sama dua kali: `bima2: { pemeran: 'bima', … }`.
 | Kunci | Isi |
 |---|---|
 | `posisi` | `'kiri'`, `'tengah'`, `'kanan'`, `'kiri-jauh'`, `'kanan-jauh'`, angka 0–1 (× lebar), atau `'ots'` (tampak belakang besar di depan, over-the-shoulder). Tanpa `posisi`: 1 tokoh di tengah, 2 kiri–kanan, 3 kiri–tengah–kanan |
+| `sudut` | `'depan'` (default), `'samping'` (profil samping — cocok untuk berjalan atau dua tokoh saling mengobrol; tokoh di sisi kanan otomatis menghadap kiri), atau `'belakang'` |
 | `kostum`, `topi`, `warna` | kostum sesuai topik (`cina-kuno`, `dokter`, …), lihat `references/karakter.md` |
 | `ekspresi` | ekspresi awal |
 | `cermin` | hadap kiri. Default: tokoh di separuh kanan otomatis menghadap ke tengah |
@@ -114,7 +115,7 @@ Akting). Gestur pengisi otomatis hanya jaring pengaman, bukan pengganti.
 
 ### Siapa bicara
 
-`bicara: 'kepo'` di ketukan → mulut Kepo ikut suku kata mulai frasa itu sampai
+`bicara: 'kepo'` di ketukan → mulut Kepo mengikuti bunyi huruf (*viseme*) mulai frasa itu sampai
 ketukan lain mengganti pembicara (`bicara: false` = diam). Di tingkat adegan
 berlaku sepanjang adegan.
 
