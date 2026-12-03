@@ -7,6 +7,8 @@
  *
  * Video:  node render.mjs index.html out/video.mp4 [--fps 30] [--mulai 0] [--detik 90]
  * Foto:   node render.mjs index.html --foto 0,2.5,6 [--keluar out/foto]
+ * Satu gambar (thumbnail): node render.mjs "thumbnail.html?rasio=16x9" out/thumbnail.jpg [--pada 0]
+ * Subtitle: video dengan transkrip asli otomatis mendapat out/video.srt (matikan: --tanpa-srt)
  *
  * Kontrak halaman (sudah ada di assets/template.html):
  *   window.__ukuran = { w: 1080, h: 1920 }     ukuran kanvas
@@ -22,6 +24,7 @@ import { existsSync, mkdirSync, unlinkSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import puppeteer from 'puppeteer-core';
+import { tulisSubtitle } from './subtitle.mjs';
 
 const SKILL_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SFX_DIR = path.join(SKILL_DIR, 'assets', 'sfx');
@@ -78,6 +81,7 @@ try {
       audio: window.__audio || [],
       peringatan: window.__peringatan || [],
       akting: window.Karakter && typeof window.Karakter.laporAkting === 'function' ? window.Karakter.laporAkting() : [],
+      transkrip: window.TRANSKRIP && !window.TRANSKRIP.sintetis ? window.TRANSKRIP.kata : null,
     };
   });
   if (info.peringatan.length) info.peringatan.forEach((m) => console.error('[peringatan]', m));
@@ -85,8 +89,16 @@ try {
   await page.setViewport({ width: Math.round(info.ukuran.w), height: Math.round(info.ukuran.h), deviceScaleFactor: 1 });
   const seek = (t) => page.evaluate((t) => window.__seek && window.__seek(t), t);
 
-  // ---------- mode foto ----------
-  if (foto !== null) {
+  // ---------- mode satu gambar (.png / .jpg) ----------
+  if (foto === null && outArg && /\.(png|jpe?g)$/i.test(outArg)) {
+    const out = path.resolve(outArg);
+    mkdirSync(path.dirname(out), { recursive: true });
+    if (info.bisaSeek) await seek(Number(opsi('pada', 0)));
+    const jpg = /\.jpe?g$/i.test(out);
+    await page.screenshot({ path: out, type: jpg ? 'jpeg' : 'png', ...(jpg ? { quality: 90 } : {}) });
+    console.log('Selesai:', out);
+  } else if (foto !== null) {
+    // ---------- mode foto ----------
     const keluar = path.resolve(opsi('keluar', path.join(path.dirname(htmlPath), 'out', 'foto')));
     mkdirSync(keluar, { recursive: true });
     for (const t of foto.split(',').map(Number)) {
@@ -209,6 +221,15 @@ try {
       unlinkSync(tanpaSuara);
     }
     console.log('Selesai:', out);
+    // ---------- subtitle .srt dari transkrip asli ----------
+    if (info.transkrip && !args.includes('--tanpa-srt')) {
+      const kata = info.transkrip
+        .map((k) => ({ ...k, mulai: k.mulai - mulai, selesai: k.selesai - mulai }))
+        .filter((k) => k.mulai >= 0 && k.mulai < detik);
+      const srt = out.replace(/\.[^.\/]+$/, '') + '.srt';
+      const n = tulisSubtitle(kata, srt).length;
+      console.log(`Subtitle: ${srt} (${n} tampilan)`);
+    } else if (!info.transkrip) console.log('[subtitle] dilewati: belum ada transkrip asli (transcript.js)');
   }
 } finally {
   await browser.close();

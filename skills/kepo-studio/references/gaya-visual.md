@@ -223,7 +223,49 @@ Set terakhir (biasanya hasil tarik mundur), logo asli dari profil, dan CTA dari
 profil. Logo tidak digambar ulang, tidak diwarnai ulang, tidak dipotong. Maskot
 boleh melambai di samping logo.
 
-## 12. Cek sebelum render
+## 12. Thumbnail (`assets/thumbnail.html`)
+
+Thumbnail dilihat sebesar perangko di beranda HP. Tugasnya satu: membuat
+penasaran dalam setengah detik, dengan janji yang memang ditepati video.
+
+- **2–5 kata**, bukan judul video yang diulang. Judul video menjelaskan;
+  thumbnail memancing ("Server *nggak capek*?", "Nyala **24 jam**?!").
+- **Satu kata kunci diberi aksen**: `*kata*` = huruf kuning, `**kata**` =
+  kotak warna aksen. Sisanya putih dengan garis tepi tebal.
+- **Wajah dengan emosi kuat** (kaget, bingung, aha) menghadap ke arah judul.
+  Maksimal 2 tokoh; tokoh utama besar, terpotong di bawah lebih baik daripada
+  kecil utuh.
+- **Kontras tinggi**: latar = set video yang sama tapi buram dan gelap, tokoh
+  diberi garis tepi putih seperti stiker. Satu ikon pendukung boleh
+  (`ikon: 'petir'` atau `{ ikon, coret: true }`).
+- **Jujur**: tokoh, kostum, dan set dari video itu sendiri; pertanyaannya
+  dijawab di video.
+- **Tes ukuran kecil**: perkecil ke lebar ±320 px. Judul masih terbaca, wajah
+  masih jelas? Kalau tidak, kurangi kata.
+- Sudut kanan bawah 16:9 tertutup durasi video di YouTube: jangan taruh
+  apa-apa yang penting di sana.
+
+Di `video.js`:
+
+```js
+thumbnail: [   // array = varian uji A/B (?varian=1, 2, …); objek tunggal juga boleh
+  { judul: 'Server *nggak capek*?', tokoh: { kepo: { ekspresi: 'kaget', pose: 'panik' } }, set: 'server', ikon: 'petir' },
+  { judul: 'Nyala **24 jam**?!', tokoh: { bima: { ekspresi: 'kaget', pose: 'panik' }, kepo: { ekspresi: 'aha' } } },
+],
+```
+
+Kunci lain: `opsi` (opsi set), `pita: 'Part 2'` (label kecil kiri atas),
+`kapital: false` (tanpa huruf besar semua), per tokoh `kostum`, `cermin`,
+`skala`, `x`/`y` (geser, pecahan layar), `miring` (derajat). Tanpa
+`thumbnail`, halaman memakai set & tokoh adegan pertama dan kalimat tanya
+pertama naskah (dengan peringatan).
+
+```
+node <skill>/scripts/render.mjs "thumbnail.html?rasio=16x9&varian=1" out/thumbnail-1.jpg
+node <skill>/scripts/render.mjs "thumbnail.html?rasio=9x16&varian=1" out/sampul-1.jpg
+```
+
+## 13. Cek sebelum render
 
 Render 4–6 foto (`--foto`) lalu bandingkan berdampingan dengan contoh adegan:
 - Apakah ada set lengkap, atau hanya warna polos? Kalau polos, perbaiki.

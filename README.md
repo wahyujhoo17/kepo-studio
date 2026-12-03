@@ -102,6 +102,35 @@ wrote the file:
 Before any voice-over exists, timing is estimated from the script, so you can
 review a full sketch before spending voice credits.
 
+## Subtitles and thumbnails
+
+Every render also writes `out/video.srt` next to the MP4, built from the same
+per-word transcript that drives the labels and the characters' mouths:
+- at most 2 lines of 42 characters per caption (16 for Chinese, Japanese, Thai);
+- breaks at sentence ends, pauses and commas;
+- works in any language.
+
+Upload it as captions on YouTube, TikTok or Facebook.
+
+`thumbnail.html` turns the same `video.js` into a thumbnail:
+- the video's own set, blurred and darkened;
+- a big character with a strong expression and a sticker-style outline;
+- 2–5 bold words with one accented keyword.
+
+It renders in 16:9 for YouTube and 9:16 as a Reels/Shorts cover. Use variants
+for A/B tests:
+
+```js
+thumbnail: [
+  { judul: 'Server *nggak capek*?', tokoh: { kepo: { ekspresi: 'kaget' } }, ikon: 'petir' },
+  { judul: 'Nyala **24 jam**?!', tokoh: { bima: { ekspresi: 'kaget' }, kepo: { ekspresi: 'aha' } } },
+],
+```
+
+<p>
+  <img src="docs/thumbnail.jpg" width="100%" alt="Two thumbnail variants rendered from the demo video">
+</p>
+
 ## Why this skill
 
 If every video comes from a different prompt, every video looks different:
@@ -129,6 +158,7 @@ skills/kepo-studio/
 │   └── qa.md                   # checklist before delivery
 ├── assets/
 │   ├── template.html           # player page + render contract (left as is)
+│   ├── thumbnail.html          # thumbnail from the same video.js (16:9 / 9:16, A/B variants)
 │   ├── video.js                # the video itself, written as data (runnable example)
 │   ├── sutradara.js            # "director": turns video.js into sets, camera, text, acting
 │   ├── karakter.js             # chibi SVG cast, costumes & hats, acting API
@@ -138,7 +168,8 @@ skills/kepo-studio/
 │   ├── contoh-adegan.html      # 14 reference scenes (?adegan=1…14)
 │   └── karakter-preview.html   # model sheet
 └── scripts/
-    ├── render.mjs              # HTML → MP4 (with auto-ducked music & SFX) / QA stills
+    ├── render.mjs              # HTML → MP4 (auto-ducked music, SFX, .srt) / QA stills / thumbnail image
+    ├── subtitle.mjs            # per-word transcript → .srt / .vtt (any language)
     └── transkrip.mjs           # per-word transcript → transcript.js
 ```
 
@@ -199,7 +230,9 @@ The agent will:
    no voice yet),
 4. generate the voice-over with your channel's voice; the same `video.js`
    now follows the real word timing,
-5. check the result against the QA checklist, then render `out/video.mp4`.
+5. check the result against the QA checklist, then render `out/video.mp4`
+   with `out/video.srt` subtitles,
+6. render 2–3 thumbnail variants for you to choose from.
 
 ElevenLabs is used through the ElevenLabs connector/MCP in your agent. No
 ElevenLabs? Record your own voice and transcribe it with any tool that gives

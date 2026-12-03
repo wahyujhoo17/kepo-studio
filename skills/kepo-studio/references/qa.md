@@ -67,5 +67,13 @@ Gabungkan jadi satu strip agar cepat diperiksa:
 - [ ] Konsol halaman bersih dari error (`render.mjs` mencetak `[halaman]`,
       `[konsol]`, `[peringatan]`, `[akting]`).
 
+**Subtitle & thumbnail**
+- [ ] `out/video.srt` ada (render dengan `transcript.js` asli), teksnya sama
+      dengan ucapan, tidak ada baris > 42 huruf (16 untuk aksara tanpa spasi).
+- [ ] Thumbnail: judul 2–5 kata dan terbaca saat diperkecil ke lebar ±320 px,
+      tidak ada `[peringatan]` saat render, wajah tokoh tidak tertutup judul.
+- [ ] Janji thumbnail dijawab di video; tokoh/set/kostum dari video ini.
+- [ ] 2–3 varian thumbnail ditunjukkan ke user untuk dipilih.
+
 Gagal satu poin → perbaiki, foto ulang, cek ulang. Baru setelah semua lolos,
 render dan kirim ke user.

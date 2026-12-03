@@ -26,6 +26,7 @@ window.VIDEO = {
   logo: { teks: 'KEPO', pada: 'frasa' },    // opsional: logo pembuka sesudah hook ({ src: 'logo.png' } juga bisa)
   musik: { src: 'audio/musik.mp3', volume: 0.22, duck: true, loop: true, fadeOut: 1.5 },  // opsional: musik latar auto-ducking
   adegan: [ { …adegan 1… }, { …adegan 2… } ],
+  thumbnail: { judul: 'Server *nggak capek*?', tokoh: { kepo: { ekspresi: 'kaget' } } },  // dibaca thumbnail.html (gaya-visual.md § Thumbnail)
   ekstra(api) { … },                         // opsional: kode GSAP khusus (lihat bagian Batas)
 };
 ```

@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Thumbnail</title>
+<!--
+  THUMBNAIL kepo-studio — dibuat dari video.js yang sama (tokoh, kostum, set, warna channel).
+  1. Salin berkas ini ke folder proyek (di sebelah index.html). Samakan warna :root dengan index.html.
+  2. Isi VIDEO.thumbnail di video.js (lihat references/gaya-visual.md § Thumbnail):
+       thumbnail: { judul: 'Server *nggak capek*?', tokoh: { kepo: { ekspresi: 'kaget', pose: 'panik' } } }
+     Array = beberapa varian untuk uji A/B, pilih dengan ?varian=2.
+  3. Render:  node <skill>/scripts/render.mjs "thumbnail.html?rasio=16x9" out/thumbnail.jpg
+              node <skill>/scripts/render.mjs "thumbnail.html?rasio=9x16" out/sampul.jpg
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="karakter.js"></script>
+<script src="dunia.js"></script>
+<script src="komponen.js"></script>
+<script src="video.js"></script>
+<style>
+  :root {
+    /* ===== WARNA — sama dengan index.html / profil-channel.md ===== */
+    --utama: #1F4FBF;
+    --aksen: #FF6B2C;
+    --latar: #FFF7EC;
+    --tinta: #1B2240;
+    --mint: #3CC8A8;
+    --kuning: #FFC93C;
+    --pink: #FF8FA3;
+    --font: 'Plus Jakarta Sans', system-ui, 'Hiragino Sans', 'Noto Sans CJK JP', 'Noto Sans Thai', sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #111; overflow: hidden; }
+  body { display: grid; place-items: center; font-family: var(--font); }
+  #layar { position: relative; overflow: hidden; background: var(--tinta); transform-origin: center; }
+  #layar > div { position: absolute; inset: 0; }
+  /* latar: set video yang sama, dikaburkan & digelapkan supaya tokoh dan judul menonjol */
+  #latar .set { filter: blur(7px) brightness(.62) saturate(1.15); transform: scale(1.08); transform-origin: center; }
+  #sinar { pointer-events: none; }
+  /* tokoh: stiker dengan garis tepi putih + bayangan (terbaca di ukuran kecil) */
+  .tokoh { position: absolute; filter: drop-shadow(7px 0 0 #fff) drop-shadow(-7px 0 0 #fff) drop-shadow(0 7px 0 #fff) drop-shadow(0 -7px 0 #fff) drop-shadow(0 24px 30px rgba(0,0,0,.5)); }
+  .tokoh svg { display: block; }
+  #judul { position: absolute; display: flex; align-items: center; }
+  #judul .teks { width: 100%; color: #fff; font-weight: 800; line-height: .98; letter-spacing: -.02em;
+    -webkit-text-stroke: .11em var(--tinta); paint-order: stroke fill; text-shadow: 0 .07em 0 var(--tinta), 0 .14em .2em rgba(0,0,0,.45);
+    overflow-wrap: normal; word-break: normal; }
+  #judul .teks.kapital { text-transform: uppercase; }
+  #judul .aksen { color: var(--kuning); }
+  #judul .kotak { display: inline-block; background: var(--aksen); color: #fff; padding: 0 .14em .04em; border-radius: .12em; transform: rotate(-2deg); -webkit-text-stroke: .08em var(--tinta); }
+  #pita { position: absolute; font-weight: 800; color: var(--tinta); background: var(--kuning); border-radius: 14px; padding: .18em .5em .22em; transform: rotate(-3deg); box-shadow: 0 8px 0 rgba(0,0,0,.25); }
+</style>
+</head>
+<body>
+<div id="layar">
+  <div id="latar"></div>
+  <div id="gelap"></div>
+  <div id="sinar"></div>
+  <div id="panggung"></div>
+  <div id="depan"></div>
+</div>
+<script>
+const PARAM = new URLSearchParams(location.search);
+const RASIO = PARAM.get('rasio') || '16x9';             // thumbnail YouTube = 16x9; sampul Reels/Shorts = 9x16
+const W = RASIO === '9x16' ? 1080 : 1920, H = RASIO === '9x16' ? 1920 : 1080, TEGAK = H > W;
+const RENDER = PARAM.has('render');
+const $ = (id) => document.getElementById(id);
+const layar = $('layar');
+layar.style.width = W + 'px'; layar.style.height = H + 'px';
+function pasFit() { if (RENDER) return; layar.style.transform = `scale(${Math.min(innerWidth / W, innerHeight / H)})`; }
+addEventListener('resize', pasFit); pasFit();
+
+const peringatan = [];
+const MANUSIA = ['bima', 'kirana', 'orang'];
+
+/** konfigurasi thumbnail: VIDEO.thumbnail (objek atau array varian) + bawaan dari adegan pertama */
+function konfigurasi() {
+  const V = window.VIDEO || {};
+  let T = V.thumbnail || {};
+  if (Array.isArray(T)) {
+    const n = Math.max(1, Number(PARAM.get('varian')) || 1);
+    if (n > T.length) peringatan.push(`varian ${n} tidak ada (hanya ${T.length})`);
+    T = T[Math.min(n, T.length) - 1] || {};
+  }
+  const A = (V.adegan || [])[0] || {};
+  const tokoh = T.tokoh || (() => {
+    const [nama, o] = Object.entries(A.tokoh || { kepo: {} })[0];
+    return { [nama]: { kostum: o.kostum, ekspresi: 'kaget', pose: 'panik' } };
+  })();
+  let judul = T.judul;
+  if (!judul) {
+    const kalimat = String(V.naskah || '').replace(/\s+/g, ' ').trim().match(/[^.!?。！？]+[?？]/);
+    judul = kalimat ? kalimat[0].trim() : 'Judul thumbnail?';
+    peringatan.push('judul thumbnail diambil dari naskah; tulis VIDEO.thumbnail.judul (2–5 kata)');
+  }
+  const kata = judul.replace(/\*/g, '').trim().split(/\s+/).length;
+  if (kata > 5 && !/[぀-ヿ㐀-鿿฀-๿]/.test(judul)) peringatan.push(`judul thumbnail ${kata} kata; idealnya 2–5 kata`);
+  return { ...T, judul, tokoh, set: T.set || A.set || 'konsep', opsi: T.opsi || (T.set ? {} : A.opsi || {}) };
+}
+
+/** *kata* = warna aksen, **kata** = kotak aksen */
+function markup(teks) {
+  const aman = teks.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
+  return aman.replace(/\*\*(.+?)\*\*/g, '<span class="kotak">$1</span>').replace(/\*(.+?)\*/g, '<span class="aksen">$1</span>')
+    // tanda baca penutup tidak boleh turun sendirian ke baris baru (kotak = inline-block)
+    .replace(/(<span class="(?:kotak|aksen)">[^<]*<\/span>)([?!.,…？！。]+)/g, '<span style="white-space:nowrap">$1$2</span>');
+}
+
+/** kotak elemen dalam koordinat layar, termasuk bagian svg yang keluar dari viewBox (tangan terangkat) */
+function kotakDi(svg) {
+  const L = layar.getBoundingClientRect(), s = L.width / W;
+  const rs = [...svg.children].map((c) => c.getBoundingClientRect()).filter((r) => r.width);
+  return {
+    kiri: (Math.min(...rs.map((r) => r.left)) - L.left) / s, kanan: (Math.max(...rs.map((r) => r.right)) - L.left) / s,
+    atas: (Math.min(...rs.map((r) => r.top)) - L.top) / s,
+  };
+}
+
+/** perkecil huruf sampai judul muat di kotaknya */
+function pasTeks(kotak, el, maks, min) {
+  for (let s = maks; s >= min; s -= 4) {
+    el.style.fontSize = s + 'px';
+    if (el.scrollHeight <= kotak.clientHeight && el.scrollWidth <= kotak.clientWidth + 1) return s;
+  }
+  peringatan.push('judul thumbnail terlalu panjang untuk muat besar; persingkat');
+  return min;
+}
+
+function bangun() {
+  const K = konfigurasi();
+
+  // 1. latar = set video, gelap di sisi teks
+  Dunia.pasang($('latar'), K.set, { seed: 3, ...K.opsi, x: 0, y: 0, w: W, h: H });
+  $('gelap').style.background = TEGAK
+    ? 'linear-gradient(180deg, rgba(14,16,32,.88) 0%, rgba(14,16,32,.55) 38%, rgba(14,16,32,0) 60%)'
+    : 'linear-gradient(90deg, rgba(14,16,32,.9) 0%, rgba(14,16,32,.6) 42%, rgba(14,16,32,0) 66%)';
+
+  // 2. tokoh besar (maks 2), wajah dengan emosi kuat
+  const daftar = Object.entries(K.tokoh).slice(0, 2);
+  if (Object.keys(K.tokoh).length > 2) peringatan.push('thumbnail maksimal 2 tokoh');
+  const pusat = TEGAK ? [[0.5, 0], [0.84, 0]] : [[0.72, 0], [0.93, 0]];
+  let utama = null;                                           // kotak tokoh utama di layar (termasuk tangan)
+  daftar.forEach(([nama, o = {}], i) => {
+    const manusia = MANUSIA.includes(nama), skala = (i ? 0.62 : 1) * (o.skala || 1);
+    const tinggi = (TEGAK ? (manusia ? 0.82 * H : 0.56 * H) : (manusia ? 1.36 * H : 0.84 * H)) * skala;
+    const wadah = document.createElement('div');
+    wadah.className = 'tokoh';
+    wadah.style.zIndex = 2 - i;
+    $('panggung').appendChild(wadah);
+    const svg = Karakter.pasang(wadah, nama, { tinggi, kostum: o.kostum, ekspresi: o.ekspresi || 'kaget', cermin: o.cermin ?? (!TEGAK && !i ? true : false), warna: o.warna });
+    Karakter.pose(svg, o.pose || (i ? 'sorak' : 'panik'));
+    const cx = (o.x ?? pusat[i][0]) * W;
+    let atas = manusia ? (TEGAK ? 0.4 : 0.06) * H : H * (TEGAK ? 0.99 : 1.03) - tinggi;
+    if (i) atas = manusia ? atas + tinggi * 0.25 : H * 1.02 - tinggi;
+    wadah.style.left = cx - tinggi / svg._def.rasio / 2 + 'px';
+    wadah.style.top = atas + (o.y || 0) * H + 'px';
+    if (o.miring) wadah.style.transform = `rotate(${o.miring}deg)`;
+    if (i) return;
+    utama = kotakDi(svg);
+    $('sinar').style.background =
+      `radial-gradient(circle at ${cx}px ${atas + tinggi * (manusia ? 0.2 : 0.45)}px, color-mix(in srgb, var(--aksen) 85%, transparent) 0, transparent ${TEGAK ? 620 : 700}px)`;
+  });
+
+  // 3. ikon pendukung (opsional): lencana dari komponen.js, mis. { ikon: 'petir', coret: true }
+  [].concat(K.ikon || []).slice(0, 2).forEach((ik, i) => {
+    const o = typeof ik === 'string' ? { ikon: ik } : ik;
+    const u = (TEGAK ? 0.13 : 0.2) * H;
+    const x = TEGAK ? W * (i ? 0.16 : 0.84) : W * (i ? 0.52 : 0.92), y = TEGAK ? H * 0.47 : H * (i ? 0.78 : 0.2);
+    const el = Komponen.lencana($('depan'), { ukuran: u, warna: o.warna || getComputedStyle(document.documentElement).getPropertyValue('--utama'), ...o, x, y });
+    el.style.position = 'absolute';
+    gsap.set(el, { rotation: i ? 8 : -10 });
+  });
+
+  // 4. judul besar
+  const kotak = document.createElement('div');
+  kotak.id = 'judul';
+  const pad = TEGAK ? 70 : 90;
+  // kotak judul berhenti sebelum tokoh utama, supaya huruf tidak tertutup tangan/kepala
+  const batas = (v, a, b) => Math.min(b, Math.max(a, v));
+  const atasJudul = TEGAK ? H * 0.05 : H * 0.1;
+  Object.assign(kotak.style, TEGAK
+    ? { left: pad + 'px', top: atasJudul + 'px', width: W - pad * 2 + 'px', height: batas((utama ? utama.atas : H) - atasJudul - 30, H * 0.18, H * 0.32) + 'px', justifyContent: 'center', textAlign: 'center' }
+    : { left: pad + 'px', top: atasJudul + 'px', width: batas((utama ? utama.kiri : W) - pad - 30, W * 0.4, W * 0.56) + 'px', height: H * 0.8 + 'px' });
+  const teks = document.createElement('div');
+  teks.className = 'teks' + (K.kapital === false ? '' : ' kapital');
+  teks.innerHTML = markup(K.judul);
+  kotak.appendChild(teks);
+  $('depan').appendChild(kotak);
+  pasTeks(kotak, teks, TEGAK ? 190 : 220, 70);
+
+  // 5. pita kecil opsional (nomor seri, "Part 2"), sudut kiri atas
+  if (K.pita) {
+    const p = document.createElement('div'); p.id = 'pita'; p.textContent = K.pita;
+    Object.assign(p.style, { left: pad + 'px', top: (TEGAK ? H * 0.025 : H * 0.05) + 'px', fontSize: (TEGAK ? 44 : 48) + 'px' });
+    $('depan').appendChild(p);
+  }
+}
+
+// kontrak render.mjs: satu gambar diam
+window.__ukuran = { w: W, h: H };
+window.__durasi = 0.1;
+window.__audio = [];
+window.__seek = () => {};
+window.__siap = (async () => {
+  await document.fonts.ready;
+  try { bangun(); } catch (e) {
+    document.body.insertAdjacentHTML('beforeend', `<pre style="position:fixed;inset:auto 20px 20px 20px;z-index:9999;background:#B23A30;color:#fff;padding:16px;font:600 16px monospace;white-space:pre-wrap">${e.message}</pre>`);
+    throw e;
+  }
+  window.__peringatan = peringatan;
+  Karakter.laporAkting = () => [];   // gambar diam: pemeriksaan akting video tidak berlaku
+  if (peringatan.length) console.warn('Thumbnail:', peringatan.join(' | '));
+})();
+</script>
+</body>
+</html>

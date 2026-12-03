@@ -77,6 +77,12 @@ Urutan alat:
 Tanpa ElevenLabs: transkrip apa pun yang memberi waktu per kata (Whisper
 dengan `word_timestamps`) bisa dipakai — `transkrip.mjs` mengenali formatnya.
 
+Transkrip yang sama menjadi **subtitle**: `render.mjs` otomatis menulis
+`out/video.srt` di sebelah MP4 (matikan dengan `--tanpa-srt`). Manual:
+`node <skill>/scripts/subtitle.mjs transcript.js out/video.srt` (atau `.vtt`;
+`--maks 32` untuk baris lebih pendek). Karena itu, perbaikan ejaan dilakukan
+di `transcript.js`, bukan di `.srt`: label, mulut, dan subtitle tetap sama.
+
 ## 4. Musik (dengan auto-ducking) & efek suara bawaan
 
 ### Musik latar + auto-ducking

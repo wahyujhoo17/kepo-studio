@@ -1,9 +1,9 @@
 ---
 name: kepo-studio
-description: Produce consistent 2D animated explainer videos in any language (Indonesian default) — curious question title, casual funny script, fixed cast (mascot + characters) that acts in sync with every spoken word and wears topic costumes (ancient China, Egypt, doctor, astronaut…), ElevenLabs voice-over, auto-ducked music, built-in SFX, speech-matched on-screen text, layered sets with one moving camera, rendered to MP4. Channel identity lives in one profile file. Use whenever the user asks for an explainer/educational video, "why/how/what if" content, science/tech/health/history/product explainers, Reels/Shorts/TikTok explainers, educational scripts/VO, or a video "consistent" or "like the previous one" — even without naming this skill, including revising or checking videos. Juga dipicu untuk video penjelasan, video edukasi, konten "kok bisa / kenapa / gimana / bagaimana kalau".
+description: Produce consistent 2D animated explainer videos in any language (Indonesian default) — curious question title, casual funny script, fixed cast (mascot + characters) that acts in sync with every spoken word and wears topic costumes (ancient China, Egypt, doctor, astronaut…), ElevenLabs voice-over, auto-ducked music, built-in SFX, speech-matched on-screen text, layered sets with one moving camera, rendered to MP4 with a matching .srt subtitle file and a click-worthy thumbnail. Channel identity lives in one profile file. Use whenever the user asks for an explainer/educational video, "why/how/what if" content, science/tech/health/history/product explainers, Reels/Shorts/TikTok explainers, educational scripts/VO, subtitles/captions or thumbnails for such videos, or a video "consistent" or "like the previous one" — even without naming this skill, including revising or checking videos. Juga dipicu untuk video penjelasan, video edukasi, konten "kok bisa / kenapa / gimana / bagaimana kalau".
 license: MIT
 metadata:
-  version: "1.4.0"
+  version: "1.5.0"
   updated: "2026-12-03"
 ---
 
@@ -75,9 +75,11 @@ voice ID, maskot, running gag, logo, CTA.
 | [`assets/dunia.js`](./assets/dunia.js) | Set adegan berlapis dengan depth of field, vinyet, butiran, parallax (`belajar`, `klinik`, `server`, `infografis`, `malam`, `jalan`, `toko`, `cina-kuno`, `konsep`, `diagram`). |
 | [`assets/komponen.js`](./assets/komponen.js) | Perangkat explainer: balon kata, kartu istilah, kartu poin, lencana ikon, lingkaran ikon, batang persen, sisipan, pola latar, mozaik panel, koran, papan, coretan, label sumber, transisi (sapuan warna, iris, panel geser), logo pembuka, CTA subscribe. |
 | [`assets/contoh-adegan.html`](./assets/contoh-adegan.html) | **Acuan kualitas**: 14 adegan contoh (`?adegan=1…14`), termasuk komponen, transisi, akting, tema Cina kuno, dan lembar kostum. Render & bandingkan sebelum menunjukkan hasil. |
+| [`assets/thumbnail.html`](./assets/thumbnail.html) | **Thumbnail** dari `video.js` yang sama (set, tokoh, kostum, warna): judul 2–5 kata besar + wajah beremosi. 16:9 (YouTube) dan 9:16 (sampul Reels/Shorts), varian A/B. Aturan di `references/gaya-visual.md` § Thumbnail. |
 | [`assets/karakter-preview.html`](./assets/karakter-preview.html) | Lembar model untuk mengecek karakter & ekspresi. |
 | [`assets/sfx/`](./assets/sfx/) | Pustaka 12 efek suara bawaan (MIT): `pop`, `pop-aksen`, `whoosh`, `whoosh-cepat`, `ding`, `boing`, `klik`, `teng`, `salah`, `tik`, `transisi`, `kaget`. Tidak perlu disalin ke proyek; cukup sebut namanya di `sfx` pada `video.js`. |
-| [`scripts/render.mjs`](./scripts/render.mjs) | Render HTML → MP4 frame-per-frame + gabung audio (dengan auto-ducking musik & SFX bawaan); juga foto QA (`--foto`) dan cetak peringatan otomatis. |
+| [`scripts/render.mjs`](./scripts/render.mjs) | Render HTML → MP4 frame-per-frame + gabung audio (dengan auto-ducking musik & SFX bawaan) + **`.srt` otomatis** dari transkrip; juga foto QA (`--foto`), satu gambar (`out/thumbnail.jpg`), dan cetak peringatan otomatis. |
+| [`scripts/subtitle.mjs`](./scripts/subtitle.mjs) | Subtitle `.srt`/`.vtt` dari transkrip per kata, semua bahasa (maks 2 baris × 42 huruf, 16 untuk aksara tanpa spasi; pecah di kalimat, jeda, koma). Dipanggil otomatis oleh `render.mjs`; bisa juga dijalankan sendiri. |
 | [`scripts/transkrip.mjs`](./scripts/transkrip.mjs) | Ubah transkrip per kata (ElevenLabs/Whisper) → `transcript.js`. |
 
 **Persiapan sekali per komputer:** `npm install --prefix <folder skill>/scripts`
@@ -118,6 +120,16 @@ suara terpakai), jadi tiap tahap punya titik "tunjukkan ke user".
 7. **QA** (`references/qa.md`) dengan screenshot di detik kunci. Perbaiki
    semua yang gagal sebelum user melihat.
 8. **Render**: `node <skill>/scripts/render.mjs index.html out/video.mp4`.
+   Bila `transcript.js` asli ada, `out/video.srt` ikut dibuat (teks persis
+   ucapan, waktu per kata). Unggah sebagai subtitle/CC di YouTube, TikTok,
+   Facebook: penonton yang menonton tanpa suara tetap mengikuti, dan teksnya
+   terbaca mesin pencari. Bukan dibakar ke video.
+9. **Thumbnail** (`references/gaya-visual.md` § Thumbnail): isi
+   `VIDEO.thumbnail` di `video.js` (2–3 varian judul/ekspresi), salin
+   `assets/thumbnail.html`, lalu
+   `node <skill>/scripts/render.mjs "thumbnail.html?rasio=16x9&varian=1" out/thumbnail.jpg`
+   (dan `rasio=9x16` untuk sampul Reels/Shorts). **Tunjukkan varian ke user**,
+   biar user yang memilih.
 
 Tanpa ElevenLabs? Langkah 4–5 bisa diganti rekaman suara user sendiri
 (`audio/vo.mp3`) lalu ditranskrip dengan alat apa pun yang memberi waktu per
@@ -132,6 +144,7 @@ kata. Sisanya sama.
     ├── naskah.md
     ├── video.js           # ISI VIDEO: naskah + adegan + ketukan (format adegan)
     ├── index.html         # dari assets/template.html
+    ├── thumbnail.html     # dari assets/thumbnail.html (membaca video.js yang sama)
     ├── karakter.js        # salinan assets/karakter.js
     ├── dunia.js           # salinan assets/dunia.js (+ set baru khusus video)
     ├── komponen.js        # salinan assets/komponen.js
@@ -140,7 +153,10 @@ kata. Sisanya sama.
     ├── audio/musik.mp3    # opsional (otomatis ducking saat VO bicara)
     ├── audio/words.json   # hasil mentah transkrip per kata
     ├── transcript.js      # dari scripts/transkrip.mjs
-    └── out/video.mp4
+    └── out/
+        ├── video.mp4
+        ├── video.srt      # subtitle otomatis (render.mjs)
+        └── thumbnail.jpg  # 1920×1080 (YouTube: ≥ 1280×720, < 2 MB)
 ```
 
 ## Aturan inti (dan alasannya)
@@ -152,7 +168,11 @@ kata. Sisanya sama.
   memegang satu peta mental; metafora kedua meruntuhkan yang pertama.
 - **Teks di layar = kata yang diucapkan, persis.** Mata dan telinga yang
   menerima hal berbeda membuat bingung. Bukan subtitle kotak gelap ala film,
-  melainkan label kata kunci yang menempel pada objek.
+  melainkan label kata kunci yang menempel pada objek. Subtitle lengkap
+  disediakan terpisah sebagai `.srt` (penonton menyalakannya sendiri).
+- **Thumbnail jujur.** Judul thumbnail menjanjikan pertanyaan yang memang
+  dijawab video; tokoh dan set dari video itu sendiri. Clickbait yang tidak
+  dibayar isinya merusak kepercayaan channel.
 - **Teks bergerak pelan** (masuk 0,3–0,6 detik lalu diam). Teks yang terus
   bergoyang membuat pusing dan tak terbaca.
 - **Tidak ada potongan ke hitam.** Pindah adegan lewat gerak kamera: zoom ke

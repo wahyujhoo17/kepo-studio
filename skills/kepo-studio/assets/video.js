@@ -7,6 +7,10 @@ window.VIDEO = {
   naskah: `Kok server bisa nyala 24 jam nggak capek? Laptop kita aja panas kalau dipakai seharian.
     Ternyata server memang dibuat beda. Kipasnya besar, ruangannya dingin, dan listriknya punya cadangan.
     Jadi server bukan nggak capek, tapi dirawat terus.`,
+  thumbnail: [
+    { judul: 'Server *nggak capek*?', tokoh: { kepo: { ekspresi: 'kaget', pose: 'panik' } }, set: 'server', ikon: 'petir' },
+    { judul: 'Nyala **24 jam**?!', tokoh: { bima: { ekspresi: 'kaget', pose: 'panik' }, kepo: { ekspresi: 'aha' } }, set: 'server' },
+  ],
   // musik: { src: 'audio/musik.mp3', volume: 0.22, duck: true, loop: true, fadeOut: 1.5 },
 
   adegan: [
