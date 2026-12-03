@@ -58,24 +58,40 @@ skills/kepo-studio/
 
 ## Pasang
 
-Butuh: Node.js 18+, Google Chrome/Chromium, ffmpeg.
+Satu perintah, untuk Claude Code, Codex, Cursor, Gemini CLI, dan agent lain
+yang mendukung Agent Skills:
+
+```bash
+npx skills add wahyujhoo17/kepo-studio
+```
+
+Anda akan ditanya mau memasang ke agent mana. Pilihan lain:
+
+```bash
+npx skills add wahyujhoo17/kepo-studio -g      # untuk semua proyek di komputer ini
+npx skills add wahyujhoo17/kepo-studio --all   # ke semua agent tanpa bertanya
+npx skills update                              # ambil versi terbaru
+```
+
+### Untuk render video
+
+Render MP4 butuh Node.js 18+, Google Chrome/Chromium, dan ffmpeg, plus satu kali
+`npm install` di folder `scripts` skill. Agent akan menawarkan langkah ini
+saat pertama kali merender. Kalau mau memasangnya sendiri (contoh untuk Claude
+Code yang dipasang dengan `-g`):
+
+```bash
+npm install --prefix ~/.claude/skills/kepo-studio/scripts
+```
+
+Belum punya ffmpeg? `brew install ffmpeg` (macOS) atau `winget install Gyan.FFmpeg` (Windows).
+
+### Pasang manual (opsional)
 
 ```bash
 git clone https://github.com/wahyujhoo17/kepo-studio.git
-cd kepo-studio
-npm install --prefix skills/kepo-studio/scripts
+ln -s "$PWD/kepo-studio/skills/kepo-studio" ~/.claude/skills/kepo-studio
 ```
-
-Lalu hubungkan folder skill ke agent Anda:
-
-```bash
-# Claude Code
-ln -s "$PWD/skills/kepo-studio" ~/.claude/skills/kepo-studio
-# Agent lain yang membaca folder Agent Skills bersama (mis. Gemini/Antigravity)
-ln -s "$PWD/skills/kepo-studio" ~/.agents/skills/kepo-studio
-```
-
-Windows: salin folder `skills/kepo-studio` ke folder skills agent Anda.
 
 ## Pakai
 
