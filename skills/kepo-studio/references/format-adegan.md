@@ -24,6 +24,7 @@ Contoh lengkap yang bisa dijalankan: `assets/video.js`.
 window.VIDEO = {
   naskah: `…teks narasi lengkap…`,          // untuk timing sketsa sebelum audio ada
   logo: { teks: 'KEPO', pada: 'frasa' },    // opsional: logo pembuka sesudah hook ({ src: 'logo.png' } juga bisa)
+  musik: { src: 'audio/musik.mp3', volume: 0.22, duck: true, loop: true, fadeOut: 1.5 },  // opsional: musik latar auto-ducking
   adegan: [ { …adegan 1… }, { …adegan 2… } ],
   ekstra(api) { … },                         // opsional: kode GSAP khusus (lihat bagian Batas)
 };
@@ -43,6 +44,7 @@ detik (`t: 12.4`) hanya untuk hal yang tidak terikat ucapan.
 | `mulai` | frasa saat adegan dimulai. Adegan pertama selalu 0 |
 | `masuk` | cara masuk: `'whip'` (default, pan cepat + motion blur), `'potong'`, `'sapuan'`, `'iris'`, `'panel'` (untuk ganti bab atau ganti tema) |
 | `transisi` | opsi transisi warna, mis. `{ warna: '#B23A30' }` |
+| `sfx` | efek suara saat transisi masuk, mis. `'whoosh'` atau `'transisi'` (lihat kunci `sfx` di bawah) |
 | `kamera` | framing awal adegan (default `'lebar'`) |
 | `tokoh` | pemeran di adegan ini: `{ bima: {…}, kepo: {…} }` |
 | `bicara` | tokoh yang mulutnya ikut narasi sepanjang adegan (mis. Kepo sebagai narator) |
@@ -136,6 +138,7 @@ muat), lalu sudut kosong lain. `di` boleh nama tokoh, `'atas'`, `'bawah'`,
 | `coretan` | `'bima'` | coretan stres di atas kepala |
 | `sumber` | `'SUMBER: WHO, 2024'` | label sumber di pojok layar sampai adegan selesai |
 | `cta` | `true` / `{ share, subscribe, sudah }` | tombol share/subscribe di akhir |
+| `sfx` | `'pop'` / `{ nama: 'ding', volume: 0.6, geser: 0.1 }` / `{ src: 'audio/khusus.mp3' }` | efek suara dari pustaka bawaan (`assets/sfx/`: `pop`, `pop-aksen`, `whoosh`, `whoosh-cepat`, `ding`, `boing`, `klik`, `teng`, `salah`, `tik`, `transisi`, `kaget`) atau berkas proyek |
 
 Teks juga boleh punya `frasa` sendiri bila muncul pada kata yang berbeda dari
 ketukannya.
@@ -148,9 +151,10 @@ ketukannya.
    memakai kredit suara.
 2. Setelah voice-over dan `transcript.js` ada, berkas yang sama langsung
    memakai waktu asli. Tidak ada yang perlu ditulis ulang.
-3. Perbaiki semua peringatan: `?debug=1` di browser menampilkan
-   `window.__peringatan` (kunci salah ketik, aksi tak dikenal, tempat tak
-   dikenal) dan `Karakter.laporAkting()`.
+3. Perbaiki semua peringatan: `render.mjs` otomatis mencetak `[peringatan]`
+   (`window.__peringatan`: kunci salah ketik, aksi/tempat/sfx tak dikenal) dan
+   `[akting]` (`Karakter.laporAkting()`) saat `--foto` maupun render MP4. Bisa
+   juga dicek di browser lewat `?debug=1`.
 
 Galat yang menghentikan render: set atau pemeran tak dikenal, frasa tidak ada
 di transkrip, adegan yang `mulai`-nya tidak berurutan.
@@ -163,10 +167,11 @@ Format ini mencakup hampir semua adegan explainer. Untuk yang tidak bisa
 
 ```js
 ekstra(api) {
-  // api: { tl, W, H, kapan, dunia, layar, adegan, set, tokoh: { bima: svg }, sorot(spek, t, dur) }
+  // api: { tl, W, H, kapan, dunia, layar, adegan, set, tokoh: { bima: svg }, sorot(spek, t, dur), sfx(nama, t, vol) }
   const t = api.kapan('koran pagi');
   const k = Komponen.koran(api.set.dekat, { x: api.W / 2, y: api.H * 0.7, judul: 'JUDUL LUCU' });
   Komponen.munculDari(api.tl, k, t, 'bawah');
+  api.sfx('whoosh-cepat', t);
 }
 ```
 

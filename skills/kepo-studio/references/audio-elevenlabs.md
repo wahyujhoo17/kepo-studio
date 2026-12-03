@@ -17,6 +17,11 @@ yang menjaga kredit:
 
 ## 1. Memilih suara (sekali per channel)
 
+> Nama alat `creative_*` di bawah merujuk pada connector ElevenLabs Creative.
+> Bila agent Anda memakai server MCP ElevenLabs lain (mis. `elevenlabs-mcp`
+> dengan `search_voices`, `text_to_speech`, `speech_to_text`) atau REST API,
+> ikuti alur yang sama dengan nama alat padanannya.
+
 Bila `voice_id` di profil masih kosong:
 1. `creative_list_voices` dengan `languages: ["id"]` (atau bahasa profil),
    `use_cases: ["informative_educational"]` atau `["narrative_story"]`, dan
@@ -72,15 +77,57 @@ Urutan alat:
 Tanpa ElevenLabs: transkrip apa pun yang memberi waktu per kata (Whisper
 dengan `word_timestamps`) bisa dipakai — `transkrip.mjs` mengenali formatnya.
 
-## 4. Musik & efek suara (opsional)
+## 4. Musik (dengan auto-ducking) & efek suara bawaan
 
-- Musik latar: tipis di bawah narasi, volume 0.08–0.15 (atur di `AUDIO` pada
-  template). Tanpa lirik. Musik dari alat ElevenLabs (lihat
-  `creative_get_flow_node_types` untuk node musik/SFX yang tersedia di akun)
-  atau pustaka bebas royalti yang lisensinya jelas.
-- Efek suara hanya pada momen penting (pop label aksen, angka besar, punchline)
-  — maksimal satu tiap 5 detik. Daftarkan di `AUDIO` dengan `mulai` = waktu kata.
-- Musik dan SFX ikut dicampur otomatis oleh `render.mjs`.
+### Musik latar + auto-ducking
+- Musik latar tanpa lirik ditaruh di `audio/musik.mp3`, lalu didaftarkan di
+  `video.js`:
+  ```js
+  musik: { src: 'audio/musik.mp3', volume: 0.22, duck: true, loop: true, fadeOut: 1.5 }
+  ```
+  (atau di array `AUDIO` pada `template.html`).
+- **`duck: true` (default untuk musik):** `render.mjs` otomatis mengecilkan
+  musik saat narator bicara (*sidechain compression* mengikuti trek VO), lalu
+  menaikkannya kembali secara mulus saat jeda, logo pembuka, dan end card.
+  Bisa disetel lebih halus dengan objek:
+  `duck: { threshold: 0.04, ratio: 4, attack: 30, release: 350 }`.
+- **`loop: true`:** trek musik pendek otomatis berulang sepanjang durasi video.
+- **`fadeIn` / `fadeOut`:** durasi fade masuk/keluar (detik) agar tidak putus
+  kasar.
+- Musik bisa dibuat lewat alat ElevenLabs (lihat `creative_get_flow_node_types`
+  untuk node musik yang tersedia di akun) atau pustaka bebas royalti yang
+  lisensinya jelas.
+
+### Efek suara (SFX) — pakai pustaka bawaan dulu
+Skill ini sudah membawa **12 efek suara bebas royalti (MIT)** di `assets/sfx/`
+sehingga tidak perlu memakai kredit ElevenLabs untuk SFX umum:
+
+| Nama `sfx` | Cocok untuk |
+|---|---|
+| `pop` | label kata kunci, balon kata, ikon muncul |
+| `pop-aksen` | label aksen, istilah penting |
+| `whoosh` | whip-pan kamera, transisi lebar |
+| `whoosh-cepat` | gerak masuk cepat, lemparan benda |
+| `ding` | momen "aha!", jawaban benar, lampu menyala |
+| `boing` | lompat, visual gag, momen konyol |
+| `klik` | tombol `ctaSubscribe`, centang, klik UI |
+| `teng` | angka besar, fakta mengejutkan, stempel |
+| `salah` | membantah mitos, lencana dicoret |
+| `tik` | poin muncul berurutan, ketik, jam |
+| `transisi` | logo pembuka, sapuan/iris ganti bab |
+| `kaget` | reaksi kaget, twist kecil |
+
+- **Cara pakai di `video.js`:** cukup tulis `sfx: 'pop'` di ketukan atau
+  `sfx: 'whoosh'` di adegan (lihat `references/format-adegan.md`). Tidak perlu
+  menyalin folder `sfx/` ke proyek; `render.mjs` langsung memuat dari
+  `<skill>/assets/sfx/` (dan bila proyek punya `audio/sfx/<nama>.wav`/`.mp3`,
+  berkas proyek yang diprioritaskan).
+- **Kapan pakai ElevenLabs SFX:** hanya untuk suara khusus adegan yang tidak
+  ada di pustaka bawaan (mis. suara menggoreng, keramaian pasar, roket). Simpan
+  di `audio/` lalu pakai `sfx: { src: 'audio/roket.mp3', volume: 0.6 }`.
+- Batas pemakaian: maksimal satu SFX tiap 3–5 detik pada momen penting agar
+  tidak berisik. Semua trek (VO, musik ter-ducking, SFX) dicampur otomatis oleh
+  `render.mjs` lengkap dengan limiter agar tidak pecah (*clipping*).
 
 ## 5. Level suara
 

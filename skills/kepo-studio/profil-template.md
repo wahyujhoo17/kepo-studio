@@ -12,7 +12,6 @@ Kolom yang dikosongkan memakai nilai default di sebelahnya.
 - **Target penonton:** <mis. anak SMA–mahasiswa, pemilik UMKM, developer pemula>
 - **Bahasa video:** Indonesia *(default)* — bisa bahasa apa pun: English, Español, 日本語, العربية, …
 - **Sapaan & nada:** santai, "kamu" *(default)* — mis. English: casual, "you"
-- **Font (aksara non-Latin):** <mis. Noto Sans JP; kosong = Plus Jakarta Sans>
 - **Tagline (opsional):** <isi>
 
 ## Warna
@@ -42,12 +41,12 @@ Default di bawah. Ganti hex sesuai brand; jaga kontras teks ≥ 4.5:1.
 - **Logo:** <path absolut ke file logo asli, PNG transparan>
 - **URL / akun sosial:** <isi>
 - **CTA penutup:** <mis. "Follow biar nggak ketinggalan", atau penawaran produk>
-- **Muncul di video:** end card saja *(default)*
+- **Muncul di video:** sesudah hook (`logoPembuka`) dan end card *(default)*
 
 ## Format default
 - **Rasio:** 9:16 *(default)* — atau 16:9
 - **Durasi:** 60–90 detik *(default)*
-- **Font:** Plus Jakarta Sans 700/800 *(default)*
+- **Font:** Plus Jakarta Sans 300/400/700/800 *(default)* — aksara non-Latin: pakai keluarga Noto yang sesuai (mis. Noto Sans JP/SC/Arabic)
 
 ## Catatan khusus channel
 <aturan tambahan, hal yang pernah ditolak, contoh video yang disukai>

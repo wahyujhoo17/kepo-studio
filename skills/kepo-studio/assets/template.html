@@ -80,7 +80,11 @@
 const PARAM = new URLSearchParams(location.search);
 const RASIO = PARAM.get('rasio') || '9x16';           // '9x16' (Reels/Shorts) atau '16x9' (YouTube)
 const W = RASIO === '16x9' ? 1920 : 1080, H = RASIO === '16x9' ? 1080 : 1920;
-const AUDIO = [ { src: 'audio/vo.mp3', mulai: 0, volume: 1 } /*, { src: 'audio/musik.mp3', mulai: 0, volume: 0.12 } */ ];
+const AUDIO = [
+  { src: 'audio/vo.mp3', mulai: 0, volume: 1, peran: 'vo' },
+  /* { src: 'audio/musik.mp3', mulai: 0, volume: 0.22, peran: 'musik', duck: true, loop: true, fadeOut: 1.5 }, */
+  /* { sfx: 'pop', mulai: 1.0, volume: 0.5 }, */
+];
 const DURASI_CADANGAN = 8;                             // dipakai bila belum ada transkrip/audio
 /* ======================================================= */
 
@@ -162,7 +166,10 @@ function label(o) {
                      .to(pil, { rotation: -3, duration: 0.01 }, t + 0.35); break;
     case 'tag': tl.from(pil, { rotation: -70, transformOrigin: '50% -30px', opacity: 0, duration: 0.6, ease: 'back.out(2.2)' }, t); break;
     case 'ketik': {
-      const teks = pil.textContent; pil.textContent = '';
+      const teks = pil.textContent;
+      const lebarAsli = pil.offsetWidth;
+      if (lebarAsli) pil.style.minWidth = lebarAsli + 'px';
+      pil.textContent = '';
       const isi = document.createElement('span'); pil.appendChild(isi);
       const n = teks.length, per = Math.min(0.05, 0.5 / n);
       for (let i = 1; i <= n; i++) tl.call(() => { isi.textContent = teks.slice(0, i); }, null, t + i * per);
@@ -193,13 +200,17 @@ function angka(o) {
 /** Benda muncul (pop dari bawah). */
 function muncul(el, t, dur = 0.5) { gsap.set(el, { autoAlpha: 0 }); tl.set(el, { autoAlpha: 1 }, t).from(el, { y: 40, scale: 0.85, duration: dur, ease: 'back.out(1.7)' }, t); }
 
+/** Tambah trek audio/SFX ke daftar render (untuk dipakai di ekstra() atau sutradara.js). */
+function tambahAudio(item) { window.__audio.push(item); }
+function sfx(nama, t, volume = 0.55) { tambahAudio({ sfx: nama, mulai: Math.max(0, t), volume }); }
+
 /* ================= ADEGAN =================
    Isi video ada di video.js (window.VIDEO) dan dijalankan sutradara.js.
    Kode GSAP khusus (bila format adegan tidak cukup): fungsi ekstra(api) di VIDEO atau di satu adegan. */
 function adegan(DURASI) {
   if (!window.VIDEO) throw new Error('video.js belum ada atau tidak mengisi window.VIDEO. Lihat references/format-adegan.md');
   napasKamera(DURASI);
-  const hasil = Sutradara.jalankan(window.VIDEO, { tl, dunia, layar, kamera, W, H, DURASI, sorot, label, angka, waktu });
+  const hasil = Sutradara.jalankan(window.VIDEO, { tl, dunia, layar, kamera, W, H, DURASI, sorot, label, angka, waktu, tambahAudio, sfx });
   if (DEBUG && hasil.peringatan.length) console.table(hasil.peringatan);
 }
 /* =============== /ADEGAN =============== */
@@ -225,7 +236,7 @@ window.__siap = (async () => {
   const T = window.TRANSKRIP;
   const DURASI = Math.max(T?.durasi || 0, dAudio || 0) || DURASI_CADANGAN;
   window.__durasi = DURASI;
-  if (dAudio) window.__audio = AUDIO;
+  window.__audio = AUDIO.filter((a) => (a.peran === 'vo' || a.src === 'audio/vo.mp3' ? dAudio > 0 : true));
   try { adegan(DURASI); } catch (e) {
     document.body.insertAdjacentHTML('beforeend', `<pre style="position:fixed;inset:auto 20px 20px 20px;z-index:9999;background:#B23A30;color:#fff;padding:16px;font:600 16px monospace;white-space:pre-wrap">${e.message}</pre>`);
     throw e;

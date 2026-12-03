@@ -13,14 +13,18 @@
  *   window.__durasi = 75.4                      detik
  *   window.__siap   = Promise                   selesai saat font & aset siap
  *   window.__seek(t)                            pindahkan animasi ke detik t (terjeda)
- *   window.__audio  = [{ src, mulai, volume }]  trek audio untuk digabung (path relatif ke halaman)
+ *   window.__audio  = [{ src|sfx, mulai, volume, peran, duck, loop, fadeIn, fadeOut }]
+ *                     trek audio untuk digabung (sfx bawaan diambil dari assets/sfx/)
  * Halaman tanpa kontrak (mis. lembar model) tetap bisa difoto pada detik 0.
  */
 import { spawn } from 'node:child_process';
-import { existsSync, mkdirSync } from 'node:fs';
+import { existsSync, mkdirSync, unlinkSync } from 'node:fs';
 import path from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import puppeteer from 'puppeteer-core';
+
+const SKILL_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const SFX_DIR = path.join(SKILL_DIR, 'assets', 'sfx');
 
 const args = process.argv.slice(2);
 const opsi = (nama, def) => { const i = args.indexOf('--' + nama); return i >= 0 ? args[i + 1] : def; };
@@ -72,8 +76,12 @@ try {
       durasi: window.__durasi || 0,
       bisaSeek: typeof window.__seek === 'function',
       audio: window.__audio || [],
+      peringatan: window.__peringatan || [],
+      akting: window.Karakter && typeof window.Karakter.laporAkting === 'function' ? window.Karakter.laporAkting() : [],
     };
   });
+  if (info.peringatan.length) info.peringatan.forEach((m) => console.error('[peringatan]', m));
+  if (info.akting.length) info.akting.forEach((m) => console.error('[akting]', m));
   await page.setViewport({ width: Math.round(info.ukuran.w), height: Math.round(info.ukuran.h), deviceScaleFactor: 1 });
   const seek = (t) => page.evaluate((t) => window.__seek && window.__seek(t), t);
 
@@ -87,6 +95,7 @@ try {
       await page.screenshot({ path: f, fullPage: !info.bisaSeek });
       console.log(f);
     }
+    if (!info.peringatan.length && !info.akting.length && info.bisaSeek) console.log('[qa] peringatan & akting bersih');
     process.exitCode = 0;
   } else {
     // ---------- mode video ----------
@@ -99,9 +108,35 @@ try {
     const total = Math.round(detik * fps);
     const tanpaSuara = out.replace(/\.mp4$/i, '') + '.tanpa-suara.mp4';
 
+    const dasar = path.dirname(htmlPath);
+    const cariAudio = (a) => {
+      if (a.sfx) {
+        const calon = [
+          path.resolve(dasar, 'audio', 'sfx', a.sfx + '.wav'),
+          path.resolve(dasar, 'audio', 'sfx', a.sfx + '.mp3'),
+          path.join(SFX_DIR, a.sfx + '.wav'),
+        ];
+        return calon.find((p) => existsSync(p)) || null;
+      }
+      const p = path.resolve(dasar, a.src);
+      return existsSync(p) ? p : null;
+    };
+    const trekAudio = [];
+    for (const a of info.audio) {
+      const berkas = cariAudio(a);
+      if (!berkas) {
+        if (a.wajib !== false) console.error(`[audio] berkas tidak ditemukan, dilewati: ${a.sfx ? 'sfx:' + a.sfx : a.src}`);
+        continue;
+      }
+      const tMulai = a.mulai || 0;
+      if (tMulai >= mulai + detik) continue;
+      if (a.sfx && tMulai < mulai - 2) continue;
+      trekAudio.push({ ...a, berkas });
+    }
+
     const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(fps), '-i', '-',
       '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-pix_fmt', 'yuv420p', '-movflags', '+faststart',
-      info.audio.length ? tanpaSuara : out], { stdio: ['pipe', 'inherit', 'inherit'] });
+      trekAudio.length ? tanpaSuara : out], { stdio: ['pipe', 'inherit', 'inherit'] });
     const selesaiFf = new Promise((ok, gagal) => ff.on('close', (c) => (c === 0 ? ok() : gagal(new Error('ffmpeg gagal: ' + c)))));
 
     const t0 = Date.now();
@@ -115,22 +150,62 @@ try {
     await selesaiFf;
     process.stdout.write('\n');
 
-    if (info.audio.length) {
-      const dasar = path.dirname(htmlPath);
+    if (trekAudio.length) {
       const masuk = [], filter = [];
-      info.audio.forEach((a, i) => {
-        masuk.push('-i', path.resolve(dasar, a.src));
-        const tunda = Math.max(0, Math.round(((a.mulai || 0) - mulai) * 1000));
-        filter.push(`[${i + 1}:a]adelay=${tunda}|${tunda},volume=${a.volume ?? 1}[a${i}]`);
+      const isDuck = (a) => a.duck === true || (typeof a.duck === 'object' && a.duck !== null) || (a.peran === 'musik' && a.duck !== false);
+      const voIdx = trekAudio.findIndex((a) => a.peran === 'vo') >= 0
+        ? trekAudio.findIndex((a) => a.peran === 'vo')
+        : trekAudio.findIndex((a) => !a.sfx && !isDuck(a));
+      const duckIdxs = voIdx >= 0 ? trekAudio.map((a, i) => (i !== voIdx && isDuck(a) ? i : -1)).filter((i) => i >= 0) : [];
+
+      trekAudio.forEach((a, i) => {
+        if (a.loop) masuk.push('-stream_loop', '-1');
+        masuk.push('-i', a.berkas);
+        const rel = (a.mulai || 0) - mulai;
+        const rantai = ['aresample=48000', 'aformat=channel_layouts=stereo'];
+        if (rel < 0) rantai.push(`atrim=start=${(-rel).toFixed(3)}`, 'asetpts=PTS-STARTPTS');
+        else if (rel > 0) rantai.push(`adelay=${Math.round(rel * 1000)}:all=1`);
+        rantai.push(`volume=${a.volume ?? (a.sfx ? 0.55 : a.peran === 'musik' ? 0.22 : 1)}`);
+        if (a.fadeIn) rantai.push(`afade=t=in:st=${Math.max(0, rel).toFixed(3)}:d=${a.fadeIn}`);
+        if (a.fadeOut) rantai.push(`afade=t=out:st=${Math.max(0, detik - a.fadeOut).toFixed(3)}:d=${a.fadeOut}`);
+        if (i === voIdx && duckIdxs.length) rantai.push(`apad=whole_dur=${detik.toFixed(3)}`);
+        rantai.push(`atrim=0:${detik.toFixed(3)}`);
+        filter.push(`[${i + 1}:a]${rantai.join(',')}[a${i}]`);
       });
-      const mix = info.audio.map((_, i) => `[a${i}]`).join('') + `amix=inputs=${info.audio.length}:normalize=0,atrim=0:${detik}[aout]`;
+
+      const campuran = [];
+      if (duckIdxs.length) {
+        const scNama = duckIdxs.map((_, k) => `[sc${k}]`);
+        filter.push(`[a${voIdx}]asplit=${1 + duckIdxs.length}[vo_mix]${scNama.join('')}`);
+        campuran.push('[vo_mix]');
+        trekAudio.forEach((a, i) => {
+          if (i === voIdx) return;
+          const k = duckIdxs.indexOf(i);
+          if (k >= 0) {
+            const d = typeof a.duck === 'object' ? a.duck : {};
+            const thr = d.threshold ?? 0.04, ratio = d.ratio ?? 4, atk = d.attack ?? 30, rel = d.release ?? 350;
+            filter.push(`[a${i}][sc${k}]sidechaincompress=threshold=${thr}:ratio=${ratio}:attack=${atk}:release=${rel}:makeup=1[d${i}]`);
+            campuran.push(`[d${i}]`);
+          } else {
+            campuran.push(`[a${i}]`);
+          }
+        });
+      } else {
+        trekAudio.forEach((_, i) => campuran.push(`[a${i}]`));
+      }
+
+      if (campuran.length === 1) {
+        filter.push(`${campuran[0]}alimiter=limit=0.95[aout]`);
+      } else {
+        filter.push(`${campuran.join('')}amix=inputs=${campuran.length}:duration=longest:normalize=0,atrim=0:${detik.toFixed(3)},alimiter=limit=0.95[aout]`);
+      }
+
       await new Promise((ok, gagal) => {
         const p = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-i', tanpaSuara, ...masuk,
-          '-filter_complex', filter.concat(mix).join(';'), '-map', '0:v', '-map', '[aout]',
+          '-filter_complex', filter.join(';'), '-map', '0:v', '-map', '[aout]',
           '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-shortest', out], { stdio: 'inherit' });
         p.on('close', (c) => (c === 0 ? ok() : gagal(new Error('ffmpeg audio gagal: ' + c))));
       });
-      const { unlinkSync } = await import('node:fs');
       unlinkSync(tanpaSuara);
     }
     console.log('Selesai:', out);

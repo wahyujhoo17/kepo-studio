@@ -134,10 +134,11 @@ skills/kepo-studio/
 │   ├── karakter.js             # chibi SVG cast, costumes & hats, acting API
 │   ├── dunia.js                # layered sets with depth of field
 │   ├── komponen.js             # explainer components, transitions, logo, CTA
+│   ├── sfx/                    # 12 built-in MIT sound effects (pop, whoosh, ding, …)
 │   ├── contoh-adegan.html      # 14 reference scenes (?adegan=1…14)
 │   └── karakter-preview.html   # model sheet
 └── scripts/
-    ├── render.mjs              # HTML → MP4 / QA stills (headless Chrome + ffmpeg)
+    ├── render.mjs              # HTML → MP4 (with auto-ducked music & SFX) / QA stills
     └── transkrip.mjs           # per-word transcript → transcript.js
 ```
 

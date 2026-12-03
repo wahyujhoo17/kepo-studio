@@ -1,9 +1,9 @@
 ---
 name: kepo-studio
-description: Produce consistent 2D animated explainer videos in any language (Indonesian by default) — a curious question as the title, a casual and funny narration, a fixed cast (mascot + characters) that acts and gestures in sync with every spoken word and wears costumes that fit the topic (ancient China, Egypt, doctor, astronaut…), ElevenLabs voice-over, on-screen text that matches the speech exactly, cinematic layered sets with one moving camera, rendered to MP4. Channel identity (name, colors, logo, voice, mascot, language) lives in one profile file, so any channel can use it. Use it whenever the user asks for an explainer or educational video, "why / how / what if" content, a science, tech, health, history or product explainer, reels/shorts/TikTok explainers, an educational script or voice-over, or a video that is "consistent" or "like the previous one" — even if they do not name this skill. Also for revising, continuing or checking videos in this style. Juga dipicu dalam bahasa Indonesia, misalnya video penjelasan, video edukasi, konten "kok bisa / kenapa / gimana / bagaimana kalau".
+description: Produce consistent 2D animated explainer videos in any language (Indonesian default) — curious question title, casual funny script, fixed cast (mascot + characters) that acts in sync with every spoken word and wears topic costumes (ancient China, Egypt, doctor, astronaut…), ElevenLabs voice-over, auto-ducked music, built-in SFX, speech-matched on-screen text, layered sets with one moving camera, rendered to MP4. Channel identity lives in one profile file. Use whenever the user asks for an explainer/educational video, "why/how/what if" content, science/tech/health/history/product explainers, Reels/Shorts/TikTok explainers, educational scripts/VO, or a video "consistent" or "like the previous one" — even without naming this skill, including revising or checking videos. Juga dipicu untuk video penjelasan, video edukasi, konten "kok bisa / kenapa / gimana / bagaimana kalau".
 license: MIT
 metadata:
-  version: "1.3.0"
+  version: "1.4.0"
   updated: "2026-12-03"
 ---
 
@@ -76,7 +76,8 @@ voice ID, maskot, running gag, logo, CTA.
 | [`assets/komponen.js`](./assets/komponen.js) | Perangkat explainer: balon kata, kartu istilah, kartu poin, lencana ikon, lingkaran ikon, batang persen, sisipan, pola latar, mozaik panel, koran, papan, coretan, label sumber, transisi (sapuan warna, iris, panel geser), logo pembuka, CTA subscribe. |
 | [`assets/contoh-adegan.html`](./assets/contoh-adegan.html) | **Acuan kualitas**: 14 adegan contoh (`?adegan=1…14`), termasuk komponen, transisi, akting, tema Cina kuno, dan lembar kostum. Render & bandingkan sebelum menunjukkan hasil. |
 | [`assets/karakter-preview.html`](./assets/karakter-preview.html) | Lembar model untuk mengecek karakter & ekspresi. |
-| [`scripts/render.mjs`](./scripts/render.mjs) | Render HTML → MP4 frame-per-frame + gabung audio; juga foto untuk QA (`--foto`). |
+| [`assets/sfx/`](./assets/sfx/) | Pustaka 12 efek suara bawaan (MIT): `pop`, `pop-aksen`, `whoosh`, `whoosh-cepat`, `ding`, `boing`, `klik`, `teng`, `salah`, `tik`, `transisi`, `kaget`. Tidak perlu disalin ke proyek; cukup sebut namanya di `sfx` pada `video.js`. |
+| [`scripts/render.mjs`](./scripts/render.mjs) | Render HTML → MP4 frame-per-frame + gabung audio (dengan auto-ducking musik & SFX bawaan); juga foto QA (`--foto`) dan cetak peringatan otomatis. |
 | [`scripts/transkrip.mjs`](./scripts/transkrip.mjs) | Ubah transkrip per kata (ElevenLabs/Whisper) → `transcript.js`. |
 
 **Persiapan sekali per komputer:** `npm install --prefix <folder skill>/scripts`
@@ -104,8 +105,9 @@ suara terpakai), jadi tiap tahap punya titik "tunjukkan ke user".
    membuat suara** — revisi di sini gratis.
 4. **Voice-over** (`references/audio-elevenlabs.md`) dengan voice ID dari
    profil. Cek perkiraan kredit bila > 60 detik. Satu take.
-5. **Timing.** Transkrip audio → `transcript.json` (waktu per kata). Label dan
-   aksi diikat ke waktu kata, bukan dibagi rata.
+5. **Timing.** Transkrip audio → `audio/words.json`, lalu jalankan
+   `node <skill>/scripts/transkrip.mjs audio/words.json transcript.js` (waktu
+   per kata). Label dan aksi diikat ke waktu kata, bukan dibagi rata.
 6. **Animasi.** Folder proyek berisi `assets/template.html` (jadi `index.html`)
    + `karakter.js`, `dunia.js`, `komponen.js`, `sutradara.js` (salinan apa
    adanya) + `video.js` milik video ini. Dengan `transcript.js` ada,
@@ -135,8 +137,9 @@ kata. Sisanya sama.
     ├── komponen.js        # salinan assets/komponen.js
     ├── sutradara.js       # salinan assets/sutradara.js
     ├── audio/vo.mp3
-    ├── audio/musik.mp3    # opsional
-    ├── transcript.json
+    ├── audio/musik.mp3    # opsional (otomatis ducking saat VO bicara)
+    ├── audio/words.json   # hasil mentah transkrip per kata
+    ├── transcript.js      # dari scripts/transkrip.mjs
     └── out/video.mp4
 ```
 

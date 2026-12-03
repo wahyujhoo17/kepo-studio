@@ -13,9 +13,11 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
-const [masuk, keluar = 'transcript.js'] = process.argv.slice(2).filter((a) => !a.startsWith('--'));
-const iGeser = process.argv.indexOf('--geser');
-const geser = iGeser > 0 ? Number(process.argv[iGeser + 1]) : 0;
+const args = process.argv.slice(2);
+const posisi = args.filter((a, i) => !a.startsWith('--') && !(i > 0 && args[i - 1].startsWith('--')));
+const [masuk, keluar = 'transcript.js'] = posisi;
+const iGeser = args.indexOf('--geser');
+const geser = iGeser >= 0 ? Number(args[iGeser + 1]) : 0;
 if (!masuk) { console.error('Pakai: node transkrip.mjs words.json transcript.js'); process.exit(1); }
 
 const data = JSON.parse(readFileSync(masuk, 'utf8'));

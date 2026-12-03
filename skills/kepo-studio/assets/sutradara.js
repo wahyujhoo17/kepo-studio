@@ -44,7 +44,8 @@
   };
   const ZOOM = { lebar: 1.03, medium: 1.4, dekat: 1.7, titik: 1.4 };
   const KUNCI = ['frasa', 't', 'ke', 'geser', 'kamera', 'bicara', 'label', 'angka', 'kartu', 'poin', 'balon', 'lencana',
-    'batang', 'papan', 'coretan', 'sumber', 'cta', 'catatan', 'di'];
+    'batang', 'papan', 'coretan', 'sumber', 'cta', 'sfx', 'catatan', 'di'];
+  const SFX = ['pop', 'pop-aksen', 'whoosh', 'whoosh-cepat', 'ding', 'boing', 'klik', 'teng', 'salah', 'tik', 'transisi', 'kaget'];
   const GESTUR = ['angguk', 'geleng', 'lihat', 'miring', 'condong', 'garukKepala', 'tepukJidat', 'angkatBahu', 'tegas',
     'kaget', 'lompat', 'gemetar', 'lambai', 'tunjuk', 'tunjukAtas', 'sorak', 'panik', 'pegang', 'pinggang', 'diam',
     'jalan', 'masuk', 'keluar'];
@@ -77,10 +78,28 @@
 
   function jalankan(VIDEO, ctx) {
     const { tl, dunia, layar, W, H, DURASI, sorot, label, angka, waktu } = ctx;
+    const tambahAudio = ctx.tambahAudio || ((item) => { window.__audio = window.__audio || []; window.__audio.push(item); });
     const POTRET = H > W;
     const peringatan = [];
     const awas = (m) => { peringatan.push(m); console.warn('[sutradara] ' + m); };
     if (!VIDEO || !Array.isArray(VIDEO.adegan) || !VIDEO.adegan.length) throw new Error('VIDEO.adegan kosong. Lihat references/format-adegan.md');
+
+    function tambahSfx(nilai, t) {
+      daftar(nilai).forEach((v) => {
+        const o = typeof v === 'string' ? { nama: v } : { ...v };
+        const tSfx = Math.max(0, (o.frasa ? kapan(o, t) : t) + (o.frasa ? 0 : (o.geser || 0)));
+        if (o.src) { tambahAudio({ src: o.src, mulai: tSfx, volume: o.volume ?? 0.55, peran: 'sfx' }); return; }
+        const nama = o.nama || o.sfx;
+        if (!nama) return;
+        if (!SFX.includes(nama)) awas(`sfx "${nama}" tidak ada di pustaka bawaan (${SFX.join(', ')})`);
+        tambahAudio({ sfx: nama, mulai: tSfx, volume: o.volume ?? 0.55, peran: 'sfx' });
+      });
+    }
+
+    if (VIDEO.musik) {
+      const m = typeof VIDEO.musik === 'string' ? { src: VIDEO.musik } : VIDEO.musik;
+      if (m.src) tambahAudio({ mulai: 0, volume: 0.22, duck: true, loop: true, fadeOut: 1.5, peran: 'musik', ...m });
+    }
 
     /** detik dari frasa / angka / { frasa, ke, geser } */
     const kapan = (x, cadangan = 0) => {
@@ -245,7 +264,7 @@
       terpakai.push(r);
       const y = o2.jangkar === 'bawah' ? p.y + ph : p.y;
       el.style.left = (o2.dunia ? p.x : p.x - a.sx) + 'px'; el.style.top = y + 'px';
-      if (!o2.dunia) gsap.set(el, { scale: s });
+      if (!o2.dunia && !o2.skalaSudah) gsap.set(el, { scale: s });
       return p;
     }
 
@@ -261,13 +280,13 @@
 
       daftar(b.label).forEach((o) => {
         o = typeof o === 'string' ? { kata: o } : o;
-        const el = label({ ...o, x: 0, y: 0, t: kapan(o.frasa ? o : o.kata, t) });
+        const el = label({ ...o, x: 0, y: 0, t: kapan(o.frasa ? o : { frasa: o.kata, ke: o.ke, geser: o.geser }, t) });
         taruh(a, el, 'label', o.di ?? b.di, { dunia: true, jangkar: 'bawah', fokus });
         simpan(el, o);
       });
       daftar(b.angka).forEach((o) => {
         o = typeof o === 'string' ? { kata: o } : o;
-        const el = angka({ ...o, ukuran: (o.ukuran || (POTRET ? 180 : 150)) / kam.z, x: 0, y: 0, t: kapan(o.frasa ? o : o.kata, t) });
+        const el = angka({ ...o, ukuran: (o.ukuran || (POTRET ? 180 : 150)) / kam.z, x: 0, y: 0, t: kapan(o.frasa ? o : { frasa: o.kata, ke: o.ke, geser: o.geser }, t) });
         taruh(a, el, 'angka', o.di ?? b.di, { dunia: true });
         simpan(el, o);
       });
@@ -339,8 +358,8 @@
       }
       if (b.cta) {
         const o = b.cta === true ? {} : b.cta;
-        const el = Komponen.ctaSubscribe(tl, a.S.dekat, t, { ...o, x: 0, y: 0 });
-        taruh(a, el, 'cta', o.di);
+        const el = Komponen.ctaSubscribe(tl, a.S.dekat, t, { ...o, x: 0, y: 0, skala: 1 / kam.z });
+        taruh(a, el, 'cta', o.di, { skalaSudah: true });
         simpan(el, o);
       }
     }
@@ -379,14 +398,17 @@
       const masuk = a.masuk || (i === 0 ? 'potong' : 'whip');
       if (i === 0) { const b = bingkai(a, a.kamera || 'lebar'); sorot(0, b.x, b.y, b.z, 0); Object.assign(kam, b); }
       else if (masuk === 'whip') {
-        bersihkan(t0 - 0.2);
-        arahkan(a, a.kamera || 'lebar', t0 - 0.3, 0.55, 'power3.inOut');
-        tl.to(ctx.kamera, { filter: 'blur(14px)', duration: 0.2, yoyo: true, repeat: 1, ease: 'power2.in' }, t0 - 0.22);
+        bersihkan(Math.max(0, t0 - 0.2));
+        arahkan(a, a.kamera || 'lebar', Math.max(0, t0 - 0.3), 0.55, 'power3.inOut');
+        tl.to(ctx.kamera, { filter: 'blur(14px)', duration: 0.2, yoyo: true, repeat: 1, ease: 'power2.in' }, Math.max(0, t0 - 0.22));
+        if (a.sfx) tambahSfx(a.sfx, Math.max(0, t0 - 0.28));
       } else if (['sapuan', 'iris', 'panel'].includes(masuk)) {
         const f = { sapuan: 'sapuanWarna', iris: 'iris', panel: 'panelGeser' }[masuk];
-        const tutup = Komponen[f](tl, layar, t0 - 0.45, a.transisi || {});
+        const tTrans = Math.max(0, t0 - 0.45);
+        const tutup = Komponen[f](tl, layar, tTrans, a.transisi || {});
         bersihkan(tutup); arahkan(a, a.kamera || 'lebar', tutup, 0);
-      } else { if (masuk !== 'potong') awas(`masuk "${masuk}" tidak dikenal (whip, potong, sapuan, iris, panel)`); bersihkan(t0); arahkan(a, a.kamera || 'lebar', t0, 0); }
+        if (a.sfx) tambahSfx(a.sfx, tTrans);
+      } else { if (masuk !== 'potong') awas(`masuk "${masuk}" tidak dikenal (whip, potong, sapuan, iris, panel)`); bersihkan(t0); arahkan(a, a.kamera || 'lebar', t0, 0); if (a.sfx) tambahSfx(a.sfx, t0); }
 
       const kb = (a.ketukan || []).map((b, k) => ({ b, t: Math.max(t0, kapan(b.frasa ? b : b.t ?? null, t0 + 0.5 + k)) })).sort((p, q) => p.t - q.t);
       // siapa bicara: dari adegan (a.bicara) atau berganti di ketukan (b.bicara)
@@ -403,6 +425,7 @@
         const pelaku = Object.keys(a.T).find((n) => b[n] != null);
         const fokus = b.di || pelaku || pembicara || (typeof b.kamera === 'string' && b.kamera.includes(':') ? b.kamera.split(':')[1].split(',')[0] : null);
         teks(a, b, t, fokus);
+        if (b.sfx) tambahSfx(b.sfx, t);
       });
       tutupBicara(a.selesai);
       if (i === AD.length - 1) aktif = [];
@@ -433,9 +456,9 @@
 
     function api(a) {
       return { tl, W, H, kapan, dunia, layar, adegan: AD, set: a && a.S, tokoh: a ? Object.fromEntries(Object.entries(a.T).map(([k, v]) => [k, v.svg])) : {},
-        sorot: (spek, t, dur) => arahkan(a || AD[0], spek, t, dur) };
+        sorot: (spek, t, dur) => arahkan(a || AD[0], spek, t, dur), sfx: (nama, t, volume = 0.55) => tambahSfx({ nama, volume }, t) };
     }
   }
 
-  window.Sutradara = { jalankan, transkripSintetis, PANGGUNG };
+  window.Sutradara = { jalankan, transkripSintetis, PANGGUNG, SFX };
 })();

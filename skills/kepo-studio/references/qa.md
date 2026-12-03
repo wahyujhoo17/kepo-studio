@@ -14,7 +14,8 @@ Gabungkan jadi satu strip agar cepat diperiksa:
 
 **Format adegan**
 - [ ] Isi video ada di `video.js`; tidak ada animasi tangan di luar `ekstra(api)`.
-- [ ] `window.__peringatan` kosong (buka `index.html?debug=1`, lihat konsol).
+- [ ] `window.__peringatan` dan `Karakter.laporAkting()` kosong (`render.mjs`
+      otomatis mencetak `[peringatan]`/`[akting]` saat `--foto` dan render).
 - [ ] Sketsa (tanpa audio) sudah dilihat user sebelum voice-over dibuat.
 
 **Isi**
@@ -61,7 +62,10 @@ Gabungkan jadi satu strip agar cepat diperiksa:
 - [ ] Durasi video = durasi suara (+ ±0,8 dtk napas akhir).
 - [ ] `ffprobe` menunjukkan 1 stream video (1080×1920 atau 1920×1080, 30 fps)
       + 1 stream audio.
-- [ ] Konsol halaman bersih dari error (render.mjs mencetak `[halaman]`/`[konsol]`).
+- [ ] Musik latar (bila ada) memakai `duck: true` agar otomatis mengecil saat
+      narator bicara, dan SFX umum memakai pustaka bawaan (`assets/sfx/`).
+- [ ] Konsol halaman bersih dari error (`render.mjs` mencetak `[halaman]`,
+      `[konsol]`, `[peringatan]`, `[akting]`).
 
 Gagal satu poin → perbaiki, foto ulang, cek ulang. Baru setelah semua lolos,
 render dan kirim ke user.

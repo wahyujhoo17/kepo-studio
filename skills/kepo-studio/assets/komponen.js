@@ -27,7 +27,8 @@
  */
 (function () {
   const TINTA = '#1B2240';
-  const FONT = "'Plus Jakarta Sans', sans-serif";
+  const FONT = "var(--font, 'Plus Jakarta Sans', sans-serif)";
+  const fontAktif = () => getComputedStyle(document.documentElement).getPropertyValue('--font').trim() || "'Plus Jakarta Sans', sans-serif";
   const aksen = () => getComputedStyle(document.documentElement).getPropertyValue('--aksen').trim() || '#FF6B2C';
 
   const CSS = `
@@ -98,9 +99,14 @@
     munculDari(tl, el, t, arah = 'pop', dur = 0.5) {
       gsap.set(el, { autoAlpha: 0 });
       tl.set(el, { autoAlpha: 1 }, t);
-      const dari = { pop: { scale: 0.6, ease: 'back.out(2)' }, bawah: { y: 80, ease: 'power3.out' }, kiri: { x: -160, ease: 'power3.out' },
+      if (arah === 'pop') {
+        const s = Number(gsap.getProperty(el, 'scaleX')) || 1;
+        tl.fromTo(el, { scale: s * 0.6 }, { scale: s, duration: dur, ease: 'back.out(2)', immediateRender: false }, t);
+        return el;
+      }
+      const dari = { bawah: { y: 80, ease: 'power3.out' }, kiri: { x: -160, ease: 'power3.out' },
         kanan: { x: 160, ease: 'power3.out' }, tumbuh: { scaleX: 0, transformOrigin: '0% 50%', ease: 'power3.out' } }[arah];
-      tl.from(el, { ...dari, duration: dur }, t);
+      if (dari) tl.from(el, { ...dari, duration: dur }, t);
       return el;
     },
     keluar(tl, el, t, dur = 0.3) { tl.to(el, { autoAlpha: 0, scale: 0.9, duration: dur, ease: 'power2.in' }, t); },
@@ -222,8 +228,8 @@
           <path d="M40 60 L640 30 L650 830 L60 880Z" fill="#E9E3D3"/><path d="M660 30 L1260 60 L1240 880 L650 830Z" fill="#F2EDE0"/>
           <path d="M640 30 L660 30 L650 830Z" fill="#CFC7B4"/>
           <rect x="110" y="110" width="460" height="90" fill="#8C8676"/>${garis(110, 240, 10, 470)}<rect x="110" y="520" width="200" height="220" fill="#A8A293"/>${garis(330, 520, 9, 230)}
-          <text x="960" y="170" text-anchor="middle" font-family="${FONT}" font-weight="800" font-size="62" fill="${TINTA}">${(o.judul || '').split('\n')[0] || ''}</text>
-          <text x="960" y="240" text-anchor="middle" font-family="${FONT}" font-weight="800" font-size="62" fill="${TINTA}">${(o.judul || '').split('\n')[1] || ''}</text>
+          <text x="960" y="170" text-anchor="middle" font-family="${fontAktif()}" font-weight="800" font-size="62" fill="${TINTA}">${(o.judul || '').split('\n')[0] || ''}</text>
+          <text x="960" y="240" text-anchor="middle" font-family="${fontAktif()}" font-weight="800" font-size="62" fill="${TINTA}">${(o.judul || '').split('\n')[1] || ''}</text>
           ${garis(720, 300, 18, 480)}
           <path d="M-60 980 Q-40 640 70 600 Q150 580 150 660 L120 980Z" fill="${kulit}"/><path d="M60 600 Q100 560 140 600 Q150 640 120 660 Q80 650 60 600Z" fill="${window.Karakter ? Karakter.campur(kulit, 0.9) : kulit}"/>
           <path d="M1360 980 Q1340 640 1230 600 Q1150 580 1150 660 L1180 980Z" fill="${kulit}"/><path d="M1240 600 Q1200 560 1160 600 Q1150 640 1180 660 Q1220 650 1240 600Z" fill="${window.Karakter ? Karakter.campur(kulit, 0.9) : kulit}"/>
@@ -261,6 +267,7 @@
          <div class="km-tombol km-sub" style="background:#E0524A;color:#fff">${o.subscribe || 'SUBSCRIBE'}</div>
          <svg class="km-kursor" viewBox="0 0 40 60" style="position:absolute;width:70px;left:110%;top:90%"><path d="M4 4 L4 50 L16 38 L26 58 L34 54 L24 34 L40 34Z" fill="#fff" stroke="${TINTA}" stroke-width="3" stroke-linejoin="round"/></svg>`);
       tengah(el, o.x, o.y);
+      if (o.skala) gsap.set(el, { scale: o.skala });
       const sub = el.querySelector('.km-sub'), kursor = el.querySelector('.km-kursor');
       Komponen.munculDari(tl, el, t, 'pop');
       tl.to(kursor, { left: '78%', top: '30%', duration: 0.7, ease: 'power2.inOut' }, t + 0.5)
