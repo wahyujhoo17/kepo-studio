@@ -152,6 +152,8 @@ Tokoh yang diam saat narasi berjalan terasa seperti gambar tempel. Aturannya:
 6. **Arah pandang ke benda yang dibahas** (`lihat:kanan`) dan kembali ke depan
    (`lihat:depan`) saat bicara ke penonton.
 
+7. **Tokoh memperagakan, bukan menjelaskan.** Lihat bagian berikut.
+
 Kamus kata → gestur (sesuaikan dengan bahasa video):
 
 | Isi kalimat | Gestur | Ekspresi |
@@ -169,6 +171,45 @@ Kamus kata → gestur (sesuaikan dengan bahasa video):
 | memegang/menunjukkan benda | `pegang` | senang |
 | datang/pergi, pindah tempat | `jalan({ dari, ke })` | — |
 | menyimak, mendekat ke lawan bicara | `condong:<arah>` | datar |
+| ngantuk, capek, begadang | `menguap` | ngantuk |
+| tidur | `tertidur` (atau tokoh berbaring di `Komponen.benda('kasur')`) | tidur |
+| bekerja, mengetik, sibuk | `kerja` | aha/kesal |
+| membersihkan, menyapu | `sapu` + `benda: 'sapu'` | senang |
+| minum (kopi, obat) | `minum` + `benda: 'cangkir'` | senang |
+
+## Tokoh sebagai alat peraga
+
+Tokoh di explainer adalah **alat peraga**: setiap kalimat yang menyebut
+tindakan atau benda diperagakan di layar dengan benda itu. Menunjuk sambil
+label muncul hanya untuk hal abstrak yang memang tidak bisa diperagakan.
+
+| Narasi | Salah (menjelaskan) | Benar (memperagakan) |
+|---|---|---|
+| "kunci motor kamu taruh di kulkas" | tokoh menunjuk, label "kulkas" | tokoh memegang kunci, pintu kulkas terbuka, kunci tertinggal di rak |
+| "petugas kebersihan mulai kerja" | label "petugas kebersihan" | tokoh memegang sapu dan menyapu, kertas tersapu keluar |
+| "makin ngantuk kamu" | ekspresi datar + label | tokoh `menguap`, ekspresi `ngantuk` |
+| "pas kamu tidur" | tokoh berdiri | tokoh berbaring di kasur dengan selimut, "Z" melayang |
+| "ditaruh di meja kecil… dipindah ke lemari" | ikon dan panah | meja kecil dengan kertas, tokoh membawa kertas, laci lemari terbuka, kertas masuk |
+| "kopi cuma nutupin" | lencana kopi | tokoh `minum` dari `cangkir` |
+
+Perangkatnya:
+- **Benda di tangan:** kunci `benda` pada aksi tokoh, mis.
+  `bima: { aksi: 'minum', benda: 'cangkir' }`; `benda: false` melepas.
+  Pilihan: `kunci`, `cangkir`, `kertas`, `buku`, `hp`, `sapu`, `selang`.
+  Opsi: `tangan: 'kiri'`, `putar`, `skala`. API: `Karakter.pegang(svg, nama)`,
+  `Karakter.pegangPada(tl, svg, nama|false, t)`.
+- **Aksi peraga:** `menguap`, `tertidur` (kepala terkulai + "Z", bangun sendiri
+  kecuali `tahan`), `bangun`, `sapu`, `kerja` (mengetik), `minum`. Semua bisa
+  diberi `durasi`.
+- **Ekspresi:** `ngantuk` (kelopak turun, kantung mata), `tidur` (mata
+  terpejam, mulut "o").
+- **Alat peraga dunia:** `Komponen.benda(tempat, nama, { x, y, tinggi })`
+  dengan `kulkas` (`bukaPintu`), `kasur` (+ `el.selimut`), `mejaKecil`
+  (`el.atas` = permukaan), `lemari` (`tarikLaci`), `tombol` (subscribe,
+  `el.tekan(tl, t)`). Taruh di `set.subjek` (di belakang tokoh, pakai
+  `insertBefore(el, set.subjek.firstChild)`) atau `set.dekat` (di depan tokoh).
+- **Urutan peragaan:** benda muncul sebelum kata kerjanya, tindakan tepat pada
+  kata kerjanya, hasilnya (pintu tertutup, laci masuk) sesudah kata bendanya.
 
 Pose (ditahan sampai pose lain): `diam`, `tunjuk`, `tunjukAtas`, `panik`,
 `pegang`, `sorak`, `pinggang`. Gestur (selesai sendiri lalu kembali ke `kembali`,

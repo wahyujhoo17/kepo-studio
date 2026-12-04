@@ -25,6 +25,7 @@ window.VIDEO = {
   naskah: `…teks narasi lengkap…`,          // untuk timing sketsa sebelum audio ada
   logo: { teks: 'KEPO', pada: 'frasa' },    // opsional: logo pembuka sesudah hook ({ src: 'logo.png' } juga bisa)
   musik: { src: 'audio/musik.mp3', volume: 0.22, duck: true, loop: true, fadeOut: 1.5 },  // opsional: musik latar auto-ducking
+  penutup: 3.6,                              // opsional: detik end card sesudah narasi (tombol subscribe ditekan + logo)
   adegan: [ { …adegan 1… }, { …adegan 2… } ],
   thumbnail: { judul: 'Server *nggak capek*?', tokoh: { kepo: { ekspresi: 'kaget' } } },  // dibaca thumbnail.html (gaya-visual.md § Thumbnail)
   ekstra(api) { … },                         // opsional: kode GSAP khusus (lihat bagian Batas)
@@ -108,10 +109,22 @@ objek (`{ aksi, ekspresi, geser, durasi }`), atau daftar beberapa aksi.
 - **Pose:** `tunjuk`, `tunjukAtas`, `sorak`, `panik`, `pegang`, `pinggang`, `diam`
 - **Pindah:** `{ aksi: 'jalan', ke: 'kanan' }`, `{ aksi: 'masuk', dari: 'kiri' }`
   (tokoh tersembunyi sampai berjalan masuk), `{ aksi: 'keluar', ke: 'kanan' }`
-- **Ekspresi saja:** `{ ekspresi: 'aha' }`
+- **Peraga:** `menguap`, `tertidur`, `bangun`, `sapu`, `kerja`, `minum`
+  (dengan `durasi`), lihat `references/karakter.md` bagian Tokoh sebagai alat
+  peraga
+- **Benda di tangan:** `benda: 'kunci'` (juga `cangkir`, `kertas`, `buku`,
+  `hp`, `sapu`, `selang`) di aksi mana pun, termasuk saat `jalan`/`masuk`;
+  `benda: false` melepasnya
+- **Ekspresi saja:** `{ ekspresi: 'aha' }` (termasuk `ngantuk`, `tidur`)
 
 Pilih gestur dari isi kalimat (tabel di `references/karakter.md` bagian
 Akting). Gestur pengisi otomatis hanya jaring pengaman, bukan pengganti.
+Kalimat yang menyebut tindakan atau benda **diperagakan** dengan benda itu
+(alat peraga di `ekstra` + `benda` di tangan), bukan cukup ditunjuk.
+
+Frasa yang muncul lebih dari sekali di narasi selalu dicari dari awal
+transkrip. Di adegan belakang tulis `{ frasa: 'kulkas', ke: 2 }` (juga di
+`label` dan `api.kapan`), kalau tidak ketukannya jatuh di awal adegan.
 
 ### Siapa bicara
 

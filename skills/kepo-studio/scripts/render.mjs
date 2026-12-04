@@ -206,10 +206,11 @@ try {
         trekAudio.forEach((_, i) => campuran.push(`[a${i}]`));
       }
 
+      // apad: audio selalu sepanjang video (end card/penutup sesudah narasi tidak terpotong oleh -shortest)
       if (campuran.length === 1) {
-        filter.push(`${campuran[0]}alimiter=limit=0.95[aout]`);
+        filter.push(`${campuran[0]}apad=whole_dur=${detik.toFixed(3)},alimiter=limit=0.95[aout]`);
       } else {
-        filter.push(`${campuran.join('')}amix=inputs=${campuran.length}:duration=longest:normalize=0,atrim=0:${detik.toFixed(3)},alimiter=limit=0.95[aout]`);
+        filter.push(`${campuran.join('')}amix=inputs=${campuran.length}:duration=longest:normalize=0,apad=whole_dur=${detik.toFixed(3)},atrim=0:${detik.toFixed(3)},alimiter=limit=0.95[aout]`);
       }
 
       await new Promise((ok, gagal) => {

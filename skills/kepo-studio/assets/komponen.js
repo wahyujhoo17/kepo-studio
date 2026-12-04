@@ -16,6 +16,8 @@
  *   Komponen.papan(tempat, { x, y, teks })                                 papan/tanda di dalam dunia
  *   Komponen.coretan(tempat, { x, y, w, h, warna })                        + Komponen.gambarCoretan(tl, el, t)
  *   Komponen.ctaSubscribe(tl, tempat, t, { x, y })                         tombol share/subscribe + kursor
+ *   Komponen.benda(tempat, 'kulkas'|'kasur'|'mejaKecil'|'lemari'|'tombol', { x, y, tinggi })   alat peraga dunia
+ *   Komponen.bukaPintu(tl, kulkas, t, tutup) · Komponen.tarikLaci(tl, lemari, t, tutup) · tombol.tekan(tl, t)
  *
  * Di atas layar (tidak ikut kamera) — `layar` = elemen #layar:
  *   Komponen.labelSumber(layar, { teks: 'SUMBER: WHO, 2024' })
@@ -69,7 +71,12 @@
   // ---------- ikon (viewBox 0 0 100 100, satu warna) ----------
   const IKON = {
     orang: (c) => `<circle cx="50" cy="28" r="17" fill="${c}"/><path d="M22 92 Q22 52 50 52 Q78 52 78 92Z" fill="${c}"/>`,
-    hati: (c) => `<path d="M50 88 C10 60 8 30 28 20 C40 14 50 24 50 32 C50 24 60 14 72 20 C92 30 90 60 50 88Z" fill="${c}"/>`,
+    simpan: (c) => `<path d="M28 12 H72 Q78 12 78 18 V90 L50 70 L22 90 V18 Q22 12 28 12Z" fill="${c}"/>`,
+    kirim: (c) => `<path d="M10 48 L90 12 L64 88 L48 58Z" fill="${c}"/><path d="M48 58 L90 12" stroke="#1B2240" stroke-opacity=".25" stroke-width="5"/>`,
+    lonceng: (c) => `<path d="M50 12 Q76 12 76 44 V62 L86 76 H14 L24 62 V44 Q24 12 50 12Z" fill="${c}"/><circle cx="50" cy="84" r="9" fill="${c}"/>`,
+    zzz: (c) => `<path d="M18 22 H46 L18 52 H46 M54 44 H76 L54 68 H76 M62 76 H78 L62 90 H78" stroke="${c}" stroke-width="7" fill="none" stroke-linejoin="round" stroke-linecap="round"/>`,
+    bulan: (c) => `<path d="M64 12 A40 40 0 1 0 88 66 A32 32 0 1 1 64 12Z" fill="${c}"/>`,
+    hati: (c) =>`<path d="M50 88 C10 60 8 30 28 20 C40 14 50 24 50 32 C50 24 60 14 72 20 C92 30 90 60 50 88Z" fill="${c}"/>`,
     bintang: (c) => `<path d="M50 8 L62 38 L94 40 L69 60 L78 92 L50 74 L22 92 L31 60 L6 40 L38 38Z" fill="${c}"/>`,
     petir: (c) => `<path d="M58 6 L20 56 L46 56 L38 94 L80 40 L54 40Z" fill="${c}"/>`,
     jam: (c) => `<circle cx="50" cy="50" r="38" fill="none" stroke="${c}" stroke-width="10"/><path d="M50 26 L50 52 L66 62" stroke="${c}" stroke-width="9" fill="none" stroke-linecap="round"/>`,
@@ -235,6 +242,99 @@
           <path d="M1360 980 Q1340 640 1230 600 Q1150 580 1150 660 L1180 980Z" fill="${kulit}"/><path d="M1240 600 Q1200 560 1160 600 Q1150 640 1180 660 Q1220 650 1240 600Z" fill="${window.Karakter ? Karakter.campur(kulit, 0.9) : kulit}"/>
         </svg>`);
       return tengah(el, o.x, o.y);
+    },
+
+    /**
+     * Benda dunia untuk diperagakan tokoh (alat peraga). Jangkar = tengah bawah (x, y = lantai).
+     *   kulkas  → el.pintu (buka: Komponen.bukaPintu)          kasur → el.selimut (taruh SESUDAH tokoh agar menutupi)
+     *   mejaKecil → el.atas (y permukaan meja, px tempat)      lemari (arsip) → el.laci (buka: Komponen.tarikLaci)
+     *   tombol  → tombol SUBSCRIBE besar; el.tekan(tl, t) = ditekan & berubah jadi SUBSCRIBED
+     * opsi: { x, y, tinggi, lebar (opsional, meregang), warna, teks, sudah }
+     */
+    benda(tempat, nama, o = {}) {
+      const NS = 'http://www.w3.org/2000/svg';
+      const ukuran = { kulkas: [200, 360], kasur: [440, 200], mejaKecil: [260, 190], lemari: [200, 380], tombol: [560, 180] }[nama];
+      if (!ukuran) throw new Error(`benda "${nama}" tidak dikenal (kulkas, kasur, mejaKecil, lemari, tombol)`);
+      const [vw, vh] = ukuran, h = o.tinggi || vh * 2, w = o.lebar || (h * vw) / vh;   // lebar ≠ proporsi → digambar melebar
+      const buat = (isi) => {
+        const d = document.createElement('div');
+        d.className = 'km-benda km-benda-' + nama;
+        d.style.cssText = `position:absolute;left:${(o.x || 0) - w / 2}px;top:${(o.y || 0) - h}px;width:${w}px;height:${h}px`;
+        d.innerHTML = `<svg viewBox="0 0 ${vw} ${vh}" width="100%" height="100%" preserveAspectRatio="${o.lebar ? 'none' : 'xMidYMid meet'}" style="overflow:visible">${isi}</svg>`;
+        (typeof tempat === 'string' ? document.querySelector(tempat) : tempat).appendChild(d);
+        return d;
+      };
+      const bayang = (cx, lebar) => `<ellipse cx="${cx}" cy="${vh - 2}" rx="${lebar}" ry="9" fill="#000" opacity=".22"/>`;
+      let el;
+      if (nama === 'kulkas') {
+        const c = o.warna || '#E4ECF3';
+        el = buat(`${bayang(100, 110)}
+          <rect x="10" y="8" width="180" height="350" rx="22" fill="#B9C6D3"/>
+          <rect x="18" y="104" width="164" height="244" rx="12" fill="#FFF8DC"/>
+          <rect x="26" y="170" width="148" height="6" rx="3" fill="#D8E6EE"/><rect x="26" y="250" width="148" height="6" rx="3" fill="#D8E6EE"/>
+          <rect x="40" y="128" width="22" height="42" rx="6" fill="#7EC8E3"/><circle cx="96" cy="156" r="14" fill="#E0524A"/><rect x="120" y="140" width="40" height="30" rx="5" fill="#F2C14E"/>
+          <rect x="40" y="206" width="54" height="44" rx="8" fill="#8BC27A"/><rect x="110" y="214" width="46" height="36" rx="18" fill="#F4F1E8"/>
+          <rect x="34" y="284" width="130" height="48" rx="10" fill="#CFE6D8"/>
+          <rect x="10" y="8" width="180" height="88" rx="22" fill="${c}"/><rect x="22" y="20" width="10" height="60" rx="5" fill="#fff" opacity=".6"/>
+          <rect x="150" y="36" width="12" height="40" rx="6" fill="#9AA6B3"/>
+          <g class="pintu" data-o="12 0"><rect x="10" y="100" width="180" height="258" rx="18" fill="${c}"/>
+            <rect x="22" y="114" width="10" height="210" rx="5" fill="#fff" opacity=".6"/><rect x="150" y="128" width="12" height="70" rx="6" fill="#9AA6B3"/>
+            <rect x="10" y="300" width="180" height="58" rx="18" fill="#000" opacity=".06"/></g>`);
+        el.pintu = el.querySelector('.pintu');
+        gsap.set(el.pintu, { svgOrigin: '12 0' });
+      } else if (nama === 'kasur') {
+        el = buat(`${bayang(220, 220)}
+          <rect x="6" y="20" width="34" height="176" rx="12" fill="#8A5A3C"/><rect x="400" y="110" width="30" height="86" rx="10" fill="#8A5A3C"/>
+          <rect x="30" y="128" width="390" height="40" rx="14" fill="#A8704C"/>
+          <rect x="34" y="104" width="384" height="40" rx="16" fill="#F3EFE6"/>
+          <rect x="46" y="76" width="110" height="44" rx="22" fill="#fff"/><path d="M60 90 Q100 80 140 92" stroke="#D9D3C6" stroke-width="4" fill="none"/>`);
+        const s = document.createElement('div');
+        s.className = 'km-benda km-selimut';
+        s.style.cssText = el.style.cssText;
+        s.innerHTML = `<svg viewBox="0 0 ${vw} ${vh}" width="100%" height="100%" style="overflow:visible">
+          <path d="M150 96 Q160 84 200 86 L410 88 Q424 90 424 104 L424 150 Q424 160 410 160 L160 160 Q146 160 146 146Z" fill="${o.warna || '#4F7FD9'}"/>
+          <path d="M150 96 Q160 84 200 86 L210 86 L210 160 L160 160 Q146 160 146 146Z" fill="#fff" opacity=".35"/>
+          <path d="M240 100 L400 100 M240 124 L400 124" stroke="#fff" stroke-opacity=".25" stroke-width="6"/></svg>`;
+        el.parentNode.appendChild(s);
+        el.selimut = s;
+      } else if (nama === 'mejaKecil') {
+        el = buat(`${bayang(130, 120)}
+          <rect x="14" y="40" width="232" height="26" rx="10" fill="#E1AE78"/><rect x="14" y="58" width="232" height="8" fill="#000" opacity=".1"/>
+          <rect x="30" y="66" width="18" height="122" rx="6" fill="#C8925C"/><rect x="212" y="66" width="18" height="122" rx="6" fill="#C8925C"/>
+          <rect x="48" y="80" width="164" height="12" rx="5" fill="#C8925C"/>`);
+        el.atas = (o.y || 0) - h * (1 - 40 / vh);
+      } else if (nama === 'lemari') {
+        const c = o.warna || '#7E92B8', laci = (y, k = '') => `<g class="${k}"><rect x="20" y="${y}" width="160" height="100" rx="10" fill="${c}"/>
+          <rect x="70" y="${y + 40}" width="60" height="14" rx="7" fill="#1B2240" opacity=".55"/><rect x="74" y="${y + 16}" width="52" height="16" rx="3" fill="#fff" opacity=".85"/></g>`;
+        el = buat(`${bayang(100, 100)}
+          <rect x="10" y="10" width="180" height="368" rx="14" fill="#56688F"/>
+          <rect x="28" y="140" width="144" height="94" fill="#2E3A55"/>
+          ${laci(24)}${laci(256)}
+          <g class="laci">${laci(140).replace(/^<g class="">|<\/g>$/g, '')}<path d="M36 140 L36 126 L164 126 L164 140" fill="#FFF7EC" stroke="#1B2240" stroke-opacity=".2" stroke-width="2"/></g>`);
+        el.laci = el.querySelector('.laci');
+      } else if (nama === 'tombol') {
+        el = buat(`<rect x="10" y="40" width="540" height="130" rx="65" fill="#9E2B24"/>
+          <g class="muka"><rect class="isi" x="10" y="14" width="540" height="130" rx="65" fill="#E0524A"/>
+            <rect x="40" y="26" width="480" height="26" rx="13" fill="#fff" opacity=".22"/>
+            <path class="ikon" d="M78 52 L78 106 L126 79Z" fill="#fff"/>
+            <text class="teks" x="334" y="99" text-anchor="middle" font-family="var(--font, 'Plus Jakarta Sans', sans-serif)" font-weight="800" font-size="56" fill="#fff">${o.teks || 'SUBSCRIBE'}</text></g>`);
+        const muka = el.querySelector('.muka'), isi = el.querySelector('.isi'), teks = el.querySelector('.teks');
+        el.tekan = (tl, t) => {
+          tl.to(muka, { y: 22, duration: 0.1, ease: 'power2.in' }, t).to(muka, { y: 0, duration: 0.25, ease: 'back.out(3)' }, t + 0.18)
+            .call(() => { isi.setAttribute('fill', '#8E8E8E'); teks.textContent = o.sudah || 'SUBSCRIBED'; }, null, t + 0.1);
+        };
+      }
+      return el;
+    },
+    /** Pintu kulkas terbuka (ke kiri) di t, menutup di tutup (opsional). */
+    bukaPintu(tl, el, t, tutup) {
+      tl.to(el.pintu, { scaleX: -0.32, duration: 0.35, ease: 'power2.out' }, t);
+      if (tutup != null) tl.to(el.pintu, { scaleX: 1, duration: 0.3, ease: 'power2.in' }, tutup);
+    },
+    /** Laci lemari tertarik keluar (membesar ke depan) di t, masuk lagi di tutup. */
+    tarikLaci(tl, el, t, tutup) {
+      tl.to(el.laci, { scale: 1.2, y: 34, svgOrigin: '100 190', duration: 0.3, ease: 'power2.out' }, t);
+      if (tutup != null) tl.to(el.laci, { scale: 1, y: 0, svgOrigin: '100 190', duration: 0.25, ease: 'power2.in' }, tutup);
     },
 
     papan(tempat, o) {

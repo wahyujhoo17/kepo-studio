@@ -3,7 +3,7 @@ name: kepo-studio
 description: Produce consistent 2D animated explainer videos in any language (Indonesian default) — curious question title, casual funny script, fixed cast (mascot + characters) that acts in sync with every spoken word and wears topic costumes (ancient China, Egypt, doctor, astronaut…), ElevenLabs voice-over, auto-ducked music, built-in SFX, speech-matched on-screen text, layered sets with one moving camera, rendered to MP4 with a matching .srt subtitle file and a click-worthy thumbnail. Channel identity lives in one profile file. Use whenever the user asks for an explainer/educational video, "why/how/what if" content, science/tech/health/history/product explainers, Reels/Shorts/TikTok explainers, educational scripts/VO, subtitles/captions or thumbnails for such videos, or a video "consistent" or "like the previous one" — even without naming this skill, including revising or checking videos. Juga dipicu untuk video penjelasan, video edukasi, konten "kok bisa / kenapa / gimana / bagaimana kalau".
 license: MIT
 metadata:
-  version: "1.7.0"
+  version: "1.8.0"
   updated: "2026-12-04"
 ---
 
@@ -194,6 +194,20 @@ kata. Sisanya sama.
   menunjuk, "kenapa?" → garuk kepala, "ternyata" → kaget, "nggak tahu" →
   angkat bahu. Mulut ikut bunyi huruf (viseme), bukan buka-tutup rata. Tokoh yang diam
   saat narasi berjalan terasa seperti gambar tempel, bukan animasi.
+- **Tokoh = alat peraga, bukan penjelas.** Bila narasi menyebut sebuah
+  tindakan atau benda, tokoh **melakukannya** dengan benda itu di layar, bukan
+  sekadar menunjuk sambil label muncul. "Kunci motor kamu taruh di kulkas" →
+  tokoh memegang kunci dan menaruhnya di dalam kulkas yang pintunya terbuka.
+  "Petugas kebersihan mulai kerja" → tokoh menyapu. "Makin ngantuk" → tokoh
+  menguap. "Pas kamu tidur" → tokoh tidur di kasur. "Meja kecil… dipindah ke
+  lemari" → ada meja kecil dan lemari, kertasnya dibawa dan masuk laci.
+  Penonton memahami lewat mata lebih cepat daripada lewat label. Pakai benda di
+  tangan (`benda: 'kunci'`), aksi peraga (`menguap`, `tertidur`, `sapu`,
+  `kerja`, `minum`), dan alat peraga dunia (`Komponen.benda`); lihat
+  `references/karakter.md` bagian Tokoh sebagai alat peraga.
+- **Penutup = end card yang diperagakan.** Sesudah narasi selesai
+  (`VIDEO.penutup: 3–4` detik), tokoh menekan tombol subscribe, lonceng
+  berbunyi, logo asli channel muncul.
 - **Pemeran berkostum sesuai topik.** Bahas Cina kuno → hanfu dan topi
   pejabat, aula bertiang merah dengan lentera; bahas Mesir → nemes dan
   piramida; bahas rumah sakit → jas dokter. Bentuk tubuh dan wajah tetap sama,

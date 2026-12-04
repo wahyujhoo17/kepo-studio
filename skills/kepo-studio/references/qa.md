@@ -48,6 +48,10 @@ Gabungkan jadi satu strip agar cepat diperiksa:
       semua adegan dengan tema yang sama.
 
 **Akting** (bandingkan foto berurutan, atau tonton potongan 5 dtk)
+- [ ] Tokoh memperagakan setiap tindakan/benda yang diucapkan (menaruh,
+      menyapu, menguap, tidur, memindah, minum), dengan bendanya terlihat,
+      bukan hanya menunjuk sambil label muncul.
+- [ ] Ada end card (`VIDEO.penutup`): tombol subscribe ditekan tokoh + logo asli.
 - [ ] Setiap tokoh yang tampil punya `Karakter.hidup()`: napas, kedip, goyang.
 - [ ] Setiap kalimat punya minimal satu gestur yang cocok dengan isinya, tepat
       pada kata pemicunya (bukan di tengah kata lain).

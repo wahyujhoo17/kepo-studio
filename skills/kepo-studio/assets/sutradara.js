@@ -49,7 +49,7 @@
   const SFX = ['pop', 'pop-aksen', 'whoosh', 'whoosh-cepat', 'ding', 'boing', 'klik', 'teng', 'salah', 'tik', 'transisi', 'kaget'];
   const GESTUR = ['angguk', 'geleng', 'lihat', 'miring', 'condong', 'garukKepala', 'tepukJidat', 'angkatBahu', 'tegas',
     'kaget', 'lompat', 'gemetar', 'lambai', 'tunjuk', 'tunjukAtas', 'sorak', 'panik', 'pegang', 'pinggang', 'diam',
-    'jalan', 'masuk', 'keluar'];
+    'jalan', 'masuk', 'keluar', 'menguap', 'tertidur', 'bangun', 'sapu', 'kerja', 'minum'];
   const TEMPAT = {                                     // titik preset, pecahan pandangan kamera saat itu
     atas: [0.5, 0.15], bawah: [0.5, 0.86], tengah: [0.5, 0.45], kiri: [0.27, 0.42], kanan: [0.73, 0.42],
     'kiri-atas': [0.27, 0.17], 'kanan-atas': [0.73, 0.17], 'kiri-bawah': [0.27, 0.84], 'kanan-bawah': [0.73, 0.84],
@@ -378,6 +378,7 @@
         const nama = (o.aksi || '').split(':')[0];
         if (nama && !GESTUR.includes(nama)) awas(`${kunci}: aksi "${o.aksi}" tidak dikenal (${GESTUR.join(', ')})`);
         if (nama === 'jalan' || nama === 'masuk' || nama === 'keluar') {
+          if (o.benda !== undefined) Karakter.pegangPada(tl, q.svg, o.benda, tt, o);
           const luar = (sisi) => (sisi === 'kiri' ? -(q.x + q.w) : W - q.x + q.w);
           let dari = q.dx, ke;
           if (nama === 'masuk') {

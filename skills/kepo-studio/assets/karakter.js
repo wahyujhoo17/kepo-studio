@@ -27,7 +27,11 @@
  *   Karakter.akting(tl, bima, [{ frasa: 'joki skripsi', aksi: 'tunjuk', ekspresi: 'kaget' }, ...]);
  *   Gestur: angguk, geleng, lihat, miring, condong, garukKepala, tepukJidat, angkatBahu, tegas,
  *           kaget, lompat, gemetar, jalan, lambai.  Cek: Karakter.laporAkting()
- * Ekspresi: senang, datar, kaget, bingung, sedih, aha, kesal
+ * Ekspresi: senang, datar, kaget, bingung, sedih, aha, kesal, ngantuk, tidur
+ * Peragaan (tokoh = alat peraga, bukan presenter):
+ *   gestur menguap, tertidur, bangun, sapu (menyapu), kerja (mengetik/sibuk), minum
+ *   Karakter.pegang(svg, 'kunci')  /  Karakter.pegangPada(tl, svg, 'sapu', t)  → benda menempel di tangan & ikut gerak
+ *   benda tangan: kunci, cangkir, kertas, sapu, selang, hp, buku  (atau string SVG sendiri, titik genggam di 0,0)
  * Bagian yang bisa dianimasikan: .k-badan .k-kepala .k-tangan-kiri .k-tangan-kanan .k-antena
  *   (titik sendi sudah dipasang dengan svgOrigin, cukup tl.to(el, { rotation: -40 }, t))
  *
@@ -118,6 +122,25 @@
         alis = samping ? alisSatu(ex, true, 10 * s, -1 * s) : alisSatu(kx, true, 10 * s, -1 * s) + alisSatu(kn, false, 10 * s, -1 * s);
         tutup = mulutBuka(besar ? 16 : 14);
         break;
+      case 'ngantuk': {
+        // kelopak atas menutup lebih dari separuh, rata; kantung mata tipis
+        const ngantuk = (x) => bulat(x, 1, 4 * s) +
+          `<path d="M${x - rx * 1.3} ${cy - ry * 1.4} L${x + rx * 1.3} ${cy - ry * 1.4} L${x + rx * 1.3} ${cy + ry * 0.12} L${x - rx * 1.3} ${cy + ry * 0.12}Z" fill="var(--kulit)"/>
+           <path d="M${x - rx * 1.08} ${cy + ry * 0.12} L${x + rx * 1.08} ${cy + ry * 0.12}" stroke="${t}" stroke-width="${3.8 * s}" stroke-linecap="round"/>
+           <path d="M${x - rx * 0.9} ${cy + ry * 1.25} Q${x} ${cy + ry * 1.6} ${x + rx * 0.9} ${cy + ry * 1.25}" stroke="${t}" stroke-width="${2.4 * s}" fill="none" stroke-linecap="round" opacity=".3"/>`;
+        mata = samping ? ngantuk(ex) : ngantuk(kx) + ngantuk(kn);
+        alis = samping ? alisSatu(ex, true, -3 * s, -1 * s) : alisSatu(kx, true, -3 * s, -1 * s) + alisSatu(kn, false, -3 * s, -1 * s);
+        tutup = `<path d="M${mx - lm * 0.5} ${my + 3 * s} Q${mx} ${my + 5 * s} ${mx + lm * 0.5} ${my + 3 * s}" stroke="${t}" stroke-width="${4 * s}" fill="none" stroke-linecap="round"/>`;
+        break;
+      }
+      case 'tidur': {
+        // mata terpejam (lengkung ke bawah), mulut kecil terbuka (mendengkur)
+        const pejam = (x) => `<path d="M${x - rx * 1.15} ${cy} Q${x} ${cy + 10 * s} ${x + rx * 1.15} ${cy}" stroke="${t}" stroke-width="${4.4 * s}" fill="none" stroke-linecap="round"/>`;
+        mata = samping ? pejam(ex) : pejam(kx) + pejam(kn);
+        alis = samping ? alisSatu(ex, true, -2 * s, 0) : alisSatu(kx, true, -2 * s, 0) + alisSatu(kn, false, -2 * s, 0);
+        tutup = `<ellipse cx="${mx}" cy="${my + 4 * s}" rx="${4.5 * s}" ry="${5.5 * s}" fill="${t}"/>`;
+        break;
+      }
       case 'datar':
         mata = samping ? bulat(ex) : bulat(kx) + bulat(kn);
         tutup = (besar || samping) ? `<path d="M${mx - lm * 0.55} ${my + 2 * s} L${mx + lm * 0.55} ${my + 2 * s}" stroke="${t}" stroke-width="${4.2 * s}" stroke-linecap="round"/>` : '';
@@ -522,6 +545,37 @@
   const tinggiPx = (svg) => parseFloat(svg.style.height) || 300;
   // arah layar → arah lokal (pemeran yang dicerminkan dibalik)
   const lokal = (svg, arah) => (arah === 'kiri' ? -1 : arah === 'kanan' ? 1 : 0) * (svg._arah || 1);
+
+  // ---------- benda di tangan (alat peraga) ----------
+  // Digambar dalam satuan tokoh manusia, titik genggam di (0,0). "Ke bawah" (+y) = searah lengan,
+  // jadi saat lengan diangkat ke depan (pose tunjuk) ujung benda ikut menunjuk ke depan.
+  const BENDA_TANGAN = {
+    kunci: () => `<rect x="-5" y="2" width="10" height="34" rx="3" fill="#C9CED8"/><path d="M5 14 h5 v4 h-5 M5 22 h6 v4 h-6" stroke="#9AA1B0" stroke-width="3"/>
+      <rect x="-5" y="2" width="4" height="34" rx="2" fill="#fff" opacity=".45"/>
+      <circle cx="-14" cy="-6" r="7" fill="none" stroke="#9AA1B0" stroke-width="3"/>
+      <rect x="-34" y="-8" width="20" height="30" rx="7" fill="#E0524A" transform="rotate(18 -24 6)"/><circle cx="-25" cy="2" r="3.5" fill="#fff" opacity=".85"/>`,
+    cangkir: () => `<path d="M-2 -18 q-16 0 -16 13 q0 13 16 13" stroke="#fff" stroke-width="7" fill="none"/>
+      <rect x="-2" y="-30" width="38" height="44" rx="9" fill="#fff"/><rect x="-2" y="-12" width="38" height="10" fill="#E0524A"/>
+      <ellipse cx="17" cy="-29" rx="16" ry="4" fill="#6B3E22"/>
+      <path class="uap" d="M8 -40 q-6 -8 0 -16 M22 -42 q-6 -8 0 -16" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" opacity=".75"/>`,
+    kertas: () => `<g transform="rotate(-8)"><rect x="-10" y="-74" width="58" height="76" rx="4" fill="#FFF7EC" stroke="#1B2240" stroke-opacity=".18" stroke-width="2"/>
+      <path d="M-2 -60 h40 M-2 -50 h34 M-2 -40 h40 M-2 -30 h26" stroke="#1B2240" stroke-opacity=".25" stroke-width="3" stroke-linecap="round"/></g>`,
+    buku: () => `<rect x="-12" y="-64" width="56" height="70" rx="5" fill="#4F7FD9"/><rect x="-12" y="-64" width="10" height="70" rx="4" fill="#2F5FB9"/><rect x="6" y="-50" width="28" height="8" rx="3" fill="#fff" opacity=".8"/>`,
+    hp: () => `<rect x="-14" y="-46" width="32" height="56" rx="7" fill="#2B2F3A"/><rect x="-11" y="-41" width="26" height="44" rx="4" fill="#8FD3FF"/>`,
+    sapu: () => `<rect x="-5" y="-170" width="10" height="214" rx="5" fill="#B9783F"/><rect x="-5" y="-170" width="4" height="214" rx="2" fill="#fff" opacity=".25"/>
+      <rect x="-14" y="36" width="28" height="12" rx="4" fill="#E0524A"/>
+      <path d="M-14 46 L-34 84 L34 84 L14 46Z" fill="#E8C35A"/><path d="M-20 60 L-26 82 M-8 54 L-10 82 M4 54 L6 82 M16 60 L22 82" stroke="#B98F2A" stroke-width="3" stroke-linecap="round"/>`,
+    selang: () => `<path d="M-6 -10 C -40 -40 -60 10 -90 60" stroke="#2E7D57" stroke-width="12" fill="none" stroke-linecap="round"/>
+      <rect x="-12" y="-14" width="24" height="54" rx="10" fill="#3CC8A8"/><rect x="-7" y="36" width="14" height="22" rx="4" fill="#9AA1B0"/>
+      <rect x="-12" y="-14" width="8" height="54" rx="4" fill="#fff" opacity=".3"/>`,
+  };
+  // titik genggam (koordinat viewBox) per jenis pemeran & sudut
+  const titikGenggam = (svg, sisi) => {
+    const kanan = sisi !== 'kiri';
+    if (manusiaKah(svg)) return svg._samping ? (kanan ? [118, 322] : [128, 322]) : (kanan ? [175, 324] : [65, 324]);
+    if (svg._nama === 'kepo') return svg._samping ? [86, 160] : (kanan ? [186, 140] : [14, 140]);
+    const vb = svg.viewBox.baseVal; return [vb.width * (kanan ? 0.9 : 0.1), vb.height * 0.6];
+  };
   // suku kata kira-kira, untuk bahasa apa pun: gugus vokal (Latin), atau 1 per huruf (CJK/Hangul/Thai)
   const sukuKata = (teks) => {
     const v = teks.toLowerCase().match(/[aiueoyàáâäãåāèéêëēìíîïīòóôöõøōùúûüūæœ]+/g);
@@ -1035,6 +1089,134 @@
       svg._x = ke;
     },
 
+    // ---------- peragaan: tokoh MELAKUKAN isi narasi, bukan menjelaskannya ----------
+    /**
+     * Pasang benda di tangan (ikut bergerak bersama lengan). nama: kunci, cangkir, kertas, buku, hp,
+     * sapu, selang — atau string SVG sendiri (titik genggam di 0,0, +y searah lengan).
+     * opsi: { tangan: 'kanan'|'kiri', skala, putar, dx, dy }. Mengembalikan <g> benda.
+     */
+    pegang(svg, nama, opsi = {}) {
+      const sisi = opsi.tangan || 'kanan';
+      const tangan = svg.querySelector('.k-tangan-' + sisi); if (!tangan) return null;
+      const NS = 'http://www.w3.org/2000/svg';
+      const [x, y] = titikGenggam(svg, sisi);
+      const s = (manusiaKah(svg) ? 1 : 0.8) * (opsi.skala || 1);
+      const g = document.createElementNS(NS, 'g');
+      g.setAttribute('class', 'k-benda');
+      g.setAttribute('transform', `translate(${x + (opsi.dx || 0)} ${y + (opsi.dy || 0)}) scale(${s})`);
+      const putar = document.createElementNS(NS, 'g');
+      putar.setAttribute('class', 'k-benda-putar');
+      if (opsi.putar) putar.setAttribute('transform', `rotate(${opsi.putar})`);
+      putar.innerHTML = BENDA_TANGAN[nama] ? BENDA_TANGAN[nama]() : nama;
+      g.appendChild(putar);
+      // benda di belakang kepalan, supaya terlihat digenggam
+      const kepalan = tangan.querySelector('circle') || tangan.lastElementChild;
+      tangan.insertBefore(g, kepalan);
+      return g;
+    },
+    /** Benda muncul di tangan pada detik t (nama false = lepaskan semua benda di tangan itu). opsi.sampai = lepas. */
+    pegangPada(tl, svg, nama, t, opsi = {}) {
+      const sisi = opsi.tangan || 'kanan';
+      const tangan = svg.querySelector('.k-tangan-' + sisi); if (!tangan) return null;
+      catat(svg, t);
+      tangan.querySelectorAll('.k-benda').forEach((b) => tl.set(b, { autoAlpha: 0 }, t));
+      if (!nama) return null;
+      const g = Karakter.pegang(svg, nama, opsi);
+      gsap.set(g, { autoAlpha: 0 });
+      tl.set(g, { autoAlpha: 1 }, t);
+      if (opsi.sampai != null) tl.set(g, { autoAlpha: 0 }, opsi.sampai);
+      return g;
+    },
+    /** Menguap: mata terpejam, mulut terbuka lebar, kepala mendongak, kedua tangan meregang. Sesudahnya ngantuk. */
+    menguap(tl, svg, t, durasi = 1.4, opsi = {}) {
+      catat(svg, t);
+      const kp = bagian(svg, '.k-kepala');
+      if (svg._def.wajah) {
+        Karakter.ekspresiPada(tl, svg, 'tidur', t);
+        Karakter.mulutPada(tl, svg, 'a', t + 0.08);
+        Karakter.mulutPada(tl, svg, 'tutup', t + durasi - 0.2);
+        Karakter.ekspresiPada(tl, svg, opsi.kembali || 'ngantuk', t + durasi - 0.15);
+      }
+      if (kp) tl.to(kp, { y: -6, rotation: -5 * (svg._arah || 1), duration: 0.4, ease: 'sine.out' }, t).to(kp, { y: 0, rotation: 0, duration: 0.4, ease: 'sine.inOut' }, t + durasi - 0.4);
+      if (opsi.tangan !== false) {
+        Karakter.pose(svg, manusiaKah(svg) ? 'sorak' : 'panik', tl, t + 0.1, 0.45);
+        Karakter.pose(svg, 'diam', tl, t + durasi - 0.35, 0.35);
+      }
+    },
+    /**
+     * Tertidur: mata terpejam, kepala terkulai, badan melorot, "Z" melayang selama durasi.
+     * opsi: { tahan: true } = tetap tidur sampai Karakter.bangun; { zzz: false } = tanpa huruf Z.
+     */
+    tertidur(tl, svg, t, durasi = 2.5, opsi = {}) {
+      catat(svg, t); catat(svg, t + durasi);
+      const kp = bagian(svg, '.k-kepala'), b = bagian(svg, '.k-badan');
+      if (svg._def.wajah) Karakter.ekspresiPada(tl, svg, 'tidur', t);
+      if (kp) tl.to(kp, { y: 8, rotation: 7 * (svg._arah || 1), duration: 0.6, ease: 'power2.inOut' }, t);
+      if (b) tl.to(b, { scaleY: 0.97, duration: 0.6, ease: 'power2.inOut' }, t);
+      if (opsi.zzz !== false) {
+        const NS = 'http://www.w3.org/2000/svg', vb = svg.viewBox.baseVal;
+        const g = document.createElementNS(NS, 'g');
+        g.setAttribute('class', 'k-zzz');
+        const zx = vb.width * 0.78, zy = vb.height * (manusiaKah(svg) ? 0.08 : 0.15), u = vb.height / 400;
+        g.innerHTML = [0, 1, 2].map((i) => `<text x="${zx + i * 22 * u}" y="${zy - i * 26 * u}" font-family="var(--font, 'Plus Jakarta Sans', sans-serif)" font-weight="800" font-size="${(30 + i * 8) * u}" fill="#fff" stroke="#1B2240" stroke-width="${5 * u}" paint-order="stroke">Z</text>`).join('');
+        svg.appendChild(g);
+        const z = g.querySelectorAll('text');
+        gsap.set(z, { autoAlpha: 0 });
+        const putaran = Math.max(1, Math.floor(durasi / 1.2));
+        z.forEach((el, i) => tl.fromTo(el, { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: -14, duration: 0.6, yoyo: true, repeat: putaran * 2 - 1, ease: 'sine.inOut' }, t + 0.3 + i * 0.25));
+        tl.set(z, { autoAlpha: 0 }, t + durasi);
+      }
+      if (!opsi.tahan) Karakter.bangun(tl, svg, t + durasi, { ekspresi: opsi.kembali || 'ngantuk' });
+    },
+    /** Bangun dari tidur: kepala tegak, badan normal, ekspresi (default kaget). */
+    bangun(tl, svg, t, opsi = {}) {
+      catat(svg, t);
+      const kp = bagian(svg, '.k-kepala'), b = bagian(svg, '.k-badan');
+      if (kp) tl.to(kp, { y: 0, rotation: 0, duration: 0.25, ease: 'back.out(2)' }, t);
+      if (b) tl.to(b, { scaleY: 1, duration: 0.25 }, t);
+      svg.querySelectorAll('.k-zzz text').forEach((z) => tl.set(z, { autoAlpha: 0 }, t));
+      if (svg._def.wajah) Karakter.ekspresiPada(tl, svg, opsi.ekspresi || 'kaget', t);
+    },
+    /** Menyapu: lengan kanan (dengan sapu) berayun kiri-kanan, badan ikut condong. Pasang sapu dulu (pegangPada). */
+    sapu(tl, svg, t, durasi = 2, opsi = {}) {
+      catat(svg, t);
+      const ka = bagian(svg, '.k-tangan-kanan'), hd = bagian(svg, '.k-hidup'); if (!ka) return;
+      const m = manusiaKah(svg), a = m ? 24 : 20, p = 0.36, n = Math.max(2, Math.floor(durasi / p));
+      for (let i = 0; i < n; i++) {
+        const s = i % 2 ? 1 : -1;
+        tl.to(ka, { rotation: a * s, x: 0, y: 0, duration: p, ease: 'sine.inOut' }, t + i * p);
+        if (hd) tl.to(hd, { rotation: 2 * s, duration: p, ease: 'sine.inOut' }, t + i * p);
+        catat(svg, t + i * p);
+      }
+      tl.to(ka, { rotation: 0, duration: 0.25 }, t + n * p);
+      if (hd) tl.to(hd, { rotation: 0, duration: 0.25 }, t + n * p);
+    },
+    /** Kerja/mengetik: kedua tangan naik-turun cepat bergantian, kepala sedikit mengangguk. */
+    kerja(tl, svg, t, durasi = 1.6) {
+      catat(svg, t);
+      const ki = bagian(svg, '.k-tangan-kiri'), ka = bagian(svg, '.k-tangan-kanan'), kh = bagian(svg, '.k-kepala-hidup'); if (!ki || !ka) return;
+      const m = manusiaKah(svg), p = 0.11, n = Math.max(4, Math.floor(durasi / p));
+      const dasarKi = m ? (svg._samping ? -56 : -32) : 0, dasarKa = m ? (svg._samping ? -44 : 32) : 0;
+      for (let i = 0; i < n; i++) {
+        const s = i % 2 ? 1 : -1;
+        tl.to(ki, { rotation: dasarKi + 7 * s, y: m ? 0 : -6 * s, duration: p, ease: 'sine.inOut' }, t + i * p)
+          .to(ka, { rotation: dasarKa - 7 * s, y: m ? 0 : 6 * s, duration: p, ease: 'sine.inOut' }, t + i * p);
+      }
+      if (kh) tl.to(kh, { y: 3, duration: 0.2, yoyo: true, repeat: Math.floor(durasi / 0.4), ease: 'sine.inOut' }, t);
+      Karakter.pose(svg, 'diam', tl, t + n * p, 0.25);
+    },
+    /** Minum dari benda di tangan kanan (cangkir): tangan ke mulut, benda dimiringkan, kepala mendongak. */
+    minum(tl, svg, t, durasi = 1.2) {
+      catat(svg, t);
+      const ka = bagian(svg, '.k-tangan-kanan'), kp = bagian(svg, '.k-kepala'); if (!ka) return;
+      const m = manusiaKah(svg), sp = svg._samping;
+      const naik = m ? { rotation: sp ? -150 : -142 } : { x: -40, y: -50, rotation: -95 };
+      tl.to(ka, { ...naik, duration: 0.35, ease: 'power2.out' }, t);
+      ka.querySelectorAll('.k-benda-putar').forEach((b) => tl.to(b, { rotation: m ? (sp ? 120 : 112) : 60, svgOrigin: '0 0', duration: 0.35, ease: 'power2.out' }, t).to(b, { rotation: 0, svgOrigin: '0 0', duration: 0.3 }, t + durasi - 0.3));
+      if (kp) tl.to(kp, { rotation: -4 * (svg._arah || 1), y: -3, duration: 0.35 }, t).to(kp, { rotation: 0, y: 0, duration: 0.3 }, t + durasi - 0.3);
+      Karakter.pose(svg, 'diam', tl, t + durasi - 0.3, 0.3);
+    },
+
     /**
      * Akting dari daftar ketukan narasi — cara utama menyinkronkan tokoh dengan ucapan.
      *   Karakter.akting(tl, bima, [
@@ -1052,6 +1234,7 @@
       daftar.forEach((b) => {
         const t = (b.t ?? (typeof window.waktu === 'function' ? window.waktu(b.frasa, b.cadangan ?? 0, b.ke ?? 1) : (b.cadangan ?? 0))) + (b.geser || 0);
         if (b.ekspresi) Karakter.ekspresiPada(tl, svg, b.ekspresi, t);
+        if (b.benda !== undefined) Karakter.pegangPada(tl, svg, b.benda, t, b);   // benda dulu, supaya gestur (minum) ikut menggerakkannya
         if (!b.aksi) return;
         const [nama, arg] = b.aksi.split(':');
         const G = {
@@ -1068,6 +1251,12 @@
           lompat: () => Karakter.lompat(tl, svg, t, Number(arg) || 2, b.ekspresi ? { ...b, ekspresi: false } : b),
           gemetar: () => Karakter.gemetar(tl, svg, t, b.durasi || 1),
           lambai: () => Karakter.lambai(tl, svg, t, b.durasi || 1.2),
+          menguap: () => Karakter.menguap(tl, svg, t, b.durasi || 1.4, b),
+          tertidur: () => Karakter.tertidur(tl, svg, t, b.durasi || 2.5, b),
+          bangun: () => Karakter.bangun(tl, svg, t, b),
+          sapu: () => Karakter.sapu(tl, svg, t, b.durasi || 2, b),
+          kerja: () => Karakter.kerja(tl, svg, t, b.durasi || 1.6),
+          minum: () => Karakter.minum(tl, svg, t, b.durasi || 1.2),
         };
         if (G[nama]) G[nama](); else Karakter.pose(svg, nama, tl, t);
       });

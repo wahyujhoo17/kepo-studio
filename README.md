@@ -47,6 +47,14 @@ their head at a question, slapping their forehead at a mistake, jumping at an
 "aha". Gestures are pinned to the exact word in the transcript, so the acting
 follows the narration second by second.
 
+Characters are props, not lecturers. When the narration says "you put your keys
+in the fridge", the character holds the keys and puts them in an open fridge.
+They yawn when it says "sleepy", lie down in bed for "sleep", sweep with a broom,
+drink from a mug, and carry papers into a filing-cabinet drawer. Hand props
+(keys, mug, paper, book, phone, broom, hose) and world props (fridge, bed, small
+desk, filing cabinet, subscribe button) are built in. Every video ends with an
+end card: a character presses the subscribe button and the channel logo appears.
+
 <p>
   <img src="docs/akting.gif" width="420" alt="Characters acting in sync with the narration: nod, shrug, surprise, walk">
 </p>

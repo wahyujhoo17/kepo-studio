@@ -280,7 +280,8 @@ window.__siap = (async () => {
   // fase sketsa: belum ada transkrip → perkiraan dari naskah supaya waktu frasa sudah masuk akal
   if (!window.TRANSKRIP && window.VIDEO && VIDEO.naskah) window.TRANSKRIP = Sutradara.transkripSintetis(VIDEO.naskah, VIDEO);
   const T = window.TRANSKRIP;
-  const DURASI = Math.max(T?.durasi || 0, dAudio || 0) || DURASI_CADANGAN;
+  // VIDEO.penutup = detik tambahan sesudah narasi selesai (end card: tombol subscribe, logo)
+  const DURASI = (Math.max(T?.durasi || 0, dAudio || 0) || DURASI_CADANGAN) + ((window.VIDEO && VIDEO.penutup) || 0);
   window.__durasi = DURASI;
   window.__audio = AUDIO.filter((a) => (a.peran === 'vo' || a.src === 'audio/vo.mp3' ? dAudio > 0 : true));
   try { adegan(DURASI); } catch (e) {
