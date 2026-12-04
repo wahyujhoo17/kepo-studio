@@ -6,8 +6,10 @@
  * Butuh:        Google Chrome/Chromium (atau CHROME_PATH), ffmpeg di PATH.
  *
  * Video:  node render.mjs index.html out/video.mp4 [--fps 30] [--mulai 0] [--detik 90]
- * Foto:   node render.mjs index.html --foto 0,2.5,6 [--keluar out/foto]
+ * Foto:   node render.mjs index.html --foto 0,2.5,6 [--keluar out/foto] [--lembar out/qa.jpg] [--kolom 3]
+ *         --lembar menggabung semua foto jadi satu lembar QA (urut waktu, rasio tetap)
  * Satu gambar (thumbnail): node render.mjs "thumbnail.html?rasio=16x9" out/thumbnail.jpg [--pada 0]
+ * Logo PNG transparan:      node render.mjs "logo.html?varian=wordmark" logo.png --transparan [--skala 2]
  * Subtitle: video dengan transkrip asli otomatis mendapat out/video.srt (matikan: --tanpa-srt)
  *
  * Kontrak halaman (sudah ada di assets/template.html):
@@ -30,8 +32,9 @@ const SKILL_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..
 const SFX_DIR = path.join(SKILL_DIR, 'assets', 'sfx');
 
 const args = process.argv.slice(2);
+const BENDERA = ['--tanpa-srt', '--transparan'];         // opsi tanpa nilai
 const opsi = (nama, def) => { const i = args.indexOf('--' + nama); return i >= 0 ? args[i + 1] : def; };
-const posisi = args.filter((a, i) => !a.startsWith('--') && !(i > 0 && args[i - 1].startsWith('--')));
+const posisi = args.filter((a, i) => !a.startsWith('--') && !(i > 0 && args[i - 1].startsWith('--') && !BENDERA.includes(args[i - 1])));
 const [htmlArg, outArg] = posisi;
 if (!htmlArg) {
   console.error('Pakai: node render.mjs index.html out/video.mp4  |  node render.mjs index.html --foto 0,2.5');
@@ -86,27 +89,32 @@ try {
   });
   if (info.peringatan.length) info.peringatan.forEach((m) => console.error('[peringatan]', m));
   if (info.akting.length) info.akting.forEach((m) => console.error('[akting]', m));
-  await page.setViewport({ width: Math.round(info.ukuran.w), height: Math.round(info.ukuran.h), deviceScaleFactor: 1 });
+  const satuGambar = foto === null && outArg && /\.(png|jpe?g)$/i.test(outArg);
+  await page.setViewport({ width: Math.round(info.ukuran.w), height: Math.round(info.ukuran.h), deviceScaleFactor: satuGambar ? Number(opsi('skala', 1)) : 1 });
   const seek = (t) => page.evaluate((t) => window.__seek && window.__seek(t), t);
 
   // ---------- mode satu gambar (.png / .jpg) ----------
-  if (foto === null && outArg && /\.(png|jpe?g)$/i.test(outArg)) {
+  if (satuGambar) {
     const out = path.resolve(outArg);
     mkdirSync(path.dirname(out), { recursive: true });
     if (info.bisaSeek) await seek(Number(opsi('pada', 0)));
     const jpg = /\.jpe?g$/i.test(out);
-    await page.screenshot({ path: out, type: jpg ? 'jpeg' : 'png', ...(jpg ? { quality: 90 } : {}) });
+    const transparan = args.includes('--transparan') && !jpg;   // PNG berlatar transparan (logo); halaman harus berlatar transparan
+    await page.screenshot({ path: out, type: jpg ? 'jpeg' : 'png', omitBackground: transparan, ...(jpg ? { quality: 90 } : {}) });
     console.log('Selesai:', out);
   } else if (foto !== null) {
     // ---------- mode foto ----------
     const keluar = path.resolve(opsi('keluar', path.join(path.dirname(htmlPath), 'out', 'foto')));
     mkdirSync(keluar, { recursive: true });
+    const berkas = [];
     for (const t of foto.split(',').map(Number)) {
       if (info.bisaSeek) await seek(t);
       const f = path.join(keluar, `t${t.toFixed(2).padStart(6, '0')}.png`);
       await page.screenshot({ path: f, fullPage: !info.bisaSeek });
+      berkas.push(f);
       console.log(f);
     }
+    if (opsi('lembar', null)) await lembarQa(berkas, path.resolve(opsi('lembar')), Number(opsi('kolom', 3)), info.ukuran);
     if (!info.peringatan.length && !info.akting.length && info.bisaSeek) console.log('[qa] peringatan & akting bersih');
     process.exitCode = 0;
   } else {
@@ -234,4 +242,21 @@ try {
   }
 } finally {
   await browser.close();
+}
+
+/** Lembar QA: semua foto jadi satu gambar grid (urut waktu, rasio asli tetap, sel kosong putih). */
+async function lembarQa(berkas, out, kolom, ukuran) {
+  if (!berkas.length) return;
+  kolom = Math.max(1, Math.min(kolom, berkas.length));
+  const w = 640, h = Math.round((w * ukuran.h) / ukuran.w);
+  const tata = berkas.map((_, i) => `${(i % kolom) * w}_${Math.floor(i / kolom) * h}`).join('|');
+  const skala = berkas.map((_, i) => `[${i}:v]scale=${w}:${h}:force_original_aspect_ratio=decrease,pad=${w}:${h}:(ow-iw)/2:(oh-ih)/2:white,setsar=1[s${i}]`).join(';');
+  const filter = berkas.length === 1 ? `${skala.replace('[s0]', '')}`
+    : `${skala};${berkas.map((_, i) => `[s${i}]`).join('')}xstack=inputs=${berkas.length}:layout=${tata}:fill=white`;
+  mkdirSync(path.dirname(out), { recursive: true });
+  await new Promise((ok, gagal) => {
+    const p = spawn('ffmpeg', ['-y', '-loglevel', 'error', ...berkas.flatMap((f) => ['-i', f]), '-filter_complex', filter, '-frames:v', '1', '-q:v', '3', out], { stdio: 'inherit' });
+    p.on('close', (k) => (k === 0 ? ok() : gagal(new Error('ffmpeg lembar QA gagal'))));
+  });
+  console.log('Lembar QA:', out);
 }

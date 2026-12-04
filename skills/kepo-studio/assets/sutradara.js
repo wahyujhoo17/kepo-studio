@@ -102,16 +102,23 @@
       if (m.src) tambahAudio({ mulai: 0, volume: 0.22, duck: true, loop: true, fadeOut: 1.5, peran: 'musik', ...m });
     }
 
-    /** detik dari frasa / angka / { frasa, ke, geser } */
-    const kapan = (x, cadangan = 0) => {
+    /**
+     * detik dari frasa / angka / { frasa, ke, geser }.
+     * Frasa tanpa `ke` dicari mulai dari awal adegan yang sedang disusun (`lingkup`), jadi kata yang
+     * sudah diucapkan di adegan sebelumnya ("kulkas" di hook lalu di callback) tetap jatuh di tempatnya.
+     * `ke: n` = kemunculan ke-n dihitung dari awal transkrip.
+     */
+    let lingkup = 0;
+    const kapan = (x, cadangan = 0, sejak = lingkup) => {
       if (x == null) return cadangan;
       if (typeof x === 'number') return x;
-      if (typeof x === 'string') return waktu(x, cadangan, 1);
-      return (x.t ?? waktu(x.frasa, cadangan, x.ke || 1)) + (x.geser || 0);
+      if (typeof x === 'string') return waktu(x, cadangan, 1, sejak);
+      return (x.t ?? (x.ke ? waktu(x.frasa, cadangan, x.ke, 0) : waktu(x.frasa, cadangan, 1, sejak))) + (x.geser || 0);
     };
 
-    // ---------- 1. waktu tiap adegan ----------
-    const AD = VIDEO.adegan.map((a, i) => ({ ...a, i, mulai: i === 0 ? 0 : kapan(a.mulai, (i * DURASI) / VIDEO.adegan.length) }));
+    // ---------- 1. waktu tiap adegan (berurutan: adegan berikutnya dicari sesudah yang sebelumnya) ----------
+    const AD = [];
+    VIDEO.adegan.forEach((a, i) => AD.push({ ...a, i, mulai: i === 0 ? 0 : kapan(a.mulai, (i * DURASI) / VIDEO.adegan.length, AD[i - 1].mulai + 0.05) }));
     AD.forEach((a, i) => {
       a.selesai = i < AD.length - 1 ? AD[i + 1].mulai : DURASI;
       if (a.selesai <= a.mulai) throw new Error(`Adegan ${i + 1} (${a.set}): mulai ${a.mulai.toFixed(2)} dtk tidak sesudah adegan sebelumnya.`);
@@ -154,6 +161,7 @@
       const pemeran = o.pemeran || kunci.replace(/\d+$/, '');
       const def = Karakter.PEMERAN[pemeran];
       if (!def) throw new Error(`Pemeran tidak dikenal: "${pemeran}" (adegan ${a.i + 1}). Pilihan: ${Object.keys(Karakter.PEMERAN).join(', ')}`);
+      if (o.berbaring) return pasangBerbaring(a, kunci, o, pemeran, def);
       const manusia = MANUSIA.includes(pemeran);
       const meja = a.cfg.mode === 'meja';
       const ots = o.posisi === 'ots';
@@ -186,6 +194,40 @@
       a.T[kunci] = { svg, pemeran, x, top, tinggi, w, dx: 0, bayang, a };
       svg._rentang = [a.mulai, a.selesai];
       Karakter.hidup(tl, svg, a.selesai - a.mulai + 0.3, { mulai: a.mulai, seed: a.i * 31 + Object.keys(a.T).length * 7 });
+    }
+
+    /**
+     * Tokoh berbaring (tidur, sakit, malas): { berbaring: true | 'kasur' | 'lantai', posisi, tinggi, skala, ekspresi, zzz }
+     * Kasur berdiri di lantai set (pusatnya di `posisi`), kepala di bantal, selimut menutup badan, "Z" melayang
+     * (zzz: false untuk mematikan). Ekspresi default 'tidur'. Gestur kepala tetap bisa dipakai (bangun, menguap…).
+     */
+    function pasangBerbaring(a, kunci, o, pemeran, def) {
+      const lantai = a.cfg.mode === 'meja' ? a.mejaY : a.lantaiY;
+      const tinggi = o.tinggi ? (o.tinggi <= 2 ? o.tinggi * H : o.tinggi) : H * (POTRET ? 0.2 : 0.31) * (o.skala || 1);
+      const w = tinggi / def.rasio, tKasur = tinggi * 0.88, k = tKasur / 200;
+      const x = slotX(a, o.posisi), tempat = a.S.subjek;
+      const pakaiKasur = o.berbaring !== 'lantai';
+      const kasur = pakaiKasur ? Komponen.benda(tempat, 'kasur', { x, y: lantai, tinggi: tKasur }) : null;
+      // kepala (±0,27 tinggi di atas pusat SVG) diputar -90° → ke kiri, tepat di atas bantal
+      const bantalX = pakaiKasur ? x - 220 * k + 101 * k : x - tinggi * 0.3, bantalY = pakaiKasur ? lantai - tKasur + 92 * k : lantai - w * 0.35;
+      const cx = bantalX + tinggi * 0.25, cy = bantalY;
+      const opsi = { ...o, tinggi, cermin: false, sudut: 'depan', ekspresi: o.ekspresi || 'tidur' };
+      ['posisi', 'pemeran', 'skala', 'berbaring', 'zzz'].forEach((n) => delete opsi[n]);
+      const svg = Karakter.pasang(tempat, pemeran, opsi);
+      svg.style.position = 'absolute';
+      svg.style.left = cx - w / 2 + 'px'; svg.style.top = cy - tinggi / 2 + 'px';
+      gsap.set(svg, { rotation: -90, transformOrigin: '50% 50%' });
+      if (kasur) tempat.appendChild(kasur.selimut);           // lapis: kasur → tokoh → selimut
+      svg._berbaring = true;
+      a.T[kunci] = { svg, pemeran, x: cx, top: cy - w / 2, tinggi: w, w: tinggi, dx: 0, bayang: null, a, kasur };
+      svg._rentang = [a.mulai, a.selesai];
+      Karakter.hidup(tl, svg, a.selesai - a.mulai + 0.3, { mulai: a.mulai, kuat: 0.4, seed: a.i * 31 + 5 });
+      if (o.zzz !== false) {
+        const z = Komponen.lencana(tempat, { ikon: 'zzz', ukuran: tinggi * 0.35, warna: '#1B2240', warnaIkon: '#fff', x: bantalX - tinggi * 0.15, y: cy - tinggi * 0.5 });
+        gsap.set(z, { autoAlpha: 0 });
+        tl.to(z, { autoAlpha: 1, duration: 0.3 }, a.mulai + 0.3)
+          .to(z, { y: '-=24', duration: 1.1, yoyo: true, repeat: Math.ceil((a.selesai - a.mulai) / 1.1), ease: 'sine.inOut' }, a.mulai + 0.3);
+      }
     }
 
     // ---------- 3. kamera ----------
@@ -416,6 +458,7 @@
         if (a.sfx) tambahSfx(a.sfx, tTrans);
       } else { if (masuk !== 'potong') awas(`masuk "${masuk}" tidak dikenal (whip, potong, sapuan, iris, panel)`); bersihkan(t0); arahkan(a, a.kamera || 'lebar', t0, 0); if (a.sfx) tambahSfx(a.sfx, t0); }
 
+      lingkup = t0;
       const kb = (a.ketukan || []).map((b, k) => ({ b, t: Math.max(t0, kapan(b.frasa ? b : b.t ?? null, t0 + 0.5 + k)) })).sort((p, q) => p.t - q.t);
       // siapa bicara: dari adegan (a.bicara) atau berganti di ketukan (b.bicara)
       let pembicara = a.bicara || null, sejak = t0;
@@ -437,6 +480,7 @@
       if (i === AD.length - 1) aktif = [];
       if (typeof a.ekstra === 'function') a.ekstra(api(a));
     });
+    lingkup = 0;
 
     if (VIDEO.logo) {
       const o = typeof VIDEO.logo === 'string' ? { teks: VIDEO.logo } : VIDEO.logo;
@@ -461,7 +505,8 @@
     return { adegan: AD, peringatan };
 
     function api(a) {
-      return { tl, W, H, kapan, dunia, layar, adegan: AD, set: a && a.S, tokoh: a ? Object.fromEntries(Object.entries(a.T).map(([k, v]) => [k, v.svg])) : {},
+      const mulaiAdegan = a ? a.mulai : 0;
+      return { tl, W, H, kapan: (x, c = 0) => kapan(x, c, mulaiAdegan), dunia, layar, adegan: AD, set: a && a.S, tokoh: a ? Object.fromEntries(Object.entries(a.T).map(([k, v]) => [k, v.svg])) : {},
         sorot: (spek, t, dur) => arahkan(a || AD[0], spek, t, dur), sfx: (nama, t, volume = 0.55) => tambahSfx({ nama, volume }, t) };
     }
   }

@@ -39,6 +39,10 @@ Default di bawah. Ganti hex sesuai brand; jaga kontras teks ≥ 4.5:1.
 
 ## Merek
 - **Logo:** <path absolut ke file logo asli, PNG transparan>
+  - versi terang `logo.png` (untuk latar terang), versi putih `logo-putih.png` (untuk latar gelap/berwarna),
+    avatar `logo-avatar.png` (foto profil bulat).
+  - Belum punya logo, atau logonya kurang bagus? Buat dari maskot dengan `assets/logo.html` (lihat
+    `references/gaya-visual.md` § Logo channel), tunjukkan pilihannya ke user, simpan yang dipilih di sini.
 - **URL / akun sosial:** <isi>
 - **CTA penutup:** <mis. "Follow biar nggak ketinggalan", atau penawaran produk>
 - **Muncul di video:** sesudah hook (`logoPembuka`) dan end card *(default)*

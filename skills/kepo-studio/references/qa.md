@@ -16,6 +16,8 @@ Gabungkan jadi satu strip agar cepat diperiksa:
 - [ ] Isi video ada di `video.js`; tidak ada animasi tangan di luar `ekstra(api)`.
 - [ ] `window.__peringatan` dan `Karakter.laporAkting()` kosong (`render.mjs`
       otomatis mencetak `[peringatan]`/`[akting]` saat `--foto` dan render).
+- [ ] Foto di detik kunci dilihat sebagai satu lembar:
+      `node render.mjs index.html --foto 3,8.5,14 --lembar out/qa.jpg` (urut waktu, rasio tetap).
 - [ ] Sketsa (tanpa audio) sudah dilihat user sebelum voice-over dibuat.
 
 **Isi**
@@ -43,7 +45,8 @@ Gabungkan jadi satu strip agar cepat diperiksa:
 - [ ] Pemeran dari `karakter.js`, bentuk tidak diubah. Si Bebek muncul tepat
       sekali.
 - [ ] Hanya satu titik warna aksen per layar.
-- [ ] Logo asli tidak digambar ulang (logo pembuka sesudah hook, end card).
+- [ ] Logo asli tidak digambar ulang (logo pembuka sesudah hook, end card), dan
+      versinya terbaca di latarnya (tulisan tidak hilang di warna yang sama).
 - [ ] Kostum dan set senada dengan topik (zaman/tempat/profesi), konsisten di
       semua adegan dengan tema yang sama.
 

@@ -23,7 +23,9 @@ Contoh lengkap yang bisa dijalankan: `assets/video.js`.
 ```js
 window.VIDEO = {
   naskah: `…teks narasi lengkap…`,          // untuk timing sketsa sebelum audio ada
-  logo: { teks: 'KEPO', pada: 'frasa' },    // opsional: logo pembuka sesudah hook ({ src: 'logo.png' } juga bisa)
+  logo: { src: 'logo.png', srcGelap: 'logo-putih.png', latar: '#1F4FBF', ukuran: 0.75, pada: 'frasa' },
+                                             // opsional: logo pembuka sesudah hook. Versi logo dipilih dari terang-gelap `latar`
+                                             // (default warna aksen); `ukuran` = lebar (lencana ±0,45, wordmark ±0,75). { teks: 'KEPO' } juga bisa
   musik: { src: 'audio/musik.mp3', volume: 0.22, duck: true, loop: true, fadeOut: 1.5 },  // opsional: musik latar auto-ducking
   penutup: 3.6,                              // opsional: detik end card sesudah narasi (tombol subscribe ditekan + logo)
   adegan: [ { …adegan 1… }, { …adegan 2… } ],
@@ -33,8 +35,11 @@ window.VIDEO = {
 ```
 
 Waktu **selalu** berupa frasa yang diucapkan (`'joki skripsi'`), bukan detik.
-Frasa dicari di transkrip; kalau muncul lebih dari sekali, pakai objek
-`{ frasa: 'server', ke: 2 }`. Geser waktu dengan `geser: -0.2` (detik). Angka
+Frasa dicari di transkrip **mulai dari awal adegannya** (juga `api.kapan` di
+`ekstra`), jadi kata yang sudah pernah diucapkan di adegan sebelumnya
+("kulkas" di hook, lalu lagi di callback) tetap jatuh di tempatnya. Frasa yang
+muncul dua kali di adegan yang sama: `{ frasa: 'server', ke: 2 }` (`ke`
+dihitung dari awal transkrip). Geser waktu dengan `geser: -0.2` (detik). Angka
 detik (`t: 12.4`) hanya untuk hal yang tidak terikat ucapan.
 
 ## Adegan
@@ -67,6 +72,7 @@ Pemeran yang sama dua kali: `bima2: { pemeran: 'bima', … }`.
 | `cermin` | hadap kiri. Default: tokoh di separuh kanan otomatis menghadap ke tengah |
 | `skala`, `tinggi` | ubah ukuran (`skala: 1.2`), atau tinggi pasti (pecahan layar ≤ 2, atau px) |
 | `bentuk`, `label`, `y` | untuk `makhluk` (benda berwajah melayang; `y` = pecahan tinggi) |
+| `berbaring` | `true`/`'kasur'`: tidur di kasur (bantal, selimut, "Z" melayang, ekspresi `tidur`); `'lantai'`: berbaring tanpa kasur. `posisi` = tengah kasur, `zzz: false` mematikan "Z". Taruh tokoh berbaring paling depan di daftar supaya tokoh lain berdiri di depannya |
 
 Di set bermeja (`belajar`, `klinik`, `malam`, `toko`, `cina-kuno`) manusia
 otomatis berada di balik meja; Kepo dan bebek berdiri di atas meja. Di set lain
@@ -122,9 +128,6 @@ Akting). Gestur pengisi otomatis hanya jaring pengaman, bukan pengganti.
 Kalimat yang menyebut tindakan atau benda **diperagakan** dengan benda itu
 (alat peraga di `ekstra` + `benda` di tangan), bukan cukup ditunjuk.
 
-Frasa yang muncul lebih dari sekali di narasi selalu dicari dari awal
-transkrip. Di adegan belakang tulis `{ frasa: 'kulkas', ke: 2 }` (juga di
-`label` dan `api.kapan`), kalau tidak ketukannya jatuh di awal adegan.
 
 ### Siapa bicara
 

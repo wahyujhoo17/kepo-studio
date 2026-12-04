@@ -188,7 +188,7 @@ label muncul hanya untuk hal abstrak yang memang tidak bisa diperagakan.
 | "kunci motor kamu taruh di kulkas" | tokoh menunjuk, label "kulkas" | tokoh memegang kunci, pintu kulkas terbuka, kunci tertinggal di rak |
 | "petugas kebersihan mulai kerja" | label "petugas kebersihan" | tokoh memegang sapu dan menyapu, kertas tersapu keluar |
 | "makin ngantuk kamu" | ekspresi datar + label | tokoh `menguap`, ekspresi `ngantuk` |
-| "pas kamu tidur" | tokoh berdiri | tokoh berbaring di kasur dengan selimut, "Z" melayang |
+| "pas kamu tidur" | tokoh berdiri | tokoh berbaring di kasur dengan selimut, "Z" melayang (`bima: { berbaring: true }`) |
 | "ditaruh di meja kecil… dipindah ke lemari" | ikon dan panah | meja kecil dengan kertas, tokoh membawa kertas, laci lemari terbuka, kertas masuk |
 | "kopi cuma nutupin" | lencana kopi | tokoh `minum` dari `cangkir` |
 
@@ -208,6 +208,10 @@ Perangkatnya:
   (`el.atas` = permukaan), `lemari` (`tarikLaci`), `tombol` (subscribe,
   `el.tekan(tl, t)`). Taruh di `set.subjek` (di belakang tokoh, pakai
   `insertBefore(el, set.subjek.firstChild)`) atau `set.dekat` (di depan tokoh).
+- **Peraga siap pakai lain:** tumpukan kertas yang naik
+  (`Komponen.tumpukan(...).jatuhkan(tl, a, b, t)`: sampah, tugas, arsip, utang),
+  layar presentasi/TV yang berganti slide (`Komponen.layarPresentasi`,
+  `layar.ganti(tl, i, t)`), dan tokoh berbaring (`berbaring: true` di tokoh adegan).
 - **Urutan peragaan:** benda muncul sebelum kata kerjanya, tindakan tepat pada
   kata kerjanya, hasilnya (pintu tertutup, laci masuk) sesudah kata bendanya.
 

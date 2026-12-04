@@ -18,13 +18,16 @@
  *   Komponen.ctaSubscribe(tl, tempat, t, { x, y })                         tombol share/subscribe + kursor
  *   Komponen.benda(tempat, 'kulkas'|'kasur'|'mejaKecil'|'lemari'|'tombol', { x, y, tinggi })   alat peraga dunia
  *   Komponen.bukaPintu(tl, kulkas, t, tutup) · Komponen.tarikLaci(tl, lemari, t, tutup) · tombol.tekan(tl, t)
+ *   Komponen.lembar(tempat, x, y, putar)                                    selembar kertas (tersembunyi sampai dianimasikan)
+ *   const tumpuk = Komponen.tumpukan(tempat, x, lantai, { n, seed })        tumpukan kertas → tumpuk.jatuhkan(tl, a, b, t)
+ *   const layar = Komponen.layarPresentasi(tempat, x, y, { slide: ['profil', 'tanya', 'loading', 'grafik'] })  → layar.ganti(tl, i, t)
  *
  * Di atas layar (tidak ikut kamera) — `layar` = elemen #layar:
  *   Komponen.labelSumber(layar, { teks: 'SUMBER: WHO, 2024' })
  *   const tutup = Komponen.sapuanWarna(tl, layar, t, { warna })   → detik layar tertutup penuh (pindah kamera di sini)
  *   const tutup = Komponen.iris(tl, layar, t, { warna })
  *   const tutup = Komponen.panelGeser(tl, layar, t, { warna: [a, b, c] })
- *   const selesai = Komponen.logoPembuka(tl, layar, t, { src: 'logo.png', latar })
+ *   const selesai = Komponen.logoPembuka(tl, layar, t, { src: 'logo.png', srcGelap: 'logo-putih.png', latar })  versi logo dipilih dari terang-gelap latar
  *   Komponen.munculDari(tl, el, t, 'pop'|'bawah'|'kiri'|'kanan'|'tumbuh')  cara masuk standar
  */
 (function () {
@@ -32,6 +35,13 @@
   const FONT = "var(--font, 'Plus Jakarta Sans', sans-serif)";
   const fontAktif = () => getComputedStyle(document.documentElement).getPropertyValue('--font').trim() || "'Plus Jakarta Sans', sans-serif";
   const aksen = () => getComputedStyle(document.documentElement).getPropertyValue('--aksen').trim() || '#FF6B2C';
+  /** true bila warna latar cukup gelap/pekat sehingga logo versi terang (srcGelap) yang terbaca */
+  const latarGelap = (c) => {
+    const m = /^#?([0-9a-f]{6})$/i.exec(String(c).trim());
+    if (!m) return true;
+    const [r, g, b] = [0, 2, 4].map((i) => parseInt(m[1].slice(i, i + 2), 16) / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b < 0.4;
+  };
 
   const CSS = `
   .km { position: absolute; font-family: ${FONT}; color: ${TINTA}; box-sizing: border-box; }
@@ -337,6 +347,75 @@
       if (tutup != null) tl.to(el.laci, { scale: 1, y: 0, svgOrigin: '100 190', duration: 0.25, ease: 'power2.in' }, tutup);
     },
 
+    /** Satu lembar kertas tampak samping (300×30) berpusat-bawah di (x, y), tersembunyi sampai dianimasikan. */
+    lembar(tempat, x, y, putar = 0) {
+      const el = document.createElement('div');
+      el.className = 'km-lembar';
+      el.style.cssText = `position:absolute;left:${x - 150}px;top:${y - 30}px;width:300px;height:30px;border-radius:5px;background:#FFF7EC;
+        box-shadow:0 3px 0 rgba(27,34,64,.18), inset 0 0 0 3px rgba(27,34,64,.12);
+        background-image:linear-gradient(90deg, transparent 22px, rgba(27,34,64,.18) 22px 200px, transparent 200px);
+        background-size:100% 4px;background-repeat:no-repeat;background-position:0 12px`;
+      tempat.appendChild(el);
+      gsap.set(el, { rotation: putar, autoAlpha: 0 });
+      return el;
+    },
+
+    /**
+     * Tumpukan kertas yang bisa naik (sampah, tugas, arsip, utang…). Berdiri di (x, y = lantai).
+     * o: { n = 12, seed = 1, skala = 1, tampil = false }. Kembalian: array lembar (bawah → atas) + .jatuhkan(tl, a, b, t, jeda)
+     * Contoh: const tumpuk = Komponen.tumpukan(set.dekat, W * 0.7, lantai, { n: 20 }); tumpuk.jatuhkan(tl, 0, 5, api.kapan('sampah'));
+     */
+    tumpukan(tempat, x, y, o = {}) {
+      const n = o.n || 12, seed = o.seed || 1, k = o.skala || 1, lembar = [];
+      for (let i = 0; i < n; i++) {
+        const r = Math.sin((i + 1) * 12.9898 * seed) * 43758.5453, acak = r - Math.floor(r);
+        const el = Komponen.lembar(tempat, x + (acak - 0.5) * 34 * k, y - i * 25 * k, (acak - 0.5) * 7);
+        if (k !== 1) gsap.set(el, { scale: k, transformOrigin: '50% 100%' });
+        if (o.tampil) gsap.set(el, { autoAlpha: 1 });
+        lembar.push(el);
+      }
+      const bayang = document.createElement('div');
+      bayang.style.cssText = `position:absolute;left:${x - 190 * k}px;top:${y - 12}px;width:${380 * k}px;height:26px;border-radius:50%;background:rgba(0,0,0,.25);filter:blur(6px)`;
+      tempat.insertBefore(bayang, tempat.firstChild);
+      lembar.jatuhkan = (tl, a, b, t, jeda = 0.12) => lembar.slice(a, b).forEach((el, i) =>
+        tl.fromTo(el, { autoAlpha: 0, y: -260 }, { autoAlpha: 1, y: 0, duration: 0.35, ease: 'bounce.out', immediateRender: false }, t + i * jeda));
+      return lembar;
+    },
+
+    /**
+     * Layar presentasi/TV di dinding (x = tengah, y = atas). Slide berganti dengan el.ganti(tl, i, t).
+     * o: { lebar = 470, tinggi = 300, slide: ['profil', 'tanya', 'loading'] }
+     *   bawaan: 'profil' (foto + baris nama), 'tanya' (tanda tanya besar), 'loading' (otak + putaran), 'grafik' (batang turun),
+     *   atau HTML sendiri. Slide pertama tampil sejak awal.
+     */
+    layarPresentasi(tempat, x, y, o = {}) {
+      const w = o.lebar || 470, h = o.tinggi || 300;
+      const BAWAAN = {
+        profil: `<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:28px">
+          <svg viewBox="0 0 100 100" width="${h * 0.48}"><circle cx="50" cy="50" r="48" fill="#7E92B8"/><circle cx="50" cy="40" r="17" fill="#fff"/><path d="M22 84 Q22 60 50 60 Q78 60 78 84Z" fill="#fff"/></svg>
+          <div style="display:flex;flex-direction:column;gap:18px"><div style="width:${w * 0.34}px;height:22px;border-radius:11px;background:#1B2240;opacity:.8"></div>
+            <div style="width:${w * 0.24}px;height:16px;border-radius:8px;background:#1B2240;opacity:.3"></div><div style="width:${w * 0.28}px;height:16px;border-radius:8px;background:#1B2240;opacity:.3"></div></div></div>`,
+        tanya: `<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:800 ${h * 0.62}px ${FONT};color:#E0524A">?</div>`,
+        loading: `<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center">
+          <svg viewBox="0 0 100 100" width="${h * 0.62}"><circle class="putar" cx="50" cy="50" r="44" fill="none" stroke="#1B2240" stroke-opacity=".15" stroke-width="7"/>
+            <path class="putar" d="M50 6 A44 44 0 0 1 94 50" stroke="#E0524A" stroke-width="7" fill="none" stroke-linecap="round"/>
+            <g transform="translate(22 22) scale(.56)">${IKON.otak ? IKON.otak('#F29BAA') : ''}</g></svg></div>`,
+        grafik: `<div style="position:absolute;inset:14% 12%;display:flex;align-items:flex-end;gap:8%">${[0.9, 0.72, 0.5, 0.3].map((v, i) =>
+          `<div style="flex:1;height:${v * 100}%;border-radius:8px 8px 0 0;background:${i === 3 ? '#E0524A' : '#7E92B8'}"></div>`).join('')}</div>`,
+      };
+      const slide = (o.slide || ['profil']).map((s) => BAWAAN[s] || s);
+      const el = elemen(tempat, 'km-layar-presentasi', `position:absolute;left:${x - w / 2}px;top:${y}px;width:${w}px;height:${h}px;border-radius:14px;background:#2B2F3A;padding:16px;box-sizing:border-box;box-shadow:0 18px 30px rgba(0,0,0,.25)`,
+        `<div style="position:relative;width:100%;height:100%;border-radius:8px;background:#F4F1E8;overflow:hidden">${slide.map((s, i) =>
+          `<div class="slide" style="position:absolute;inset:0;background:#F4F1E8;opacity:${i ? 0 : 1}">${s}</div>`).join('')}</div>`);
+      const lapis = [...el.querySelectorAll('.slide')];
+      el.ganti = (tl, i, t) => {
+        tl.fromTo(lapis[i], { opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1, duration: 0.3, ease: 'back.out(2)', immediateRender: false }, t);
+        const putar = lapis[i].querySelectorAll('.putar');
+        if (putar.length) tl.to(putar, { rotation: 720, svgOrigin: '50 50', duration: 4, ease: 'none' }, t);
+      };
+      return el;
+    },
+
     papan(tempat, o) {
       const el = elemen(tempat, 'km-papan-wadah', `width:${o.lebar || 300}px`,
         `<div class="km-papan" style="position:relative">${o.teks}</div><div style="margin:0 auto;width:20px;height:${o.tiang || 160}px;background:#6E4F3A"></div>`);
@@ -426,13 +505,21 @@
       return t + d * 0.5;
     },
 
+    /**
+     * Logo asli dari profil, 1–2 dtk sesudah hook. o: { src, srcGelap, latar, ukuran, durasi, teks }
+     *   src      = logo untuk latar terang;  srcGelap = versi untuk latar gelap/berwarna (mis. logo-putih.png)
+     *   latar    = warna layar (default aksen). Versi logo dipilih otomatis dari terang-gelapnya latar.
+     *   ukuran   = lebar logo, pecahan sisi pendek layar (lencana bulat ±0,45; wordmark memanjang ±0,75).
+     */
     logoPembuka(tl, layar, t, o = {}) {
       const d = o.durasi || 1.8, { w, h } = ukuranLayar(layar), u = Math.min(w, h);
+      const latar = o.latar || aksen();
+      if (o.srcGelap && latarGelap(latar)) o = { ...o, src: o.srcGelap };
       const el = document.createElement('div'); el.className = 'km-layar';
-      el.style.cssText += `;background:${o.latar || aksen()};display:flex;align-items:center;justify-content:center`;
+      el.style.cssText += `;background:${latar};display:flex;align-items:center;justify-content:center`;
       el.innerHTML = `<svg style="position:absolute;inset:0" width="100%" height="100%">${[0.22, 0.32, 0.42].map((k, i) =>
         `<circle class="km-gelang" cx="50%" cy="50%" r="${u * k}" fill="none" stroke="#fff" stroke-opacity="${0.35 - i * 0.1}" stroke-width="${6 - i}" stroke-dasharray="${u * 0.04} ${u * 0.03}"/>`).join('')}</svg>
-        ${o.src ? `<img src="${o.src}" style="position:relative;width:${u * (o.ukuran || 0.42)}px;height:auto">` : `<div style="position:relative;font:800 ${u * 0.12}px ${FONT};color:#fff">${o.teks || ''}</div>`}`;
+        ${o.src ? `<img src="${o.src}" style="position:relative;width:${u * (o.ukuran || 0.42)}px;max-width:${w * 0.86}px;height:auto">` : `<div style="position:relative;font:800 ${u * 0.12}px ${FONT};color:#fff">${o.teks || ''}</div>`}`;
       layar.appendChild(el);
       const logo = el.lastElementChild;
       gsap.set(el, { autoAlpha: 0 });

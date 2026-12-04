@@ -3,7 +3,7 @@ name: kepo-studio
 description: Produce consistent 2D animated explainer videos in any language (Indonesian default) — curious question title, casual funny script, fixed cast (mascot + characters) that acts in sync with every spoken word and wears topic costumes (ancient China, Egypt, doctor, astronaut…), ElevenLabs voice-over, auto-ducked music, built-in SFX, speech-matched on-screen text, layered sets with one moving camera, rendered to MP4 with a matching .srt subtitle file and a click-worthy thumbnail. Channel identity lives in one profile file. Use whenever the user asks for an explainer/educational video, "why/how/what if" content, science/tech/health/history/product explainers, Reels/Shorts/TikTok explainers, educational scripts/VO, subtitles/captions or thumbnails for such videos, or a video "consistent" or "like the previous one" — even without naming this skill, including revising or checking videos. Juga dipicu untuk video penjelasan, video edukasi, konten "kok bisa / kenapa / gimana / bagaimana kalau".
 license: MIT
 metadata:
-  version: "1.8.0"
+  version: "1.9.0"
   updated: "2026-12-04"
 ---
 
@@ -77,10 +77,11 @@ voice ID, maskot, running gag, logo, CTA.
 | [`assets/dunia.js`](./assets/dunia.js) | Set adegan berlapis dengan depth of field, vinyet, butiran, parallax (`belajar`, `klinik`, `server`, `infografis`, `malam`, `jalan`, `toko`, `cina-kuno`, `konsep`, `diagram`). |
 | [`assets/komponen.js`](./assets/komponen.js) | Perangkat explainer: balon kata, kartu istilah, kartu poin, lencana ikon, lingkaran ikon, batang persen, sisipan, pola latar, mozaik panel, koran, papan, coretan, label sumber, transisi (sapuan warna, iris, panel geser), logo pembuka, CTA subscribe. |
 | [`assets/contoh-adegan.html`](./assets/contoh-adegan.html) | **Acuan kualitas**: 14 adegan contoh (`?adegan=1…14`), termasuk komponen, transisi, akting, tema Cina kuno, dan lembar kostum. Render & bandingkan sebelum menunjukkan hasil. |
+| [`assets/logo.html`](./assets/logo.html) | **Logo channel dari maskot** (wordmark, versi putih, avatar bulat, lencana, ikon tanda tanya), warna dari profil, PNG transparan. Dipakai bila channel belum punya logo atau logonya kurang bagus. |
 | [`assets/thumbnail.html`](./assets/thumbnail.html) | **Thumbnail** dari `video.js` yang sama (set, tokoh, kostum, warna): judul 2–5 kata besar + wajah beremosi. 16:9 (YouTube) dan 9:16 (sampul Reels/Shorts), varian A/B. Aturan di `references/gaya-visual.md` § Thumbnail. |
 | [`assets/karakter-preview.html`](./assets/karakter-preview.html) | Lembar model untuk mengecek karakter & ekspresi. |
 | [`assets/sfx/`](./assets/sfx/) | Pustaka 12 efek suara bawaan (MIT): `pop`, `pop-aksen`, `whoosh`, `whoosh-cepat`, `ding`, `boing`, `klik`, `teng`, `salah`, `tik`, `transisi`, `kaget`. Tidak perlu disalin ke proyek; cukup sebut namanya di `sfx` pada `video.js`. |
-| [`scripts/render.mjs`](./scripts/render.mjs) | Render HTML → MP4 frame-per-frame + gabung audio (dengan auto-ducking musik & SFX bawaan) + **`.srt` otomatis** dari transkrip; juga foto QA (`--foto`), satu gambar (`out/thumbnail.jpg`), dan cetak peringatan otomatis. |
+| [`scripts/render.mjs`](./scripts/render.mjs) | Render HTML → MP4 frame-per-frame + gabung audio (dengan auto-ducking musik & SFX bawaan) + **`.srt` otomatis** dari transkrip; juga foto QA (`--foto`, satu lembar QA `--lembar`), satu gambar (`out/thumbnail.jpg`, PNG transparan `--transparan --skala 2` untuk logo), dan cetak peringatan otomatis. |
 | [`scripts/subtitle.mjs`](./scripts/subtitle.mjs) | Subtitle `.srt`/`.vtt` dari transkrip per kata, semua bahasa (maks 2 baris × 42 huruf, 16 untuk aksara tanpa spasi; pecah di kalimat, jeda, koma). Dipanggil otomatis oleh `render.mjs`; bisa juga dijalankan sendiri. |
 | [`scripts/transkrip.mjs`](./scripts/transkrip.mjs) | Ubah transkrip per kata (ElevenLabs/Whisper) → `transcript.js`. |
 
@@ -214,7 +215,9 @@ kata. Sisanya sama.
   jadi penonton tetap mengenali pemerannya. Tema yang belum ada dibuat dengan
   resep yang sama (kostum di `karakter.js`, set di `dunia.js`).
 - **Logo asli dari profil**, sesudah hook (`logoPembuka`) dan di end card.
-  Tidak digambar ulang.
+  Tidak digambar ulang. Pakai versi yang terbaca di latarnya (`src` terang,
+  `srcGelap` putih; dipilih otomatis). Channel tanpa logo → buat dari maskot
+  dengan `assets/logo.html` dan biarkan user memilih.
 - **Fakta harus benar.** Humornya boleh absurd, isinya tidak. Sumber dicatat
   di bawah `naskah.md` untuk deskripsi video. Topik kesehatan/keuangan: jangan
   memberi saran personal; arahkan ke tenaga ahli.

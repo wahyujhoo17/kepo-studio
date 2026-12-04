@@ -52,8 +52,19 @@ in the fridge", the character holds the keys and puts them in an open fridge.
 They yawn when it says "sleepy", lie down in bed for "sleep", sweep with a broom,
 drink from a mug, and carry papers into a filing-cabinet drawer. Hand props
 (keys, mug, paper, book, phone, broom, hose) and world props (fridge, bed, small
-desk, filing cabinet, subscribe button) are built in. Every video ends with an
-end card: a character presses the subscribe button and the channel logo appears.
+desk, filing cabinet, subscribe button, paper pile, presentation screen) are
+built in, and a character can lie in bed with one option (`berbaring: true`).
+Every video ends with an end card: a character presses the subscribe button and
+the channel logo appears.
+
+## A logo from your mascot
+
+No logo yet? `assets/logo.html` builds one from the same mascot that stars in
+your videos, in your profile colors: a wordmark (the mascot stands in for the
+"o"), a light version for dark backgrounds, a round avatar for your profile
+picture, a badge, and a curious question-mark icon. Each renders as a
+transparent PNG (`render.mjs … logo.png --transparan --skala 2`). The logo
+sting then picks the version that reads on its background by itself.
 
 <p>
   <img src="docs/akting.gif" width="420" alt="Characters acting in sync with the narration: nod, shrug, surprise, walk">
@@ -167,6 +178,7 @@ skills/kepo-studio/
 ├── assets/
 │   ├── template.html           # player page + render contract (left as is)
 │   ├── thumbnail.html          # thumbnail from the same video.js (16:9 / 9:16, A/B variants)
+│   ├── logo.html               # channel logo from the mascot (wordmark, light, avatar, badge)
 │   ├── video.js                # the video itself, written as data (runnable example)
 │   ├── sutradara.js            # "director": turns video.js into sets, camera, text, acting
 │   ├── karakter.js             # chibi SVG cast (front/side/back), costumes & hats, viseme lip-sync, acting API

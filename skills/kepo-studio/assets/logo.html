@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Logo channel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@800&display=swap" rel="stylesheet">
+<style>
+  html, body { margin: 0; background: transparent; }
+  #kanvas { position: relative; overflow: hidden; font-family: var(--font, 'Plus Jakarta Sans'), system-ui, sans-serif; }
+  #kanvas > *, #kanvas div { position: absolute; left: 0; top: 0; }
+  text { font-family: var(--font, 'Plus Jakarta Sans'), system-ui, sans-serif; font-weight: 800; }
+</style>
+</head>
+<body>
+<div id="kanvas"></div>
+<script src="karakter.js"></script>
+<script>
+/*
+ * LOGO CHANNEL dari maskot di karakter.js — dipakai saat channel belum punya logo (atau logonya kurang bagus).
+ * Bentuk maskot sama persis dengan di video, jadi logo dan isi channel terasa satu identitas.
+ *
+ * Salin ke folder konten bersama karakter.js, lalu render (PNG transparan):
+ *   node <skill>/scripts/render.mjs "logo.html?varian=wordmark&kata=kepo&sub=STUDIO" logo.png --transparan --skala 2
+ *
+ * Kueri:
+ *   varian  wordmark (default) · avatar (wordmark dalam lingkaran, untuk foto profil) · lencana · tanya
+ *   kata    nama utama (huruf kecil untuk wordmark). Bila berakhir dengan o/O/0, maskot menggantikan huruf itu.
+ *   sub     baris kedua (mis. STUDIO, LAB, ID); kosongkan untuk tanpa baris kedua
+ *   maskot  nama pemeran di karakter.js (default kepo) · ekspresi (default senang)
+ *   warna   putih → tulisan terang untuk latar gelap (logo-putih.png)
+ *   utama, aksen, tinta, krim, kuning   warna profil (hex tanpa #, mis. utama=1F4FBF)
+ *   latar   terang | gelap → pratinjau di atas warna (tanpa = transparan)
+ * Varian yang disarankan untuk profil: logo.png (wordmark), logo-putih.png (wordmark&warna=putih), logo-avatar.png (avatar).
+ */
+const q = new URLSearchParams(location.search);
+const hex = (k, d) => (q.get(k) ? '#' + q.get(k).replace(/^#/, '') : d);
+const UTAMA = hex('utama', '#1F4FBF'), AKSEN = hex('aksen', '#FF6B2C'), TINTA = hex('tinta', '#1B2240'),
+      KRIM = hex('krim', '#FFF7EC'), KUNING = hex('kuning', '#FFC93C');
+const varian = q.get('varian') || 'wordmark';
+const KATA = q.get('kata') || 'kepo', SUB = q.has('sub') ? q.get('sub') : 'STUDIO';
+const MASKOT = q.get('maskot') || 'kepo', EKSPRESI = q.get('ekspresi') || 'senang';
+const putih = q.get('warna') === 'putih';
+if (q.get('latar')) document.body.style.background = q.get('latar') === 'gelap' ? TINTA : KRIM;
+
+const kanvas = document.getElementById('kanvas');
+const NS = 'http://www.w3.org/2000/svg';
+let akar = kanvas;
+
+function ukuran(w, h) { kanvas.style.width = w + 'px'; kanvas.style.height = h + 'px'; window.__ukuran = { w, h }; }
+function lapisSvg(w, h, isi) {
+  const d = document.createElement('div');
+  d.innerHTML = `<svg xmlns="${NS}" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="overflow:visible">${isi}</svg>`;
+  akar.appendChild(d); return d.firstChild;
+}
+/** maskot dari karakter.js, kaki menapak di (x, bawah) */
+function maskot(x, bawah, tinggi, ekspresi = EKSPRESI, putar = 0) {
+  const d = document.createElement('div');
+  akar.appendChild(d);
+  const svg = Karakter.pasang(d, MASKOT, { tinggi, ekspresi });
+  const lebar = tinggi / svg._def.rasio;
+  d.style.left = (x - lebar / 2) + 'px'; d.style.top = (bawah - tinggi) + 'px';
+  if (putar) { d.style.transform = `rotate(${putar}deg)`; d.style.transformOrigin = '50% 90%'; }
+  const bayang = svg.querySelector('ellipse'); if (bayang) bayang.remove();      // tanpa bayangan lantai
+  const antena = svg.querySelector('.k-antena path');
+  if (putih && antena) antena.setAttribute('stroke', KRIM);                     // tangkai antena terlihat di latar gelap
+  return { svg, lebar };
+}
+const kilau = (x, y, r, c = KUNING) => `<path d="M${x} ${y - r} Q${x + r * 0.18} ${y - r * 0.18} ${x + r} ${y} Q${x + r * 0.18} ${y + r * 0.18} ${x} ${y + r} Q${x - r * 0.18} ${y + r * 0.18} ${x - r} ${y} Q${x - r * 0.18} ${y - r * 0.18} ${x} ${y - r}Z" fill="${c}"/>`;
+
+/** wordmark di akar (kanvas 0..lebar × 700): kata + maskot (sebagai "o" bila kata berakhir o) + sub. Mengembalikan lebar isi. */
+function wordmark(isi, kilau2) {
+  const gantiO = /[oO0]$/.test(KATA);
+  const depan = gantiO ? KATA.slice(0, -1) : KATA;
+  const s = lapisSvg(4000, 700, `<text x="80" y="420" font-size="360" letter-spacing="-8" fill="${isi}">${depan}</text>`);
+  const b = s.querySelector('text').getBBox();
+  const tinggiM = 380;
+  const m = maskot(b.x + b.width + (gantiO ? 0 : 40) + 330 / 2 + 10, 446, tinggiM);
+  const kanan = b.x + b.width + (gantiO ? 0 : 40) + m.lebar + 20;
+  s.insertAdjacentHTML('beforeend', `${SUB ? `<text x="${b.x + 10}" y="610" font-size="96" letter-spacing="38" fill="${AKSEN}">${SUB}</text>` : ''}
+    ${kilau(kanan + 60, 120, 36)}${kilau(kanan + 120, 230, 18, kilau2)}`);
+  return kanan + 180;
+}
+
+function bangun() {
+if (varian === 'wordmark') {
+  ukuran(4000, 700);
+  const lebar = wordmark(putih ? KRIM : TINTA, putih ? '#fff' : UTAMA);
+  ukuran(Math.ceil(lebar), SUB ? 700 : 560);
+}
+
+if (varian === 'avatar') {
+  // wordmark yang sama di dalam lingkaran (foto profil YouTube/TikTok dipotong bulat)
+  ukuran(1000, 1000);
+  lapisSvg(1000, 1000, `<circle cx="500" cy="500" r="490" fill="${TINTA}"/>
+    <circle cx="500" cy="500" r="466" fill="${AKSEN}"/><circle cx="500" cy="500" r="440" fill="${KRIM}"/>`);
+  const dalam = document.createElement('div');
+  kanvas.appendChild(dalam); akar = dalam;
+  wordmark(TINTA, UTAMA);
+  // kotak isi sebenarnya (teks, kilau, maskot) → skala & pusatkan di lingkaran
+  const kotak = [...dalam.querySelectorAll('text, svg > path, svg.karakter')].map((e) => e.getBoundingClientRect());
+  const x0 = Math.min(...kotak.map((r) => r.left)), x1 = Math.max(...kotak.map((r) => r.right));
+  const y0 = Math.min(...kotak.map((r) => r.top)), y1 = Math.max(...kotak.map((r) => r.bottom));
+  const k = Math.min(760 / (x1 - x0), 580 / (y1 - y0));
+  dalam.style.transformOrigin = '0 0';
+  dalam.style.transform = `translate(${500 - ((x0 + x1) / 2) * k}px, ${505 - ((y0 + y1) / 2) * k}px) scale(${k})`;
+}
+
+if (varian === 'lencana') {
+  // lencana bulat: maskot "aha" di latar utama bersinar, NAMA besar + pil sub
+  ukuran(1000, 1000);
+  const sinar = Array.from({ length: 16 }, (_, i) => {
+    const a = (i / 16) * Math.PI * 2, b = a + Math.PI / 16;
+    return `<path d="M500 420 L${500 + Math.cos(a) * 700} ${420 + Math.sin(a) * 700} L${500 + Math.cos(b) * 700} ${420 + Math.sin(b) * 700}Z" fill="#fff" opacity=".06"/>`;
+  }).join('');
+  lapisSvg(1000, 1000, `<defs><clipPath id="dalam"><circle cx="500" cy="500" r="428"/></clipPath></defs>
+    <circle cx="500" cy="500" r="490" fill="${TINTA}"/><circle cx="500" cy="500" r="466" fill="${KRIM}"/>
+    <circle cx="500" cy="500" r="436" fill="${TINTA}"/><circle cx="500" cy="500" r="428" fill="${UTAMA}"/>
+    <g clip-path="url(#dalam)"><circle cx="500" cy="380" r="330" fill="#fff" opacity=".12"/>${sinar}
+      <ellipse cx="500" cy="1010" rx="520" ry="330" fill="${TINTA}" opacity=".28"/></g>
+    ${kilau(250, 270, 34)}${kilau(770, 250, 26)}${kilau(735, 420, 16, '#fff')}${kilau(275, 455, 14, '#fff')}`);
+  const m = maskot(500, 600, 440, EKSPRESI, 4);
+  const glow = m.svg.querySelector('.k-antena-glow'); if (glow) glow.setAttribute('opacity', '1');
+  const nama = KATA.toUpperCase(), fs = 190;
+  const lebarPil = SUB ? Math.max(260, SUB.length * 48 + 60) : 0;
+  lapisSvg(1000, 1000, `
+    <text x="500" y="770" text-anchor="middle" font-size="${fs}" letter-spacing="6" fill="${KRIM}" stroke="${TINTA}" stroke-width="22" stroke-linejoin="round" paint-order="stroke">${nama}</text>
+    ${SUB ? `<g transform="rotate(-3 500 838)">
+      <rect x="${500 - lebarPil / 2}" y="804" width="${lebarPil}" height="88" rx="44" fill="${TINTA}"/>
+      <rect x="${500 - lebarPil / 2}" y="796" width="${lebarPil}" height="88" rx="44" fill="${AKSEN}" stroke="${TINTA}" stroke-width="8"/>
+      <text x="500" y="858" text-anchor="middle" font-size="58" letter-spacing="14" fill="#fff">${SUB}</text></g>` : ''}`);
+  // nama panjang: perkecil sampai muat di dalam lingkaran (lebar maks 680)
+  const t = kanvas.querySelector('svg:last-of-type text') || [...kanvas.querySelectorAll('text')].find((e) => e.textContent === nama);
+  const lebarNama = t.getBBox().width;
+  if (lebarNama > 680) t.setAttribute('font-size', Math.floor(fs * 680 / lebarNama));
+}
+
+if (varian === 'tanya') {
+  // ikon bulat: maskot penasaran + tanda tanya besar, nama melengkung di bawah
+  ukuran(1000, 1000);
+  lapisSvg(1000, 1000, `<defs><path id="busur" d="M140 520 A360 360 0 0 0 860 520"/></defs>
+    <circle cx="500" cy="500" r="490" fill="${TINTA}"/><circle cx="500" cy="500" r="466" fill="${AKSEN}"/>
+    <circle cx="500" cy="500" r="436" fill="${KRIM}"/><circle cx="500" cy="500" r="330" fill="${KUNING}" opacity=".35"/>
+    <g transform="rotate(14 712 330)">
+      <text x="722" y="482" text-anchor="middle" font-size="380" fill="${TINTA}">?</text>
+      <text x="712" y="470" text-anchor="middle" font-size="380" fill="${AKSEN}" stroke="${TINTA}" stroke-width="14" stroke-linejoin="round" paint-order="stroke">?</text></g>
+    ${kilau(250, 230, 30)}${kilau(830, 560, 20, UTAMA)}`);
+  maskot(430, 700, 500, 'bingung', -6);
+  lapisSvg(1000, 1000, `<text font-size="74" letter-spacing="10" fill="${UTAMA}"><textPath href="#busur" startOffset="50%" text-anchor="middle">${(KATA + ' ' + (SUB || '')).trim().toUpperCase()}</textPath></text>`);
+}
+
+}
+
+// ukur teks sesudah font termuat, supaya maskot pas menggantikan huruf "o"
+window.__siap = document.fonts.load('800 360px "Plus Jakarta Sans"').catch(() => {}).then(bangun).then(() => document.fonts.ready);
+</script>
+</body>
+</html>

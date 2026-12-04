@@ -235,7 +235,42 @@ angka dan label.
 
 Set terakhir (biasanya hasil tarik mundur), logo asli dari profil, dan CTA dari
 profil. Logo tidak digambar ulang, tidak diwarnai ulang, tidak dipotong. Maskot
-boleh melambai di samping logo.
+boleh melambai di samping logo. Pakai versi logo yang terbaca di latar end card
+(`logo-putih.png` di latar biru/gelap). End card yang diperagakan (tokoh menekan
+`Komponen.benda('tombol')`, lonceng, logo) diberi waktu lewat `VIDEO.penutup`.
+
+### Logo channel (`assets/logo.html`)
+
+Channel yang belum punya logo (atau logonya kurang bagus) dibuatkan dari maskot
+di `karakter.js`, jadi logo dan isi video terasa satu identitas. Salin
+`logo.html` dan `karakter.js` ke folder konten, lalu render tiap varian sebagai
+PNG transparan:
+
+```bash
+node <skill>/scripts/render.mjs "logo.html?varian=wordmark&kata=kepo&sub=STUDIO" logo.png --transparan --skala 2
+```
+
+```bash
+node <skill>/scripts/render.mjs "logo.html?varian=wordmark&kata=kepo&sub=STUDIO&warna=putih" logo-putih.png --transparan --skala 2
+```
+
+```bash
+node <skill>/scripts/render.mjs "logo.html?varian=avatar&kata=kepo&sub=STUDIO" logo-avatar.png --transparan --skala 2
+```
+
+| Varian | Isi | Untuk |
+|---|---|---|
+| `wordmark` | nama + maskot (menggantikan huruf "o" bila nama berakhir o), baris kedua di bawah | banner, end card, watermark, logo pembuka |
+| `wordmark&warna=putih` | sama, tulisan terang | latar biru/gelap |
+| `avatar` | wordmark di dalam lingkaran | foto profil (dipotong bulat) |
+| `lencana` | lencana bulat: maskot bersinar, nama besar, pil baris kedua | alternatif avatar |
+| `tanya` | maskot penasaran + tanda tanya, nama melengkung | alternatif avatar |
+
+Warna diambil dari profil lewat kueri (`utama`, `aksen`, `tinta`, `krim`,
+`kuning`, hex tanpa `#`), maskot lewat `maskot=` dan `ekspresi=`. Render
+beberapa varian, **tunjukkan ke user dan biarkan user memilih**, lalu catat
+berkas yang dipilih di `profil-channel.md`. Nama channel milik orang lain tidak
+dipakai.
 
 ## 12. Thumbnail (`assets/thumbnail.html`)
 
