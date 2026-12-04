@@ -165,6 +165,7 @@
       const cermin = o.cermin ?? (!ots && x > W / 2 + 1);
       const sudut = ots ? 'belakang' : (o.sudut || (o.samping ? 'samping' : o.belakang ? 'belakang' : 'depan'));
       if (!['depan', 'samping', 'belakang'].includes(sudut)) awas(`${kunci}: sudut "${sudut}" tidak dikenal (depan, samping, belakang)`);
+      if (sudut === 'samping' && !def.samping) awas(`${kunci}: ${pemeran} belum punya tampak samping, dipakai tampak depan (yang punya: ${Object.keys(Karakter.PEMERAN).filter((n) => Karakter.PEMERAN[n].samping).join(', ')})`);
       const opsi = { ...o, tinggi, cermin, sudut, belakang: sudut === 'belakang', samping: sudut === 'samping' };
       ['posisi', 'pemeran', 'skala'].forEach((k) => delete opsi[k]);
       let tempat = a.S.subjek, top, bayang = null;

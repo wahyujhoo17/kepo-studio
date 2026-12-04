@@ -49,7 +49,8 @@ Gabungkan jadi satu strip agar cepat diperiksa:
 - [ ] Setiap tokoh yang tampil punya `Karakter.hidup()`: napas, kedip, goyang.
 - [ ] Setiap kalimat punya minimal satu gestur yang cocok dengan isinya, tepat
       pada kata pemicunya (bukan di tengah kata lain).
-- [ ] Mulut bergerak mengikuti suku kata saat tokoh "berbicara", tertutup saat jeda.
+- [ ] Mulut berganti bentuk mengikuti bunyi huruf (viseme) saat tokoh "berbicara",
+      tertutup saat jeda.
 - [ ] `Karakter.laporAkting()` di konsol browser kosong (tanpa tokoh yang
       membeku > 6 dtk atau tanpa `hidup`).
 - [ ] Gestur tidak bertumpuk: satu aksi besar per kalimat.

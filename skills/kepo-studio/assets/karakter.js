@@ -349,6 +349,7 @@
       viewBox: '0 0 200 230', rasio: 230 / 200,
       warna: { badan: '#3CC8A8', lampu: '#FFC93C', pipi: '#FF8FA3' },
       wajah: { cx: 100, cy: 110, s: 1, jarak: 56, besar: true },
+      samping: true,                                   // punya gambar tampak samping
       gambar(w, id, o) {
         const g = campur(w.badan, 0.78), t = campur(w.badan, 1.18);
         const samping = o.sudut === 'samping' || o.samping;
@@ -410,6 +411,7 @@
       viewBox: '0 0 240 400', rasio: 400 / 240,
       warna: { kulit: '#EDB48C', rambut: '#2C2433', baju: '#F2B33D', celana: '#34406B', sepatu: '#F1F1F1', pipi: '#E8826E' },
       wajah: { cx: 120, cy: 150, s: 1, jarak: 66, besar: false },
+      samping: true,
       gambar: (w, id, o) => manusia(w, id, VARIAN.bima, o.sudut || (o.samping ? 'samping' : o.belakang ? 'belakang' : 'depan'), o._k, o._topi),
       kulit: (w) => w.kulit,
     },
@@ -417,6 +419,7 @@
       viewBox: '0 0 240 400', rasio: 400 / 240,
       warna: { kulit: '#C98B62', rambut: '#2E1F28', baju: '#6E58E0', dalam: '#F7F5F0', celana: '#2B2B3A', sepatu: '#3A2A30', pipi: '#D56F5E', aksen: '#FF6B2C' },
       wajah: { cx: 120, cy: 152, s: 1, jarak: 66, besar: false },
+      samping: true,
       gambar: (w, id, o) => manusia(w, id, VARIAN.kirana, o.sudut || (o.samping ? 'samping' : o.belakang ? 'belakang' : 'depan'), o._k, o._topi),
       kulit: (w) => w.kulit,
     },
@@ -530,55 +533,95 @@
   // Urutan viseme (bentuk mulut per bunyi huruf) dari sebuah kata, untuk bahasa apa pun:
   //   'mbp' (m/b/p rapat), 'fv' (f/v gigi-bibir), 'a' (buka lebar), 'ei' (e/i pipih lebar),
   //   'ou' (o/u/w bulat), 'sedang' (konsonan lain). Setiap item: { v, bobot } (vokal ditahan lebih lama).
+  // Tiap huruf dibaca menurut aksaranya sendiri, jadi kata campuran ("AI動く") juga jalan:
+  //   Latin (pasangan huruf), Kiril, Yunani, Thai, Arab, Ibrani → tabel bunyi; Hangul → vokal dihitung
+  //   dari kode suku kata; kana Jepang → vokal barisnya; aksara India (Devanagari, Bengali, Tamil, …) →
+  //   tanda vokal + vokal bawaan 'a'; Han/kanji dan aksara lain → pola tetap per huruf (mulut tetap bergerak).
+  const PETA_VISEME = {};
+  [
+    ['a', 'аяαะาัำใไاآىَאהעַָ'],
+    ['ei', 'еэиыйεηιυิีึืเแيِיִֵֶıæœ'],
+    ['ou', 'оуюёοωุูโอوُוֹֻø'],
+    ['mbp', 'мбпμπมบปพภผمبپמםבפף'],
+    ['fv', 'фвφβฟฝفڤ'],
+  ].forEach(([v, s]) => [...s].forEach((c) => { PETA_VISEME[c] = v; }));
+  const KANA_V = {};
+  [
+    ['a', 'あかがさざただなはばぱまやらわアカガサザタダナハバパマヤラワ'],
+    ['ei', 'いきぎしじちぢにひびぴみりえけげせぜてでねへべぺめれイキギシジチヂニヒビピミリエケゲセゼテデネヘベペメレ'],
+    ['ou', 'うくぐすずつづぬふぶぷむゆるおこごそぞとどのほぼぽもよろをウクグスズツヅヌフブプムユルオコゴソゾトドノホボポモヨロヲ'],
+  ].forEach(([v, s]) => [...s].forEach((c) => { KANA_V[c] = v; }));
+  const KANA_MBP = 'ばびぶべぼぱぴぷぺぽまみむめもバビブベボパピプペポマミムメモ';
+  // Hangul: 21 vokal (ㅏ ㅐ ㅑ ㅒ ㅓ ㅔ ㅕ ㅖ ㅗ ㅘ ㅙ ㅚ ㅛ ㅜ ㅝ ㅞ ㅟ ㅠ ㅡ ㅢ ㅣ)
+  const HANGUL_V = ['a', 'ei', 'a', 'ei', 'a', 'ei', 'a', 'ei', 'ou', 'a', 'ei', 'ei', 'ou', 'ou', 'a', 'ei', 'ei', 'ou', 'ei', 'ei', 'ei'];
+  const POLA_UMUM = ['a', 'sedang', 'ou', 'ei', 'mbp'];
+  const LATIN_DSB = /[\p{Script=Latin}\p{Script=Greek}\p{Script=Cyrillic}]/u;
+
   function urutanViseme(teks) {
-    const bersih = String(teks || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '');
     const out = [];
     const dorong = (v, bobot = 1) => {
       if (out.length && out[out.length - 1].v === v) { out[out.length - 1].bobot = Math.max(out[out.length - 1].bobot, bobot); return; }
       out.push({ v, bobot });
     };
-    // aksara Jepang (Hiragana/Katakana): petakan ke vokal barisnya
-    const kana = bersih.match(/[\u3041-\u3096\u30A1-\u30F6]/g);
-    if (kana && !/[a-z]/.test(bersih)) {
-      const aSet = 'あかがさざただなはばぱまやらわアカガサザタダナハバパマヤラワ';
-      const iSet = 'いきぎしじちぢにひびぴみりイキギシジチヂニヒビピミリ';
-      const uSet = 'うくぐすずつづぬふぶぷむゆるウクグスズツヅヌフブプムユル';
-      const eSet = 'えけげせぜてでねへべぺめれエケゲセゼテデネヘベペメレ';
-      const oSet = 'おこごそぞとどのほぼぽもよろをオコゴソゾトドノホボポモヨロヲ';
-      const mbpSet = 'ばびぶべぼぱぴぷぺぽまみむめもんバビブベボパピプペポマミムメモ';
-      kana.forEach((ch) => {
-        if (ch === 'ん' || ch === 'ン') { dorong('mbp', 1); return; }
-        if (mbpSet.includes(ch)) dorong('mbp', 0.7);
-        if (aSet.includes(ch)) dorong('a', 1.6);
-        else if (iSet.includes(ch) || eSet.includes(ch)) dorong('ei', 1.5);
-        else if (uSet.includes(ch) || oSet.includes(ch)) dorong('ou', 1.5);
-        else dorong('sedang', 1.1);
-      });
-      return out.length ? out : [{ v: 'sedang', bobot: 1 }];
-    }
-    // aksara CJK / Hangul / Thai / Arab tanpa Latin
-    const nonLatin = bersih.match(/[\u0600-\u06FF\u0900-\u097F\u0E00-\u0E7F\u3400-\u9FFF\uAC00-\uD7AF]/g);
-    if (nonLatin && !/[a-z]/.test(bersih)) {
-      const pola = ['a', 'ou', 'ei', 'sedang', 'mbp'];
-      nonLatin.forEach((ch) => dorong(pola[ch.charCodeAt(0) % pola.length], 1.4));
-      return out.length ? out : [{ v: 'sedang', bobot: 1 }];
-    }
-    // aksara Latin (Indonesia, Melayu, Inggris, Spanyol, Prancis, Jerman, dsb.)
-    const huruf = bersih.replace(/[^a-z0-9]/g, '');
+    // huruf asli (NFC) + huruf dasar tanpa diakritik untuk Latin/Yunani/Kiril (é→e, ά→α); Hangul & kana tetap utuh
+    const huruf = [...String(teks || '').toLowerCase().normalize('NFC')].map((c) =>
+      (!PETA_VISEME[c] && LATIN_DSB.test(c) ? c.normalize('NFD')[0] : c));
     for (let i = 0; i < huruf.length; i++) {
-      const dua = huruf.slice(i, i + 2);
-      const c = huruf[i];
-      if (dua === 'oo' || dua === 'ou' || dua === 'au') { dorong('ou', 1.7); i++; continue; }
-      if (dua === 'ee' || dua === 'ea' || dua === 'ie') { dorong('ei', 1.7); i++; continue; }
-      if (dua === 'ng' || dua === 'ny' || dua === 'sy' || dua === 'ch' || dua === 'sh' || dua === 'th') { dorong('sedang', 0.9); i++; continue; }
-      if (c === 'a') dorong('a', 1.7);
-      else if (c === 'e' || c === 'i' || c === 'y') dorong('ei', 1.6);
-      else if (c === 'o' || c === 'u') dorong('ou', 1.6);
-      else if (c === 'w') dorong('ou', 1.0);
-      else if (c === 'm' || c === 'b' || c === 'p') dorong('mbp', 0.95);
-      else if (c === 'f' || c === 'v') dorong('fv', 0.95);
-      else if (/[0-9]/.test(c)) dorong(['ou', 'a', 'ou', 'ei', 'a', 'ei', 'a', 'ou', 'a', 'ei'][Number(c)], 1.4);
-      else dorong('sedang', 0.85);
+      const c = huruf[i], k = c.codePointAt(0);
+      // Latin a–z (Indonesia, Melayu, Inggris, Spanyol, Prancis, Jerman, Vietnam, Turki, …)
+      if (/[a-z0-9]/.test(c)) {
+        const dua = c + (huruf[i + 1] || '');
+        if (dua === 'oo' || dua === 'ou' || dua === 'au') { dorong('ou', 1.7); i++; continue; }
+        if (dua === 'ee' || dua === 'ea' || dua === 'ie') { dorong('ei', 1.7); i++; continue; }
+        if (['ng', 'ny', 'sy', 'ch', 'sh', 'th'].includes(dua)) { dorong('sedang', 0.9); i++; continue; }
+        if (c === 'a') dorong('a', 1.7);
+        else if (c === 'e' || c === 'i' || c === 'y') dorong('ei', 1.6);
+        else if (c === 'o' || c === 'u') dorong('ou', 1.6);
+        else if (c === 'w') dorong('ou', 1.0);
+        else if (c === 'm' || c === 'b' || c === 'p') dorong('mbp', 0.95);
+        else if (c === 'f' || c === 'v') dorong('fv', 0.95);
+        else if (/[0-9]/.test(c)) { dorong('sedang', 0.7); dorong(['ou', 'a', 'ou', 'ei', 'a', 'ei', 'a', 'ou', 'a', 'ei'][Number(c)], 1.4); }
+        else dorong('sedang', 0.85);
+        continue;
+      }
+      // Kiril, Yunani, Thai, Arab, Ibrani (+ tanda vokal), Latin khusus (ı, æ, ø)
+      if (PETA_VISEME[c]) { const v = PETA_VISEME[c]; dorong(v, v === 'mbp' || v === 'fv' ? 0.95 : 1.6); continue; }
+      // kana Jepang
+      if (KANA_V[c] || c === 'ん' || c === 'ン') {
+        if (c === 'ん' || c === 'ン') { dorong('mbp', 1); continue; }
+        if (KANA_MBP.includes(c)) dorong('mbp', 0.7);
+        dorong(KANA_V[c], 1.5);
+        continue;
+      }
+      // Hangul: konsonan awal ㅁ ㅂ ㅃ ㅍ → bibir rapat, lalu vokal suku kata, konsonan akhir ㅁ ㅂ ㅍ → rapat
+      if (k >= 0xAC00 && k <= 0xD7A3) {
+        const n = k - 0xAC00, awal = Math.floor(n / 588), vokal = Math.floor((n % 588) / 28), akhir = n % 28;
+        if ([6, 7, 8, 17].includes(awal)) dorong('mbp', 0.7); else dorong('sedang', 0.6);
+        dorong(HANGUL_V[vokal], 1.5);
+        if ([16, 17, 26].includes(akhir)) dorong('mbp', 0.7);
+        continue;
+      }
+      // aksara India (Devanagari, Bengali, Gurmukhi, Gujarati, Oriya, Tamil, Telugu, Kannada, Malayalam): tata letak blok sama
+      if (k >= 0x0900 && k <= 0x0D7F) {
+        const o = k & 0x7F;
+        if (o >= 0x05 && o <= 0x06) dorong('a', 1.6);
+        else if ((o >= 0x07 && o <= 0x08) || (o >= 0x0D && o <= 0x10)) dorong('ei', 1.6);
+        else if ((o >= 0x09 && o <= 0x0A) || (o >= 0x11 && o <= 0x14)) dorong('ou', 1.6);
+        else if (o === 0x3E) dorong('a', 1.6);
+        else if ((o >= 0x3F && o <= 0x40) || (o >= 0x45 && o <= 0x48)) dorong('ei', 1.6);
+        else if ((o >= 0x41 && o <= 0x42) || (o >= 0x49 && o <= 0x4C)) dorong('ou', 1.6);
+        else if (o >= 0x15 && o <= 0x39) {
+          dorong([0x2A, 0x2B, 0x2C, 0x2D, 0x2E].includes(o) ? 'mbp' : o === 0x35 ? 'fv' : 'sedang', 0.9);
+          const s = huruf[i + 1] ? huruf[i + 1].codePointAt(0) : 0;
+          const tanda = s >> 7 === k >> 7 && (s & 0x7F) >= 0x3E && (s & 0x7F) <= 0x4D;   // tanda vokal / virama menyusul
+          if (!tanda) dorong('a', 1.2);                                                  // vokal bawaan 'a'
+        }
+        continue;
+      }
+      if (/\p{M}/u.test(c)) continue;                                   // nada Thai, syadah, dsb.: tanpa bentuk baru
+      if (LATIN_DSB.test(c)) { dorong('sedang', 0.85); continue; }       // konsonan Kiril/Yunani/Latin lain (р, λ, ß, đ)
+      // Han/kanji, Thai/Arab/Ibrani konsonan lain, Armenia, Georgia, Etiopia, …: pola tetap per huruf
+      if (/[\p{L}\p{N}]/u.test(c)) dorong(PETA_VISEME[c] || (/[\u0E00-\u0E7F\u0590-\u06FF]/.test(c) ? 'sedang' : POLA_UMUM[k % POLA_UMUM.length]), 1.3);
     }
     return out.length ? out : [{ v: 'sedang', bobot: 1 }];
   }
@@ -603,7 +646,11 @@
       const w = Object.assign({}, def.warna, k ? k.warna : {}, opsi.warna || {});
       if (k && k.kakiKulit && !(opsi.warna && opsi.warna.celana)) w.celana = w.kulit || w.celana;
       const topi = opsi.topi === false ? null : (opsi.topi || (k && k.topi) || null);
-      const sudut = opsi.sudut || (opsi.samping ? 'samping' : opsi.belakang ? 'belakang' : 'depan');
+      let sudut = opsi.sudut || (opsi.samping ? 'samping' : opsi.belakang ? 'belakang' : 'depan');
+      if (sudut === 'samping' && !def.samping) {
+        console.warn(`${nama} belum punya tampak samping; dipakai tampak depan (yang punya: ${Object.keys(PEMERAN).filter((n) => PEMERAN[n].samping).join(', ')})`);
+        sudut = 'depan';
+      }
       opsi = { ...opsi, sudut, belakang: sudut === 'belakang', samping: sudut === 'samping', _k: k, _topi: topi };
       const id = 'k' + (++seq);
       const tinggi = opsi.tinggi || 300;
@@ -644,6 +691,8 @@
       if (window.gsap) svg.querySelectorAll('[data-o]').forEach((g) => gsap.set(g, { svgOrigin: g.dataset.o }));
       if (def.wajah && !opsi.belakang) Karakter.ekspresi(svg, opsi.ekspresi || 'senang');
       if (opsi.cermin) { if (window.gsap) gsap.set(svg, { scaleX: -1 }); else svg.style.transform = 'scaleX(-1)'; }
+      // tampak samping: posisi istirahat tangan = pose 'diam' samping, supaya tidak melompat sesudah gestur pertama
+      if (svg._samping && window.gsap) Karakter.pose(svg, 'diam');
       return svg;
     },
 

@@ -3,8 +3,8 @@ name: kepo-studio
 description: Produce consistent 2D animated explainer videos in any language (Indonesian default) — curious question title, casual funny script, fixed cast (mascot + characters) that acts in sync with every spoken word and wears topic costumes (ancient China, Egypt, doctor, astronaut…), ElevenLabs voice-over, auto-ducked music, built-in SFX, speech-matched on-screen text, layered sets with one moving camera, rendered to MP4 with a matching .srt subtitle file and a click-worthy thumbnail. Channel identity lives in one profile file. Use whenever the user asks for an explainer/educational video, "why/how/what if" content, science/tech/health/history/product explainers, Reels/Shorts/TikTok explainers, educational scripts/VO, subtitles/captions or thumbnails for such videos, or a video "consistent" or "like the previous one" — even without naming this skill, including revising or checking videos. Juga dipicu untuk video penjelasan, video edukasi, konten "kok bisa / kenapa / gimana / bagaimana kalau".
 license: MIT
 metadata:
-  version: "1.6.0"
-  updated: "2026-12-03"
+  version: "1.6.1"
+  updated: "2026-12-04"
 ---
 
 # Kepo Studio
@@ -40,7 +40,9 @@ pakai bahasa yang dipakai user saat meminta.
 - Suara: model ElevenLabs multibahasa dan suara yang fasih bahasa itu. Laju
   bicara per bahasa ada di `references/naskah.md`.
 - Timing: `waktu('frasa')` juga bekerja untuk bahasa tanpa spasi (中文, 日本語,
-  ไทย); mulut tokoh menghitung suku kata per huruf untuk aksara seperti itu.
+  ไทย). Mulut tokoh mengikuti bunyi huruf (*viseme*) di aksara apa pun: Latin,
+  Kiril, Yunani, Arab, Ibrani, Thai, India, Hangul, kana; Han/kanji memakai pola
+  tetap per huruf.
 - Font: Plus Jakarta Sans hanya untuk aksara Latin. Untuk aksara lain pakai
   keluarga Noto yang sesuai (Noto Sans SC/JP/KR/Thai/Arabic/Devanagari) dan
   tulis di profil. Bahasa kanan-ke-kiri: balik posisi label & ekor balon kata.
@@ -190,7 +192,7 @@ kata. Sisanya sama.
   berkedip, dan bergoyang pelan (`hidup`). Tiap kalimat punya minimal satu
   gestur yang cocok dengan isinya, tepat pada kata yang memicunya: "di sana" →
   menunjuk, "kenapa?" → garuk kepala, "ternyata" → kaget, "nggak tahu" →
-  angkat bahu. Mulut ikut suku kata, bukan buka-tutup rata. Tokoh yang diam
+  angkat bahu. Mulut ikut bunyi huruf (viseme), bukan buka-tutup rata. Tokoh yang diam
   saat narasi berjalan terasa seperti gambar tempel, bukan animasi.
 - **Pemeran berkostum sesuai topik.** Bahas Cina kuno → hanfu dan topi
   pejabat, aula bertiang merah dengan lentera; bahas Mesir → nemes dan

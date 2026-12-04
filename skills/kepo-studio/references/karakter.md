@@ -29,7 +29,9 @@ baru → ubah `karakter.js` sekali, supaya semua video berikutnya ikut.
 - **Tampak samping** (`sudut: 'samping'` atau `samping: true`, hadap kanan;
   `cermin: true` = hadap kiri): untuk adegan berjalan (`jalan`/`masuk`/`keluar`,
   kaki & tangan mengayun berlawanan arah dan otomatis menghadap arah jalan) atau
-  dua tokoh saling berhadapan. Kompatibel dengan semua kostum & topi.
+  dua tokoh saling berhadapan. Kompatibel dengan semua kostum & topi. Tersedia
+  untuk Bima, Kirana, dan Kepo; pemeran lain tetap tampak depan (dengan
+  peringatan). Pemeran baru diberi `samping: true` setelah gambar sampingnya ada.
 - **Tampak belakang** (`sudut: 'belakang'` atau `belakang: true`) untuk shot
   over-the-shoulder: kepala belakang + bahu, ditaruh di `set.depanSubjek` agar
   otomatis buram & gelap.
