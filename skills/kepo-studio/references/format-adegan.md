@@ -129,11 +129,11 @@ muat), lalu sudut kosong lain. `di` boleh nama tokoh, `'atas'`, `'bawah'`,
 
 | Kunci | Bentuk | Catatan |
 |---|---|---|
-| `label` | `'kata'` / `{ kata, aksen, gaya, teks }` | **harus persis diucapkan**; muncul pada kata itu. `teks` hanya untuk beda huruf besar/kecil |
+| `label` | `'kata'` / `{ kata, bentuk, aksen, gaya, teks }` | **harus persis diucapkan**; muncul pada kata itu. `bentuk`: `judul` (istilah raksasa selebar layar), `stiker`, `stabilo`, `kertas`, `pil`; tanpa `bentuk` dipilih otomatis dan bervariasi (`references/gaya-visual.md` § Teks di layar). `teks` hanya untuk beda huruf besar/kecil |
 | `angka` | `'24 jam'` / `{ kata, warna, ukuran }` | angka besar, juga harus diucapkan |
 | `kartu` | `{ judul, isi, warna }` | kartu istilah |
 | `poin` | `{ judul, poin: [...], kata: [...] }` | tiap poin muncul pada frasa di `kata` |
-| `balon` | `'teks'` / `{ teks, dari: 'kirana' }` | dialog tokoh, ekor menunjuk ke tokoh |
+| `balon` | `'teks'` / `{ teks, dari: 'kirana', di, ekor }` | kalimat tokoh dalam balon kata besar, ekor menunjuk ke tokoh; isinya kata yang diucapkan. `ekor: 'kanan'` + `di` di kiri tokoh bila di atas kepalanya tidak ada ruang |
 | `lencana` | `'hati'` / `['hati', { ikon: 'tengkorak', coret: true }]` | ikon dalam lingkaran, satu baris |
 | `batang` | `{ nilai: 70, label }` | batang persen yang terisi |
 | `papan` | `'TEKS'` / `{ teks, x }` | papan di dalam dunia, berdiri di lantai |

@@ -27,6 +27,14 @@ let mentah = Array.isArray(data) ? data
   : data.transcripts ? data.transcripts.flatMap((t) => t.words || [])
   : [];
 
+// Tag arah suara ElevenLabs ([excited], [laughs softly], …) tidak diucapkan: buang, juga yang terpecah jadi beberapa kata.
+let dalamTag = false;
+const bukanTag = (teks) => {
+  if (dalamTag) { if (teks.includes(']')) dalamTag = false; return false; }
+  if (teks.startsWith('[')) { dalamTag = !teks.includes(']'); return false; }
+  return true;
+};
+
 const kata = mentah
   .filter((w) => !w.type || w.type === 'word')
   .map((w) => ({
@@ -34,7 +42,7 @@ const kata = mentah
     mulai: +(Number(w.start ?? w.mulai) + geser).toFixed(3),
     selesai: +(Number(w.end ?? w.selesai) + geser).toFixed(3),
   }))
-  .filter((w) => w.teks && Number.isFinite(w.mulai));
+  .filter((w) => w.teks && Number.isFinite(w.mulai) && bukanTag(w.teks));
 
 if (!kata.length) { console.error('Tidak ada kata yang terbaca dari', masuk); process.exit(1); }
 const durasi = +(kata[kata.length - 1].selesai + 0.8).toFixed(2); // napas di akhir

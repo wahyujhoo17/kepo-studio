@@ -43,6 +43,7 @@
     infografis: { mode: 'lantai', lantai: 0.94 }, konsep: { mode: 'lantai', lantai: 0.9 }, diagram: { mode: 'lantai', lantai: 0.9 },
   };
   const ZOOM = { lebar: 1.03, medium: 1.4, dekat: 1.7, titik: 1.4 };
+  const TERANG = ['klinik', 'jalan', 'toko'];                    // latar terang: judul raksasa memakai warna tinta
   const KUNCI = ['frasa', 't', 'ke', 'geser', 'kamera', 'bicara', 'label', 'angka', 'kartu', 'poin', 'balon', 'lencana',
     'batang', 'papan', 'coretan', 'sumber', 'cta', 'sfx', 'catatan', 'di'];
   const SFX = ['pop', 'pop-aksen', 'whoosh', 'whoosh-cepat', 'ding', 'boing', 'klik', 'teng', 'salah', 'tik', 'transisi', 'kaget'];
@@ -226,7 +227,7 @@
     // dan tidak menumpuk dengan teks lain. Ukuran di layar tetap (skala 1/zoom).
     const pandang = () => ({ x0: kam.x - W / (2 * kam.z), y0: kam.y - H / (2 * kam.z), w: W / kam.z, h: H / kam.z });
     const KANDIDAT = {
-      label: ['atas', 'kanan-atas', 'kiri-atas', 'bawah'], angka: ['atas', 'kanan-atas', 'kiri-atas', 'kanan', 'kiri', 'tengah', 'bawah', 'kanan-bawah', 'kiri-bawah'],
+      label: ['atas', 'kanan-atas', 'kiri-atas', 'bawah'], judul: ['atas', 'bawah', 'tengah'], angka: ['atas', 'kanan-atas', 'kiri-atas', 'kanan', 'kiri', 'tengah', 'bawah', 'kanan-bawah', 'kiri-bawah'],
       kartu: ['kanan-atas', 'kiri-atas', 'atas', 'kanan', 'kiri', 'bawah', 'kanan-bawah', 'kiri-bawah'], poin: POTRET ? ['atas', 'bawah', 'tengah'] : ['kanan', 'kiri', 'tengah', 'atas', 'bawah'],
       lencana: ['kanan-atas', 'kiri-atas', 'atas', 'kanan', 'kiri', 'bawah'], batang: ['atas', 'bawah', 'tengah'], cta: ['bawah', 'atas', 'tengah'],
     };
@@ -283,8 +284,9 @@
 
       daftar(b.label).forEach((o) => {
         o = typeof o === 'string' ? { kata: o } : o;
-        const el = label({ ...o, x: 0, y: 0, t: kapan(o.frasa ? o : { frasa: o.kata, ke: o.ke, geser: o.geser }, t) });
-        taruh(a, el, 'label', o.di ?? b.di, { dunia: true, jangkar: 'bawah', fokus });
+        const el = label({ terang: TERANG.includes(a.set), ...o, x: 0, y: 0, t: kapan(o.frasa ? o : { frasa: o.kata, ke: o.ke, geser: o.geser }, t) });
+        const judul = el.classList.contains('b-judul');               // istilah raksasa: di atas, bukan di kepala tokoh
+        taruh(a, el, judul ? 'judul' : 'label', o.di ?? b.di, { dunia: true, jangkar: 'bawah', fokus: judul ? null : fokus });
         simpan(el, o);
       });
       daftar(b.angka).forEach((o) => {
@@ -309,7 +311,7 @@
         o = typeof o === 'string' ? { teks: o } : o;
         const siapa = o.dari ?? fokus, q = a.T[siapa];
         const kiri = q ? q.x + q.dx < W / 2 : true;
-        const el = Komponen.balonKata(a.S.dekat, { ...o, ekor: o.ekor || (kiri ? 'bawah-kiri' : 'bawah-kanan'), ukuran: o.ukuran || (POTRET ? 40 : 44), x: 0, y: 0 });
+        const el = Komponen.balonKata(a.S.dekat, { ...o, ekor: o.ekor || (kiri ? 'bawah-kiri' : 'bawah-kanan'), ukuran: o.ukuran || (POTRET ? 54 : 64), x: 0, y: 0 });
         taruh(a, el, 'label', o.di ?? (q ? siapa : null));
         if (q && !o.di) gsap.set(el, { x: ((kiri ? 1 : -1) * q.w * 0.3) / kam.z });     // ekor menunjuk ke mulut
         Komponen.munculDari(tl, el, waktuDari(o), 'pop');

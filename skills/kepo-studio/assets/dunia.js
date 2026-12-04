@@ -458,6 +458,8 @@
       el.querySelectorAll('.lentera').forEach((l, i) => tl.fromTo(l, { rotation: -2.5 }, { rotation: 2.5, duration: 1.8 + i * 0.3, ease: 'sine.inOut', yoyo: true, repeat: Math.ceil(durasi / 1.8) }, mulai + i * 0.4));
       el.querySelectorAll('.led').forEach((led, i) => tl.to(led, { opacity: 0.25, duration: 0.18, repeat: Math.ceil(durasi / 0.5), yoyo: true, repeatDelay: 0.3 + (i % 5) * 0.11 }, mulai + (i % 7) * 0.13));
       el.querySelectorAll('.jarum').forEach((j) => tl.to(j, { rotation: 6 * durasi, duration: durasi, ease: 'none' }, mulai));
+      // kerumunan (infografis): tiap figur bernapas & berkedip, tidak membeku
+      if (window.Karakter) el.querySelectorAll('.figur > svg, .figur-sorot > svg').forEach((s, i) => Karakter.hidup(tl, s, durasi, { mulai, seed: i * 13 + 5 }));
     },
 
     /** Bayangan kontak di bawah kaki tokoh (div). (cx, cy) = titik kaki dalam koordinat set. */

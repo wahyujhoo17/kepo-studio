@@ -49,10 +49,33 @@
   /* label kata kunci (menempel pada objek, koordinat dunia) */
   /* --z = zoom kamera; label dibagi zoom supaya ukurannya di layar selalu sama (terbaca di HP) */
   .label { transform: translate(-50%, -100%) scale(calc(1 / var(--z, 1))); transform-origin: 50% 100%; white-space: nowrap; pointer-events: none; z-index: 50; }
-  .label .pil { display: inline-block; background: #fff; color: var(--tinta); font-weight: 800; font-size: 40px;
-    padding: 12px 26px 14px; border-radius: 999px; box-shadow: 0 8px 0 rgba(27,34,64,.12); letter-spacing: -.01em; }
-  .label.aksen .pil { background: var(--aksen); color: #fff; }
+  .label .pil { display: inline-block; position: relative; isolation: isolate; font-weight: 800; letter-spacing: -.01em; color: var(--tinta); }
   .label .garis { position: absolute; left: 18px; right: 18px; bottom: -8px; height: 8px; border-radius: 8px; background: var(--kuning); transform-origin: left; }
+  /* bentuk teks (o.bentuk; tanpa itu dipilih otomatis, lihat pilihBentuk) */
+  .b-pil .pil { background: #fff; font-size: 50px; padding: 12px 30px 15px; border-radius: 999px; box-shadow: 0 8px 0 rgba(27,34,64,.14); }
+  .b-pil.aksen .pil { background: var(--aksen); color: #fff; }
+  /* stiker: huruf besar putih bergaris tebal + bayangan warna aksen (kata kunci yang ditekankan) */
+  .b-stiker .pil { font-size: 104px; line-height: 1; color: #fff; padding: 6px 14px; letter-spacing: -.02em; }
+  .b-stiker .pil .tepi { position: absolute; left: 0; top: 0; right: 0; bottom: 0; padding: inherit; z-index: -1; color: var(--tinta);
+    -webkit-text-stroke: 22px var(--tinta); text-shadow: 7px 13px 0 var(--aksen); }
+  .b-stiker.aksen .pil { color: var(--kuning); }
+  /* stabilo: teks gelap besar di atas sapuan stabilo (frasa 3+ kata, selalu terbaca di latar apa pun) */
+  .b-stabilo .pil { font-size: 70px; line-height: 1.1; padding: 4px 22px 8px;
+    background: linear-gradient(176deg, transparent 12%, var(--kuning) 12% 90%, transparent 90%); border-radius: 10px 30px 8px 26px; }
+  .b-stabilo.aksen .pil { background: linear-gradient(176deg, transparent 12%, var(--aksen) 12% 90%, transparent 90%); color: #fff; }
+  /* kertas: catatan kertas miring dengan selotip */
+  .b-kertas .pil { font-size: 62px; padding: 22px 38px 24px; background: var(--latar); border-radius: 6px;
+    box-shadow: 0 16px 28px rgba(0,0,0,.28), inset 0 -6px 0 rgba(27,34,64,.06); }
+  .b-kertas .pil::after { content: ''; position: absolute; left: 50%; top: -20px; width: 130px; height: 38px; margin-left: -65px;
+    background: rgba(255,201,60,.78); transform: rotate(-5deg); box-shadow: 0 2px 4px rgba(0,0,0,.12); }
+  .b-kertas.aksen .pil { color: var(--aksen); }
+  /* judul: istilah/konsep sebagai headline raksasa selebar layar */
+  .b-judul { white-space: normal; text-align: center; width: max-content; max-width: var(--judul-lebar, 1700px); text-wrap: balance; }
+  .b-judul .pil { font-size: var(--judul, 140px); line-height: .95; text-transform: uppercase; color: #fff; letter-spacing: -.005em;
+    max-width: var(--judul-lebar, 1700px); text-shadow: 0 8px 0 rgba(0,0,0,.16), 0 22px 44px rgba(0,0,0,.28); }
+  .b-judul.terang .pil { color: var(--tinta); text-shadow: 0 8px 0 rgba(255,255,255,.55), 0 18px 40px rgba(0,0,0,.18); }
+  .b-judul.aksen .pil { color: var(--kuning); }
+  .b-judul.terang.aksen .pil { color: var(--aksen); }
   .angka { transform: translate(-50%, -50%); font-weight: 800; color: var(--aksen); line-height: .9; letter-spacing: -.03em; z-index: 50; white-space: nowrap; }
 
   #debug { position: fixed; left: 12px; bottom: 12px; right: 12px; display: none; gap: 12px; align-items: center;
@@ -140,22 +163,45 @@ function napasKamera(total) {
 
 /* ---------- label & angka ---------- */
 const GAYA = ['pop', 'geser', 'tumbuh', 'stempel', 'tag', 'ketik', 'garis'];
-let urutGaya = 0;
+const GAYA_BENTUK = { stiker: ['stempel', 'pop'], judul: ['tumbuh', 'geser', 'pop'], stabilo: ['garis', 'geser', 'ketik'], kertas: ['tag', 'pop', 'geser'] };
+const BENTUK = ['pil', 'kertas', 'stabilo', 'pil', 'stiker'];
+let urutGaya = 0, urutBentuk = 0;
+/** Bentuk otomatis: penekanan → stiker; frasa 3+ kata → stabilo; selebihnya bergantian supaya tidak monoton. */
+function pilihBentuk(o) {
+  if (o.bentuk) return o.bentuk;
+  if (o.aksen) return 'stiker';
+  if (String(o.teks ?? o.kata).trim().split(/\s+/).length >= 3) return 'stabilo';
+  return BENTUK[urutBentuk++ % BENTUK.length];
+}
 /**
  * Label kata kunci yang menempel pada objek.
- * opsi: { kata, ke, x, y, aksen, gaya, sampai, teks }
+ * opsi: { kata, ke, x, y, aksen, bentuk, gaya, sampai, teks, terang }
  *  - kata: frasa yang DIUCAPKAN (dicari di transkrip) — juga jadi teks label kecuali `teks` diisi dengan kapitalisasi berbeda
+ *  - bentuk: 'pil' | 'stiker' | 'stabilo' | 'kertas' | 'judul' (istilah raksasa). Tanpa bentuk: dipilih otomatis
+ *  - gaya: cara masuk (pop, geser, tumbuh, stempel, tag, ketik, garis); tanpa gaya: cocok dengan bentuk
+ *  - terang: latar set terang (judul memakai warna tinta, bukan putih)
  *  - sampai: detik label keluar (default: tetap)
  */
 function label(o) {
   const t = o.t ?? waktu(o.kata, o.cadangan ?? 0, o.ke ?? 1);
+  const bentuk = pilihBentuk(o);
   const el = document.createElement('div');
-  el.className = 'label' + (o.aksen ? ' aksen' : '');
+  el.className = `label b-${bentuk}` + (o.aksen ? ' aksen' : '') + (o.terang ? ' terang' : '');
   el.style.left = o.x + 'px'; el.style.top = o.y + 'px';
-  el.innerHTML = `<span class="pil">${o.teks ?? o.kata}</span>`;
+  if (bentuk === 'judul') {                                     // sebesar mungkin, tetapi 1 baris (lanskap) / ≤ 2 baris (potret)
+    const huruf = String(o.teks ?? o.kata), lebar = W * 0.86, baris = W > H ? 1 : 2;
+    const terpanjang = Math.max(...huruf.split(/\s+/).map((k) => k.length));
+    const fs = Math.min(Math.min(W, H) * (W > H ? 0.13 : 0.11), (lebar * baris) / (huruf.length * 0.7), lebar / (terpanjang * 0.7));
+    el.style.setProperty('--judul', Math.round(fs) + 'px'); el.style.setProperty('--judul-lebar', Math.round(lebar) + 'px');
+  }
+  const teks = o.teks ?? o.kata;
+  el.innerHTML = `<span class="pil">${bentuk === 'stiker' ? `<span class="tepi" aria-hidden="true">${teks}</span>` : ''}${teks}</span>`;
   dunia.appendChild(el);
   const pil = el.querySelector('.pil');
-  const gaya = o.gaya || GAYA[urutGaya++ % GAYA.length];
+  if (bentuk === 'stiker') gsap.set(pil, { rotation: (urutBentuk % 2 ? -1 : 1) * 4 });
+  if (bentuk === 'kertas') gsap.set(pil, { rotation: (urutBentuk % 2 ? 1 : -1) * 3 });
+  const pilihan = GAYA_BENTUK[bentuk];
+  const gaya = o.gaya || (pilihan ? pilihan[urutGaya++ % pilihan.length] : GAYA[urutGaya++ % GAYA.length]);
   gsap.set(el, { autoAlpha: 0 });
   tl.set(el, { autoAlpha: 1 }, t);
   const d = 0.45;

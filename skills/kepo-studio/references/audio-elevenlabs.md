@@ -41,8 +41,9 @@ Siapkan teks dari `naskah.md` bagian Narasi:
 - Tambahkan arah suara gaya ElevenLabs v3/v4 seperlunya, dalam kurung siku:
   `[curious]`, `[excited]`, `[whispers]`, `[laughs softly]`, `[sighs]`,
   `[pause]`. Maksimal satu tag per 2–3 kalimat; terlalu banyak membuat
-  pembacaan tidak wajar. Tag ini **tidak diucapkan** dan tidak muncul di
-  transkrip, jadi aman untuk label.
+  pembacaan tidak wajar. Tag ini **tidak diucapkan**. Scribe kadang tetap
+  menuliskannya sebagai "kata" (mis. `[laughs` + `softly]`); `transkrip.mjs`
+  otomatis membuangnya, jadi tag tidak masuk label, mulut, maupun `.srt`.
 - Angka ditulis seperti diucapkan bila rawan salah baca: "12.500" →
   "dua belas ribu lima ratus" (lalu label di layar boleh menulis "12.500"
   karena kata yang diucapkan sama — gunakan opsi `teks` di `label()`).

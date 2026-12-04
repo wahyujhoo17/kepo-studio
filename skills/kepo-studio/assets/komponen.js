@@ -34,11 +34,11 @@
   const CSS = `
   .km { position: absolute; font-family: ${FONT}; color: ${TINTA}; box-sizing: border-box; }
   .km * { box-sizing: border-box; }
-  .km-balon { background: #fff; border-radius: 36px; padding: 22px 34px; font-weight: 800; font-size: 44px; line-height: 1.15; text-align: center; box-shadow: 0 10px 0 rgba(0,0,0,.08); white-space: pre-line; }
+  .km-balon { background: #fff; color: #2B2F3A; border-radius: .75em; padding: .45em .8em .5em; font-weight: 800; font-size: 44px; line-height: 1.12; text-align: center; box-shadow: 0 10px 0 rgba(0,0,0,.08); white-space: pre-line; text-wrap: balance; }
   .km-balon svg.ekor { position: absolute; width: 60px; height: 50px; }
-  .km-istilah { border-radius: 14px; padding: 22px 30px 20px; color: #fff; box-shadow: 0 12px 0 rgba(0,0,0,.18); }
-  .km-istilah b { display: block; font-weight: 800; font-size: 54px; letter-spacing: .02em; line-height: 1; }
-  .km-istilah i { display: block; margin-top: 10px; font-style: italic; font-weight: 500; font-size: 24px; opacity: .92; }
+  .km-istilah { border-radius: 16px; padding: 26px 38px 24px; color: #fff; box-shadow: 0 12px 0 rgba(0,0,0,.18); }
+  .km-istilah b { display: block; font-weight: 800; font-size: 70px; letter-spacing: .02em; line-height: 1; }
+  .km-istilah i { display: block; margin-top: 12px; font-style: italic; font-weight: 600; font-size: 34px; opacity: .92; }
   .km-poin { background: #fff; border-radius: 28px; padding: 34px 40px; box-shadow: 0 14px 0 rgba(0,0,0,.12); }
   .km-poin h4 { margin: 0 0 14px; font-size: 30px; font-weight: 800; }
   .km-poin li { list-style: none; position: relative; padding-left: 34px; margin: 10px 0; font-size: 30px; font-weight: 700; line-height: 1.25; }
@@ -115,13 +115,13 @@
       const ekor = o.ekor || 'bawah-kiri';
       const pos = { 'bawah-kiri': 'left:18%;bottom:-42px', 'bawah-kanan': 'right:18%;bottom:-42px', kiri: 'left:-44px;top:40%', kanan: 'right:-44px;top:40%' }[ekor];
       const putar = { 'bawah-kiri': '', 'bawah-kanan': 'transform:scaleX(-1)', kiri: 'transform:rotate(90deg)', kanan: 'transform:rotate(-90deg) scaleX(-1)' }[ekor];
-      const el = elemen(tempat, 'km-balon', `${o.lebar ? 'width:' + o.lebar + 'px;' : 'white-space:nowrap;'}font-size:${o.ukuran || 44}px`,
+      const el = elemen(tempat, 'km-balon', `${o.lebar ? 'width:' + o.lebar + 'px;' : 'max-width:12em;width:max-content;'}font-size:${o.ukuran || 44}px`,
         `${o.teks}<svg class="ekor" viewBox="0 0 60 50" style="${pos};${putar}"><path d="M8 0 L44 0 L4 48Z" fill="#fff"/></svg>`);
       return tengah(el, o.x, o.y);
     },
 
     kartuIstilah(tempat, o) {
-      const el = elemen(tempat, 'km-istilah', `background:${o.warna || '#E0524A'};${o.lebar ? 'width:' + o.lebar + 'px' : 'max-width:640px'}`,
+      const el = elemen(tempat, 'km-istilah', `background:${o.warna || '#E0524A'};${o.lebar ? 'width:' + o.lebar + 'px' : 'max-width:820px'}`,
         `<b>${o.judul}</b>${o.isi ? `<i>${o.isi}</i>` : ''}`);
       return tengah(el, o.x, o.y);
     },

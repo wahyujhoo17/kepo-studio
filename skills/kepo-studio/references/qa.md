@@ -28,7 +28,9 @@ Gabungkan jadi satu strip agar cepat diperiksa:
       `label({ kata })` / `angka({ kata })`; template menolak kata yang tidak
       ada di transkrip).
 - [ ] Label muncul saat katanya diucapkan, bukan sebelum.
-- [ ] Ukuran label ≥ 28 px di layar, maksimal 3 label sekaligus.
+- [ ] Ukuran label ≥ 50 px di layar, maksimal 3 label sekaligus.
+- [ ] Bentuk teks bervariasi: istilah baru = `judul` raksasa, penekanan =
+      stiker, kalimat tokoh = balon besar. Tidak semuanya pil kecil.
 - [ ] Tidak ada subtitle kotak gelap, tidak ada teks bergoyang terus.
 - [ ] Tidak ada yang tertutup UI aplikasi: 9:16 → 10% atas dan 15% bawah kosong
       dari teks penting.

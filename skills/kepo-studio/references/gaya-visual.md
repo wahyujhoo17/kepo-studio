@@ -195,9 +195,23 @@ Teks adalah penanda, bukan subtitle.
 - **Label kata kunci:** 1–3 kata yang **persis** diucapkan narator, muncul
   pada waktu kata itu diucapkan (`waktu('frasa')`), menempel pada benda yang
   dimaksud.
-  - Gayanya pil putih dengan teks `tinta` bold 800. Istilah kunci memakai pil
-    `aksen` dengan teks putih.
-  - Ukuran pada kanvas 1080 lebar: 36–44 px, minimal 28 px.
+  - **Variasikan bentuknya.** Label yang semuanya pil kecil terasa monoton dan
+    sulit dibaca di HP. Ada lima bentuk (`bentuk` di label):
+
+    | Bentuk | Rupa | Pakai untuk |
+    |---|---|---|
+    | `judul` | huruf kapital raksasa selebar layar (±13% tinggi layar, 1 baris di 16:9, ≤ 2 baris di 9:16), putih dengan bayangan lembut; tinta di set terang | **istilah atau konsep** yang baru diperkenalkan (`adenosin`, `sistem glimfatik`), pertanyaan inti. Maksimal satu per adegan |
+    | `stiker` | huruf besar putih bergaris tepi tebal + bayangan warna aksen, sedikit miring | kata yang ditekankan (`aksen: true` otomatis jadi stiker) |
+    | `stabilo` | teks gelap besar di atas sapuan stabilo kuning (aksen: oranye) | frasa 3+ kata (otomatis); terbaca di latar apa pun |
+    | `kertas` | catatan kertas miring dengan selotip | label benda/waktu (`siang hari`, `lemari`) |
+    | `pil` | pil putih kecil | tag benda yang kecil saja |
+
+    Tanpa `bentuk`, sutradara memilih sendiri dan bergantian supaya tidak ada
+    dua label berturut-turut berbentuk sama.
+  - **Kalimat tokoh** memakai `balon` (balon kata besar, ekor menunjuk ke
+    tokoh), bukan label. Isinya tetap kata yang diucapkan.
+  - Ukuran minimal di kanvas 1080: pil 50 px, kertas 62 px, stabilo 70 px,
+    stiker 104 px, balon 54–64 px, kartu istilah 70/34 px.
 - **Angka besar:** 90–190 px, bold 800, di atas benda/kepala tokoh.
 - **Tipografi infografis** (latar gelap): angka/rasio sangat besar (800), lalu
   satu-dua baris huruf kapital tipis 300 berspasi lebar (`letter-spacing
