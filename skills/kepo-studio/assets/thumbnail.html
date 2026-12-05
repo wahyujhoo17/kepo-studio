@@ -109,7 +109,10 @@ function konfigurasi() {
 function markup(teks) {
   const aman = teks.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
   return aman.replace(/\*\*(.+?)\*\*/g, '<span class="kotak">$1</span>').replace(/\*(.+?)\*/g, '<span class="aksen">$1</span>')
-    // tanda baca penutup tidak boleh turun sendirian ke baris baru (kotak = inline-block)
+    // tanda baca penutup tidak boleh turun sendirian ke baris baru (kotak = inline-block).
+    // Aksen beberapa kata: hanya KATA TERAKHIR yang diikat ke tanda baca, supaya frasanya tetap bisa pindah baris
+    // (dulu seluruh frasa dikunci satu baris → huruf mengecil drastis).
+    .replace(/<span class="aksen">([^<]*\s)([^<\s]+)<\/span>([?!.,…？！。]+)/g, '<span class="aksen">$1</span><span style="white-space:nowrap"><span class="aksen">$2</span>$3</span>')
     .replace(/(<span class="(?:kotak|aksen)">[^<]*<\/span>)([?!.,…？！。]+)/g, '<span style="white-space:nowrap">$1$2</span>');
 }
 
