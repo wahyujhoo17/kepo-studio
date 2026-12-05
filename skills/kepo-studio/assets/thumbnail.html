@@ -38,8 +38,10 @@
   body { display: grid; place-items: center; font-family: var(--font); }
   #layar { position: relative; overflow: hidden; background: var(--tinta); transform-origin: center; }
   #layar > div { position: absolute; inset: 0; }
-  /* latar: set video yang sama, dikaburkan & digelapkan supaya tokoh dan judul menonjol */
-  #latar .set { filter: blur(7px) brightness(.62) saturate(1.15); transform: scale(1.08); transform-origin: center; }
+  /* latar: set video yang sama, dikaburkan. Bawaan TERANG & jenuh (thumbnail gelap tenggelam di beranda: CTR uji 2,9%);
+     latar: 'gelap' = gaya lama untuk topik malam/seram */
+  #latar .set { filter: blur(6px) brightness(1.02) saturate(1.35); transform: scale(1.08); transform-origin: center; }
+  #layar.gelap #latar .set { filter: blur(7px) brightness(.62) saturate(1.15); }
   #sinar { pointer-events: none; }
   /* tokoh: stiker dengan garis tepi putih + bayangan (terbaca di ukuran kecil) */
   .tokoh { position: absolute; filter: drop-shadow(7px 0 0 #fff) drop-shadow(-7px 0 0 #fff) drop-shadow(0 7px 0 #fff) drop-shadow(0 -7px 0 #fff) drop-shadow(0 24px 30px rgba(0,0,0,.5)); }
@@ -98,6 +100,8 @@ function konfigurasi() {
   }
   const kata = judul.replace(/\*/g, '').trim().split(/\s+/).length;
   if (kata > 5 && !/[぀-ヿ㐀-鿿฀-๿]/.test(judul)) peringatan.push(`judul thumbnail ${kata} kata; idealnya 2–5 kata`);
+  if (!T.ikon && !Object.values(tokoh).some((o) => o && o.pegang) && !Object.keys(tokoh).some((n) => !MANUSIA.includes(n) && n !== 'kepo'))
+    peringatan.push('thumbnail tanpa benda topik: tambah ikon, pegang (benda di tangan) atau makhluk (mis. otak) supaya topik terbaca dari gambar');
   return { ...T, judul, tokoh, set: T.set || A.set || 'konsep', opsi: T.opsi || (T.set ? {} : A.opsi || {}) };
 }
 
@@ -132,11 +136,15 @@ function pasTeks(kotak, el, maks, min) {
 function bangun() {
   const K = konfigurasi();
 
-  // 1. latar = set video, gelap di sisi teks
+  // 1. latar = set video; sisi teks diberi warna brand (bawaan) atau gelap (latar: 'gelap')
   Dunia.pasang($('latar'), K.set, { seed: 3, ...K.opsi, x: 0, y: 0, w: W, h: H });
+  const gelap = K.latar === 'gelap';
+  layar.classList.toggle('gelap', gelap);
+  const c = gelap ? '14,16,32' : null;
+  const warna = (a) => gelap ? `rgba(${c},${a})` : `color-mix(in srgb, var(--utama) ${Math.round(a * 100)}%, transparent)`;
   $('gelap').style.background = TEGAK
-    ? 'linear-gradient(180deg, rgba(14,16,32,.88) 0%, rgba(14,16,32,.55) 38%, rgba(14,16,32,0) 60%)'
-    : 'linear-gradient(90deg, rgba(14,16,32,.9) 0%, rgba(14,16,32,.6) 42%, rgba(14,16,32,0) 66%)';
+    ? `linear-gradient(180deg, ${warna(0.88)} 0%, ${warna(gelap ? 0.55 : 0.6)} 34%, ${warna(0)} 56%)`
+    : `linear-gradient(90deg, ${warna(0.9)} 0%, ${warna(gelap ? 0.6 : 0.62)} 40%, ${warna(0)} 62%)`;
 
   // 2. tokoh besar (maks 2), wajah dengan emosi kuat
   const daftar = Object.entries(K.tokoh).slice(0, 2);
@@ -144,14 +152,16 @@ function bangun() {
   const pusat = TEGAK ? [[0.5, 0], [0.84, 0]] : [[0.72, 0], [0.93, 0]];
   let utama = null;                                           // kotak tokoh utama di layar (termasuk tangan)
   daftar.forEach(([nama, o = {}], i) => {
-    const manusia = MANUSIA.includes(nama), skala = (i ? 0.62 : 1) * (o.skala || 1);
+    const manusia = MANUSIA.includes(nama), skala = (i ? 0.62 : 1) * (o.skala || (o.pegang && manusia ? 0.8 : 1));   // pegang: tokoh sedikit kecil supaya benda di dada terlihat
     const tinggi = (TEGAK ? (manusia ? 0.82 * H : 0.56 * H) : (manusia ? 1.36 * H : 0.84 * H)) * skala;
     const wadah = document.createElement('div');
     wadah.className = 'tokoh';
     wadah.style.zIndex = 2 - i;
     $('panggung').appendChild(wadah);
     const svg = Karakter.pasang(wadah, nama, { tinggi, kostum: o.kostum, ekspresi: o.ekspresi || 'kaget', cermin: o.cermin ?? (!TEGAK && !i ? true : false), warna: o.warna });
-    Karakter.pose(svg, o.pose || (i ? 'sorak' : 'panik'));
+    Karakter.pose(svg, o.pose || (o.pegang ? 'pegang' : i ? 'sorak' : 'panik'));
+    // benda topik di tangan (cangkir, hp, buku, kunci…): thumbnail tanpa benda = wajah generik yang tidak bercerita
+    if (o.pegang) [].concat(o.pegang).forEach((b) => { const x = typeof b === 'string' ? { nama: b } : b; Karakter.pegang(svg, x.nama, { skala: 1.3, putar: -45, ...x }); });   // putar -45: benda tegak di depan dada (pose 'pegang')
     const cx = (o.x ?? pusat[i][0]) * W;
     let atas = manusia ? (TEGAK ? 0.4 : 0.06) * H : H * (TEGAK ? 0.99 : 1.03) - tinggi;
     if (i) atas = manusia ? atas + tinggi * 0.25 : H * 1.02 - tinggi;

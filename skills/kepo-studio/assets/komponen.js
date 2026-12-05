@@ -629,11 +629,11 @@
       gsap.set(el, { autoAlpha: 0, clipPath: TUTUP });
       tl.set(el, { autoAlpha: 1 }, t)
         .fromTo(el, { clipPath: TUTUP }, { clipPath: BUKA, duration: 0.4, ease: 'power3.out', immediateRender: false }, t)
-        .from(logo, { scale: 0.3, rotation: -8, duration: 0.6, ease: 'back.out(2.2)' }, t + 0.25)
+        .from(logo, { scale: 0.3, rotation: -8, duration: Math.min(0.6, d * 0.45), ease: 'back.out(2.2)' }, t + Math.min(0.25, d * 0.15))
         .from(el.querySelectorAll('.km-gelang'), { scale: 0.6, opacity: 0, transformOrigin: '50% 50%', stagger: 0.08, duration: 0.6, ease: 'power3.out' }, t + 0.3)
         .to(el.querySelectorAll('.km-gelang'), { rotation: 40, transformOrigin: '50% 50%', duration: d, ease: 'none' }, t + 0.3)
         // logo "bernapas" pelan selama ditahan, supaya jeda 2–3 dtk tidak terasa beku
-        .to(logo, { scale: 1.05, duration: Math.max(0.3, (d - 1.35) / 2), yoyo: true, repeat: 1, ease: 'sine.inOut' }, t + 0.85)
+        .to(logo, { scale: d > 1.6 ? 1.05 : 1, duration: Math.max(0.3, (d - 1.35) / 2), yoyo: true, repeat: 1, ease: 'sine.inOut' }, t + 0.85)
         .fromTo(el, { clipPath: BUKA }, { clipPath: TUTUP, duration: 0.4, ease: 'power3.in', immediateRender: false }, t + d - 0.4)
         .set(el, { autoAlpha: 0 }, t + d);
       return t + d;

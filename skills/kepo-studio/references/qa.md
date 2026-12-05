@@ -36,6 +36,10 @@ Gabungkan jadi satu strip agar cepat diperiksa:
 - [ ] Tidak ada subtitle kotak gelap, tidak ada teks bergoyang terus.
 - [ ] Tidak ada yang tertutup UI aplikasi: 9:16 → 10% atas dan 15% bawah kosong
       dari teks penting.
+- [ ] Video tegak: frame 0 sudah berisi teks hook besar (`VIDEO.pembuka`),
+      durasi ≤ 45 dtk (maks 60), tanpa jeda logo, ajakan follow di tengah.
+- [ ] Thumbnail: latar terang, judul terbaca di lebar 320 px, ada benda topik
+      (`pegang`, makhluk, atau `ikon`), dan tidak ada peringatan thumbnail.
 
 **Gambar & gerak**
 - [ ] Tidak ada potongan/fade ke hitam; tiap pergantian adegan lewat kamera.

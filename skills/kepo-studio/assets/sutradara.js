@@ -494,8 +494,32 @@
     });
     lingkup = 0;
 
+    // ---------- 6b. judul pembuka (hook di frame pertama) & aturan Shorts ----------
+    // Di feed Shorts/TikTok penonton memutuskan swipe dalam ±1 dtk: frame pertama harus sudah berisi
+    // pertanyaan/angka mengejutkan dengan huruf besar, bukan adegan tenang yang baru bergerak.
+    if (VIDEO.pembuka) {
+      const o = typeof VIDEO.pembuka === 'string' ? { teks: VIDEO.pembuka } : VIDEO.pembuka;
+      const el = document.createElement('div');
+      el.className = 'pembuka';
+      const aman = String(o.teks || '').replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
+      el.innerHTML = aman.replace(/\*\*(.+?)\*\*/g, '<span class="kotak">$1</span>').replace(/\*(.+?)\*/g, '<span class="aksen">$1</span>');
+      Object.assign(el.style, { top: (o.y ?? (POTRET ? 0.12 : 0.08)) * H + 'px', fontSize: (o.ukuran || (POTRET ? 120 : 110)) + 'px' });
+      layar.appendChild(el);
+      const kata = String(o.teks || '').replace(/\*/g, '').trim().split(/\s+/).length;
+      if (kata > 7) awas(`pembuka: ${kata} kata; idealnya 3–7 kata supaya terbaca dalam 1 detik`);
+      const sampai = kapan(o.sampai, Math.min(2.5, DURASI));   // bawaan 2,5 dtk: sesudah itu label adegan mengambil alih
+      // terlihat penuh sejak t=0 (tanpa animasi masuk), sedikit "denyut" lalu keluar
+      tl.fromTo(el, { scale: 1 }, { scale: 1.04, duration: 0.25, yoyo: true, repeat: 1, ease: 'sine.inOut' }, 0.05);
+      tl.to(el, { autoAlpha: 0, y: -40, duration: 0.3, ease: 'power2.in' }, Math.max(0.6, sampai - 0.3));
+    } else if (POTRET) awas('video tegak (Shorts) tanpa VIDEO.pembuka: tulis teks hook 3–7 kata yang tampil sejak frame pertama');
+    if (POTRET && DURASI > 62)
+      awas(`video tegak ${Math.round(DURASI)} dtk: untuk Shorts/TikTok target 20–45 dtk (satu fakta). Jangan memotong video panjang jadi Shorts utuh — buat naskah Shorts sendiri`);
+
     if (VIDEO.logo) {
-      const o = typeof VIDEO.logo === 'string' ? { teks: VIDEO.logo } : VIDEO.logo;
+      const o0 = typeof VIDEO.logo === 'string' ? { teks: VIDEO.logo } : VIDEO.logo;
+      // Shorts (tegak) tanpa jeda: logo cuma kilasan 1 dtk & tanpa jingle (jingle akan menimpa narasi)
+      const pendek = POTRET && !window.__jedaLogo;
+      const o = pendek ? { durasi: 1, musik: false, ...o0 } : o0;
       // jeda logo (template): narasi berhenti `jeda` dtk dan logo tampil penuh selama itu
       const j = window.__jedaLogo;
       const tLogo = j ? j.pada : kapan(o.pada, 0.5);
@@ -507,7 +531,7 @@
         if (/\.(mp3|wav|m4a|ogg)$/i.test(m)) tambahAudio({ src: m, mulai: tLogo, volume: vol, peran: 'jingle' });
         else { if (!SFX.includes(m)) awas(`logo: musik "${m}" tidak ada di pustaka bawaan (${SFX.join(', ')})`); tambahAudio({ sfx: m, mulai: tLogo, volume: vol, peran: 'jingle' }); }
       }
-      if (!j && (o.jeda ?? 2.5) > 0 && o.pada != null && window.TRANSKRIP && !window.TRANSKRIP.sintetis)
+      if (!j && (o.jeda ?? (POTRET ? 0 : 2.5)) > 0 && o.pada != null && window.TRANSKRIP && !window.TRANSKRIP.sintetis)
         awas('logo: jeda narasi tidak terpasang — template.html lama? Salin ulang assets/template.html');
     }
     if (typeof VIDEO.ekstra === 'function') VIDEO.ekstra(api(null));

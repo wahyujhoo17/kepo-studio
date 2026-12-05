@@ -54,6 +54,32 @@ Urutannya:
 Untuk reels (≤ 60 dtk), hook selesai dalam 3 detik. Untuk video panjang, hook
 boleh 30–90 detik asal tiap 5–8 detik ada gambar baru.
 
+### Shorts / Reels / TikTok (video tegak) — aturan sendiri
+
+Data channel sendiri (Des 2026): Short 50 dtk ditonton rata-rata 32%, Short
+2:21 hanya 25%, dan 36–46% penonton swipe di detik pertama. Feed berhenti
+mendorong video yang tidak ditonton sampai habis. Karena itu:
+
+- **Durasi 20–45 detik, satu fakta.** Bukan ringkasan video panjang. Lebih
+  dari ±60 detik → `sutradara.js` memberi peringatan.
+- **Naskah Shorts ditulis sendiri**, bukan video panjang yang dipotong
+  vertikal. Boleh memakai ulang potongan `vo.mp3` (hemat kredit), tapi pilih
+  satu fakta paling mengejutkan + jawabannya.
+- **Kalimat pertama = fakta/angka paling mengejutkan**, bukan cerita
+  pemanasan. "Melek 19 jam sama dengan mabuk." lebih kuat daripada "Nonton
+  satu episode, eh kebablasan…".
+- **Frame pertama sudah berisi teks hook besar** (`VIDEO.pembuka`, 3–7 kata),
+  terlihat penuh tanpa animasi masuk. Penonton memutuskan swipe dalam ±1 detik.
+- **Tanpa jeda logo.** Di video tegak logo hanya kilasan 1 detik tanpa jingle
+  (otomatis); narasi tidak berhenti.
+- **Ajak follow/subscribe di tengah**, sesudah fakta pertama terjawab (±60%
+  durasi), satu kalimat pendek. Di end card penonton sudah pergi.
+- **Akhir yang memancing tonton ulang**: kalimat terakhir menyambung ke
+  kalimat pertama (loop), bukan "sekian dulu".
+- **Jadwal**: video panjang tayang dulu; Short dari topik yang sama menyusul
+  1–2 hari kemudian sebagai cuplikan yang mengarah ke video panjang. Jangan
+  tayang bersamaan dengan isi yang sama — video panjang kehilangan tayangan.
+
 ## 3. Alur isi (dengan porsi durasi)
 
 | Bagian | Porsi | Isi |
@@ -112,7 +138,8 @@ adalah contoh nada, bukan untuk diterjemahkan kata per kata.
 ## 4. Logo dan tanda bab
 
 - **Logo pembuka:** setelah hook, logo asli dari profil muncul 2–3 detik dengan
-  musik logo, dan narasi **berhenti** selama itu (lihat `VIDEO.logo.jeda`). Jeda
+  musik logo, dan narasi **berhenti** selama itu (lihat `VIDEO.logo.jeda`).
+  Video tegak (Shorts): tanpa jeda, logo hanya kilasan 1 detik tanpa jingle. Jeda
   tidak perlu ditulis di teks voice-over: template menyisipkannya sendiri di celah
   sunyi sesudah hook. Logo tidak digambar ulang.
 - **Tanda bab** untuk video lebih dari 3 menit: transisi sapuan warna atau iris

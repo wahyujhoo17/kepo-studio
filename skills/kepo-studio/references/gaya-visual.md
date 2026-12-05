@@ -355,9 +355,20 @@ penasaran dalam setengah detik, dengan janji yang memang ditepati video.
 - **Wajah dengan emosi kuat** (kaget, bingung, aha) menghadap ke arah judul.
   Maksimal 2 tokoh; tokoh utama besar, terpotong di bawah lebih baik daripada
   kecil utuh.
-- **Kontras tinggi**: latar = set video yang sama tapi buram dan gelap, tokoh
-  diberi garis tepi putih seperti stiker. Satu ikon pendukung boleh
-  (`ikon: 'petir'` atau `{ ikon, coret: true }`).
+- **Terang & kontras tinggi**: latar = set video yang sama, buram tapi
+  **terang dan jenuh**, sisi judul diberi warna brand (bawaan). Thumbnail gelap
+  tenggelam di beranda: versi gelap di channel ini hanya mendapat CTR 2,9%.
+  `latar: 'gelap'` hanya untuk topik malam/seram yang memang butuh suasana.
+  Tokoh diberi garis tepi putih seperti stiker.
+- **Benda topik wajib terlihat**: wajah saja tidak bercerita. Beri benda di
+  tangan tokoh (`pegang: 'cangkir'`: kunci, cangkir, kertas, buku, hp, sapu,
+  selang), makhluk topik sebagai tokoh kedua (mis. `makhluk` bentuk `otak`),
+  atau lencana ikon (`ikon: 'petir'`, `{ ikon, coret: true }`). Tanpa salah
+  satunya → peringatan.
+- **Bersaing dengan channel besar**: video kita muncul di "video terkait" di
+  samping explainer populer. Sebelum render, bayangkan thumbnail di sebelah
+  mereka: apa yang membuat orang memilih punya kita? Biasanya angka besar,
+  benda yang aneh, atau ekspresi yang lebih ekstrem.
 - **Jujur**: tokoh, kostum, dan set dari video itu sendiri; pertanyaannya
   dijawab di video.
 - **Tes ukuran kecil**: perkecil ke lebar ±320 px. Judul masih terbaca, wajah
@@ -370,11 +381,13 @@ Di `video.js`:
 ```js
 thumbnail: [   // array = varian uji A/B (?varian=1, 2, …); objek tunggal juga boleh
   { judul: 'Server *nggak capek*?', tokoh: { kepo: { ekspresi: 'kaget', pose: 'panik' } }, set: 'server', ikon: 'petir' },
+  { judul: 'Begadang = *bego*?', tokoh: { bima: { ekspresi: 'kaget', pegang: 'cangkir' } }, set: 'malam', ikon: 'otak' },
   { judul: 'Nyala **24 jam**?!', tokoh: { bima: { ekspresi: 'kaget', pose: 'panik' }, kepo: { ekspresi: 'aha' } } },
 ],
 ```
 
-Kunci lain: `opsi` (opsi set), `pita: 'Part 2'` (label kecil kiri atas),
+Kunci lain: `latar: 'gelap'` (gaya lama), per tokoh `pegang` (benda di tangan,
+otomatis pose `pegang`), `opsi` (opsi set), `pita: 'Part 2'` (label kecil kiri atas),
 `kapital: false` (tanpa huruf besar semua), per tokoh `kostum`, `cermin`,
 `skala`, `x`/`y` (geser, pecahan layar), `miring` (derajat). Tanpa
 `thumbnail`, halaman memakai set & tokoh adegan pertama dan kalimat tanya

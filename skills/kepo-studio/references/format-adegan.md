@@ -25,13 +25,16 @@ window.VIDEO = {
   naskah: `…teks narasi lengkap…`,          // untuk timing sketsa sebelum audio ada
   logo: { src: 'logo.png', srcGelap: 'logo-putih.png', latar: '#1F4FBF', ukuran: 0.75, pada: 'frasa', jeda: 2.5, musik: 'logo' },
                                              // opsional: logo pembuka sesudah hook. Versi logo dipilih dari terang-gelap `latar`.
-                                             // jeda (default 2.5, 0 = mati): narasi BERHENTI sekian detik di celah sunyi
+                                             // jeda (default 2.5; video tegak 0 → logo kilasan 1 dtk tanpa jingle): narasi BERHENTI sekian detik di celah sunyi
                                              //   pertama sesudah `pada`; logo tampil penuh selama itu, semua kata sesudahnya
                                              //   (adegan, label, .srt) otomatis mundur, render menyisipkan sunyi ke vo.mp3.
                                              // musik: jingle logo bawaan 'logo' (default), nama sfx lain, berkas sendiri
                                              //   ('audio/jingle.mp3'), atau false; volumeMusik default 0.8
                                              // (default warna aksen); `ukuran` = lebar (lencana ±0,45, wordmark ±0,75). { teks: 'KEPO' } juga bisa
   musik: { src: 'audio/musik.mp3', volume: 0.22, duck: true, loop: true, fadeOut: 1.5 },  // opsional: musik latar auto-ducking
+  pembuka: 'Melek 19 jam = *mabuk*?!',      // WAJIB untuk video tegak (Shorts): teks hook 3–7 kata yang sudah terlihat
+                                             //   di frame pertama, keluar sesudah 2,5 dtk. *kata* = kuning, **kata** = kotak aksen.
+                                             //   Objek: { teks, sampai: 'frasa' | detik, ukuran: 120, y: 0.12 }
   volumeSfx: 0.6,                            // opsional: volume utama semua efek suara (pop, whoosh, transisi…), default 0.6;
                                              //   1 = keras seperti versi lama, 0.4 = lebih halus. Narasi, musik & jingle logo tidak ikut.
   penutup: 3.6,                              // opsional: detik end card sesudah narasi (tombol subscribe ditekan + logo)

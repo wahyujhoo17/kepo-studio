@@ -76,6 +76,12 @@
   .b-judul.terang .pil { color: var(--tinta); text-shadow: 0 8px 0 rgba(255,255,255,.55), 0 18px 40px rgba(0,0,0,.18); }
   .b-judul.aksen .pil { color: var(--kuning); }
   .b-judul.terang.aksen .pil { color: var(--aksen); }
+  /* judul pembuka (VIDEO.pembuka): teks hook besar yang sudah terlihat di frame pertama */
+  .pembuka { position: absolute; left: 6%; right: 6%; text-align: center; z-index: 60; pointer-events: none; font-weight: 800; line-height: 1;
+    letter-spacing: -.02em; text-transform: uppercase; color: #fff; -webkit-text-stroke: .11em var(--tinta); paint-order: stroke fill;
+    text-shadow: 0 .07em 0 var(--tinta), 0 .14em .24em rgba(0,0,0,.4); }
+  .pembuka .aksen { color: var(--kuning); }
+  .pembuka .kotak { display: inline-block; background: var(--aksen); padding: 0 .14em .04em; border-radius: .12em; transform: rotate(-2deg); -webkit-text-stroke: .08em var(--tinta); }
   .angka { transform: translate(-50%, -50%); font-weight: 800; color: var(--aksen); line-height: .9; letter-spacing: -.03em; z-index: 50; white-space: nowrap; }
 
   #debug { position: fixed; left: 12px; bottom: 12px; right: 12px; display: none; gap: 12px; align-items: center;
@@ -149,13 +155,14 @@ function waktu(frasa, cadangan = 0, ke = 1, sejak = 0) { const r = cariFrasa(fra
 
 /**
  * Jeda logo: narasi BERHENTI selama logo pembuka tampil (VIDEO.logo.jeda, default 2,5 dtk; 0 = tanpa jeda).
+ * Video tegak 9:16 (Shorts/Reels/TikTok): default 0 — jeda tanpa narasi di Shorts = saat paling gampang di-swipe.
  * Titik potong = celah sunyi pertama pada/sesudah VIDEO.logo.pada. Semua kata sesudahnya digeser `jeda` detik,
  * jadi adegan, label, mulut tokoh, dan .srt ikut mundur; render.mjs menyisipkan sunyi yang sama ke vo.mp3.
  */
 function sisipJedaLogo(T) {
   const L = window.VIDEO && VIDEO.logo;
   if (!T || !T.kata || !L || typeof L !== 'object' || L.pada == null) return null;
-  const d = L.jeda ?? 2.5;
+  const d = L.jeda ?? (H > W ? 0 : 2.5);
   if (!(d > 0)) return null;
   const p = typeof L.pada === 'object' ? L.pada : (typeof L.pada === 'number' ? { t: L.pada } : { frasa: L.pada });
   const t0 = p.t ?? (cariFrasa(p.frasa, p.ke || 1).mulai + (p.geser || 0));
