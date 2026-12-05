@@ -3,7 +3,7 @@ name: kepo-studio
 description: Produce consistent 2D animated explainer videos in any language (Indonesian default) — curious question title, casual funny script, fixed cast (mascot + characters) that acts in sync with every spoken word and wears topic costumes (ancient China, Egypt, doctor, astronaut…), ElevenLabs voice-over, auto-ducked music, built-in SFX, speech-matched on-screen text, layered sets with one moving camera, rendered to MP4 with a matching .srt subtitle file and a click-worthy thumbnail. Channel identity lives in one profile file. Use whenever the user asks for an explainer/educational video, "why/how/what if" content, science/tech/health/history/product explainers, Reels/Shorts/TikTok explainers, educational scripts/VO, subtitles/captions or thumbnails for such videos, or a video "consistent" or "like the previous one" — even without naming this skill, including revising or checking videos. Juga dipicu untuk video penjelasan, video edukasi, konten "kok bisa / kenapa / gimana / bagaimana kalau".
 license: MIT
 metadata:
-  version: "1.14.0"
+  version: "1.15.0"
   updated: "2026-12-05"
 ---
 
@@ -69,6 +69,7 @@ voice ID, maskot, running gag, logo, CTA.
 | [`references/karakter.md`](./references/karakter.md) | Saat ada karakter di layar (hampir selalu). |
 | [`references/audio-elevenlabs.md`](./references/audio-elevenlabs.md) | Saat membuat voice-over, musik, efek suara, atau timing teks. |
 | [`references/format-adegan.md`](./references/format-adegan.md) | **Saat menulis `video.js`** (selalu, untuk setiap video). |
+| [`references/sinematografi.md`](./references/sinematografi.md) | Saat storyboard: ukuran shot, sudut (rendah/tinggi/dutch), gerak kamera (dorong, orbit, crane, goyang, vertigo), rack focus, transisi (lewat benda, pan, fokus, match cut), dan **diet teks**. |
 | [`references/qa.md`](./references/qa.md) | Sebelum menunjukkan hasil ke user. Wajib. |
 | [`assets/template.html`](./assets/template.html) | Halaman pemutar & kontrak render (dunia + kamera + label + audio). Tidak diubah kecuali warna/rasio. |
 | [`assets/video.js`](./assets/video.js) | **Isi video sebagai data** (format adegan): naskah, adegan, ketukan. Contoh yang bisa dijalankan; ganti seluruhnya. |
@@ -106,6 +107,9 @@ suara terpakai), jadi tiap tahap punya titik "tunjukkan ke user".
 3. **Storyboard = `video.js`** (`references/format-adegan.md`): satu adegan
    per set, satu ketukan per momen — frasa → kamera → **aksi tokoh** (gestur +
    ekspresi, lihat `references/karakter.md` bagian Akting) → label/komponen.
+   Tiap kalimat dijawab dulu dengan **gambar** (peragaan, insert, gerak kamera,
+   fokus — `references/sinematografi.md`); teks hanya untuk istilah baru,
+   angka, dan tulisan di dunia.
    Sebelum menulis adegan, **rancang dunianya** (`references/gaya-visual.md`
    § Set khusus per video): setiap tempat/kegiatan yang diucapkan diperagakan
    di set yang cocok, metafora punya set sendiri, angka digambar sesuai
@@ -174,17 +178,24 @@ kata. Sisanya sama.
   mesin, bukan ingatan. Jangan menulis ulang animasi dengan tangan.
 - **Satu video = satu pertanyaan = satu metafora.** Penonton HP hanya sanggup
   memegang satu peta mental; metafora kedua meruntuhkan yang pertama.
-- **Teks di layar = kata yang diucapkan, persis.** Mata dan telinga yang
-  menerima hal berbeda membuat bingung. Bukan subtitle kotak gelap ala film,
-  melainkan label kata kunci yang menempel pada objek. Subtitle lengkap
-  disediakan terpisah sebagai `.srt` (penonton menyalakannya sendiri).
+- **Visual dulu, teks sedikit.** Penonton paham lewat gambar dan aksi; layar
+  penuh label terasa murahan. Teks hanya untuk istilah baru, angka, dan
+  tulisan yang ada di dunia (Shorts ≤ 1 per ±7 dtk, `sutradara.js`
+  memperingatkan). Teks yang ada = kata yang diucapkan, persis: mata dan
+  telinga yang menerima hal berbeda membuat bingung. Subtitle lengkap
+  disediakan terpisah sebagai `.srt`.
+- **Kamera berpikir seperti kamera film.** 2D bukan berarti datar: ukuran shot
+  berganti, sudut rendah/tinggi/dutch, dorong, orbit, crane, rack focus,
+  transisi menembus benda. Semua dipilih karena kalimatnya membutuhkan,
+  bukan hiasan (`references/sinematografi.md`). Pelajari tata bahasa film dari
+  video mana pun, tetapi jangan tiru gag, motif, atau kartu khas channel lain.
 - **Thumbnail jujur.** Judul thumbnail menjanjikan pertanyaan yang memang
   dijawab video; tokoh dan set dari video itu sendiri. Clickbait yang tidak
   dibayar isinya merusak kepercayaan channel.
 - **Teks bergerak pelan** (masuk 0,3–0,6 detik lalu diam). Teks yang terus
   bergoyang membuat pusing dan tak terbaca.
-- **Tidak ada potongan ke hitam.** Pindah adegan lewat gerak kamera: zoom ke
-  benda, geser, naik-turun. Benda penutup adegan = pembuka adegan berikutnya.
+- **Tidak ada potongan ke hitam.** Pindah adegan lewat gerak kamera: zoom
+  menembus benda, pan, whip, fokus, match cut. Benda penutup adegan = pembuka adegan berikutnya.
   Transisi warna (sapuan, iris, panel geser) hanya untuk tanda bab atau logo.
 - **Tiap video punya dunianya sendiri.** Set bawaan hanya resep; latar yang
   sama di setiap video membuat channel terasa template. Kata kerja dan tempat

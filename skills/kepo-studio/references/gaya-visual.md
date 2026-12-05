@@ -153,6 +153,10 @@ Aturan:
 
 ## 3. Framing: pilih satu per kalimat
 
+Kosakata lengkap shot, sudut (rendah/tinggi/dutch), gerak kamera (dorong, orbit,
+crane, goyang, vertigo), rack focus, dan transisi ada di
+`references/sinematografi.md`. Pilih dari alasan naskah, bukan hiasan.
+
 | Shot | Kapan | Contoh |
 |---|---|---|
 | **Medium close-up di balik meja** | tokoh bereaksi/bertanya; badan bawah tertutup meja | adegan 2 |
@@ -203,7 +207,8 @@ dari hitam.
 - **Dorong masuk** pelan (zoom 1 → 1,15–1,3) saat penjelasan memuncak.
 - **Whip-pan** ke set sebelah (0,5–0,6 dtk, `power3.inOut`) dengan motion blur
   14 px untuk ganti tempat. `sutradara.js` mengatur ini dari kunci `kamera`/`masuk` di `video.js`.
-- **Zoom masuk ke benda** → benda itu menjadi set berikutnya.
+- **Zoom menembus benda** (`masuk: 'lewat'`) → benda itu (layar, jendela, lensa) menjadi set berikutnya.
+- **Pan pelan** (`masuk: 'pan'`) bila dua set bersebelahan harus terasa satu ruang; **fokus** (`masuk: 'fokus'`) untuk lamunan / "sementara itu"; **match cut** (`potong` + bingkai yang bentuknya sama).
 - **Masuk ke kepala** (`masuk: 'kepala'`): kepala tokoh dari adegan sebelumnya
   membesar memenuhi layar, kamera "masuk" lewat kepalanya, lalu adegan baru
   (dunia di dalam kepala) terbuka. Untuk metafora "di otak kita ada…". Maks.
@@ -261,7 +266,11 @@ kalkulator, gigi, jarum, rumah, hp). Ikon baru: viewBox 100×100, satu warna.
 
 ## 9. Teks di layar
 
-Teks adalah penanda, bukan subtitle.
+Teks adalah penanda, bukan subtitle. **Visual dulu:** kalimat yang bisa
+diperagakan (benda di tangan, insert, perbandingan ukuran, gerak kamera) tidak
+diberi teks. Teks hanya untuk istilah baru, angka/satuan, dan tulisan yang
+memang ada di dunia (papan, label kotak, layar). Target Shorts ≤ 1 teks per ±7
+dtk (`sutradara.js` memperingatkan). Lihat `references/sinematografi.md` § Diet teks.
 
 - **Label kata kunci:** 1–3 kata yang **persis** diucapkan narator, muncul
   pada waktu kata itu diucapkan (`waktu('frasa')`), menempel pada benda yang

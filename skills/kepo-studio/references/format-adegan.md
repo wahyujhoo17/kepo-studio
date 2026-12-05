@@ -60,7 +60,7 @@ detik (`t: 12.4`) hanya untuk hal yang tidak terikat ucapan.
 | `set` | nama set dari `dunia.js`: `belajar`, `klinik`, `server`, `infografis`, `malam`, `jalan`, `toko`, `cina-kuno`, `konsep`, `diagram`, `kamar`, `kamar-mandi`, `kelas`, `dapur`, `panggung`, `studio-dj`, `penampang`, `bilik`, `partitur` (atau set khusus video di `Dunia.SET`, lihat Set baru) |
 | `opsi` | opsi set, mis. `{ waktu: 'senja' }` (jalan, kamar: `'pagi'`/`'malam'`), `{ warna: '#4B2C8C' }` (konsep, diagram, panggung, studio-dj), `{ kepala: { x: 0.5, y: 0.57 } }` (penampang), `{ seed: 4 }` |
 | `mulai` | frasa saat adegan dimulai. Adegan pertama selalu 0. Pakai frasa **panjang & khas** (`'Jadi, lagu nyangkut'`, bukan `'Jadi'`): frasa pendek bisa cocok dengan kata yang lebih awal, sehingga adegan sebelumnya terpotong. Sutradara memperingatkan bila ada ketukan adegan sebelumnya yang jatuh sesudah adegan ini mulai |
-| `masuk` | cara masuk: `'whip'` (default, pan cepat + motion blur), `'potong'`, `'sapuan'`, `'iris'`, `'panel'` (untuk ganti bab atau ganti tema), `'kepala'` (kamera masuk ke kepala tokoh adegan sebelumnya; untuk metafora "di dalam otak") |
+| `masuk` | cara masuk: `'whip'` (default, pan cepat + motion blur), `'pan'` (pan pelan, dua ruang bersebelahan), `'lewat'` (zoom menembus benda adegan sebelumnya: `transisi: { titik: 'jendela' }` / `{ tokoh: 'bima' }` / `{ x, y }`), `'fokus'` (buram lalu tajam: lamunan, "sementara itu"), `'potong'` (juga untuk match cut), `'sapuan'`, `'iris'`, `'panel'` (ganti bab/tema), `'kepala'` (kamera masuk ke kepala tokoh adegan sebelumnya). Pilih dari alasan naskah: `references/sinematografi.md` § Transisi |
 | `transisi` | opsi transisi warna, mis. `{ warna: '#B23A30' }`; untuk `'kepala'`: `{ tokoh: 'bima', ekspresi: 'heran', latar: '#…' }` |
 | `sfx` | efek suara saat transisi masuk, mis. `'whoosh'` atau `'transisi'` (lihat kunci `sfx` di bawah) |
 | `kamera` | framing awal adegan (default `'lebar'`) |
@@ -105,12 +105,22 @@ teks**.
 | Nilai | Hasil |
 |---|---|
 | `'lebar'` | seluruh set |
+| `'penuh:bima'` | seluruh tubuh (full shot) |
 | `'medium:bima'` | setengah badan, kepala utuh |
 | `'dekat:bima'` | wajah |
+| `'ekstrem:bima'` | extreme close-up: mata–mulut memenuhi layar, kepala terpotong (jarang) |
+| `'detail:layar'` / `'detail:bima'` | insert: titik set atau tangan/benda di badan tokoh, zoom 2,4 |
 | `'medium:kirana,kepo'` | dua tokoh dalam satu bingkai |
 | `'titik:meja'` | titik penting set (`set.titik`), mis. `titik:layar`, `titik:gerbang` |
 | `{ x, y, z }` | pecahan set + zoom |
 | `{ ke: 'dekat:bima', potong: true }` / `{ ke: …, durasi: 2.5 }` | pindah instan / dorong pelan |
+| `{ ke, sudut }` | `sudut`: `'rendah'` (menengadah: besar, megah), `'tinggi'` (menunduk: kecil, kewalahan), `'miring'`/`'miring-kiri'` (dutch: bingung, aneh), `'datar'` |
+| `{ ke, gerak, durasi }` | `gerak`: `'dorong'`, `'tarik'`, `'geser'`/`'geser-kiri'`, `'orbit'`/`'orbit-kiri'`, `'naik'`, `'turun'`, `'goyang'` (panik), `'vertigo'` (dolly zoom). Default 2,6 dtk, dipotong sebelum adegan berganti |
+| `{ ke, fokus }` / kunci ketukan `fokus` | rack focus: `'belakang'`, `'subjek'`, `'depan'` |
+
+Kamera adegan (`kamera` di tingkat adegan) menerima bentuk yang sama.
+**Setiap sudut, gerak, dan fokus harus punya alasan dari kalimatnya**
+(`references/sinematografi.md`); tanpa alasan, pakai shot dasar.
 
 Kamera bergerak sedikit **sebelum** frasa (0,15 dtk) supaya tiba tepat saat
 kata diucapkan.

@@ -182,17 +182,29 @@ function waktuVo(t) { const j = window.__jedaLogo; if (!j || t < j.pada) return 
 const tl = gsap.timeline({ paused: true });
 
 /* ---------- kamera ---------- */
-const kam = { x: 0, y: 0, z: 1, nx: 0, ny: 0 };
+// r = putar (dutch), rx = dongak (+ sudut rendah, − sudut tinggi), ry = orbit; px/py = paralaks tambahan
+// (lapisan dekat bergeser lebih jauh); gx/gy/gr = goyang kamera tangan. Lihat references/sinematografi.md.
+const kam = { x: 0, y: 0, z: 1, nx: 0, ny: 0, r: 0, rx: 0, ry: 0, px: 0, py: 0, gx: 0, gy: 0, gr: 0 };
+window.__kam = kam;                                               // untuk QA (lihat posisi kamera per detik)
 function terapkanKamera() {
-  const x = kam.x + kam.nx, y = kam.y + kam.ny;
-  kamera.style.transform = `translate(${W / 2 - x * kam.z}px, ${H / 2 - y * kam.z}px) scale(${kam.z})`;
-  dunia.style.setProperty('--z', kam.z);
-  if (window.Dunia) Dunia.parallax(kam.nx, kam.ny);              // lapisan dekat bergerak lebih jauh
+  const x = kam.x + kam.nx + kam.gx, y = kam.y + kam.ny + kam.gy;
+  const r = kam.r + kam.gr, sudut = Math.abs(r) + Math.abs(kam.rx) + Math.abs(kam.ry);
+  const z = kam.z * (1 + sudut * 0.014);                            // sedikit diperbesar: tepi set tidak terbuka saat miring
+  let tf = `translate(${W / 2 - x * z}px, ${H / 2 - y * z}px) scale(${z})`;
+  if (sudut > 0.01)                                                 // 2.5D: bidang dunia diputar di depan lensa, berporos tengah layar
+    tf = `translate(${W / 2}px, ${H / 2}px) perspective(${Math.round(Math.max(W, H) * 1.5)}px) rotateX(${kam.rx}deg) rotateY(${kam.ry}deg) rotate(${r}deg) translate(${-W / 2}px, ${-H / 2}px) ` + tf;
+  kamera.style.transform = tf;
+  dunia.style.setProperty('--z', z);
+  if (window.Dunia) Dunia.parallax(kam.nx + kam.px, kam.ny + kam.py);   // lapisan dekat bergerak lebih jauh
 }
-/** Arahkan kamera ke titik dunia (x,y) dengan zoom z, mulai detik t. */
-function sorot(t, x, y, z, dur = 1.1, ease = 'power2.inOut') {
-  if (t === 0 && dur === 0) { Object.assign(kam, { x, y, z }); terapkanKamera(); return; }
-  tl.to(kam, { x, y, z, duration: dur, ease, onUpdate: terapkanKamera, immediateRender: false }, t);
+/** Arahkan kamera ke titik dunia (x,y) dengan zoom z, mulai detik t. `lain`: sudut & paralaks ({ r, rx, ry, px, py }). */
+function sorot(t, x, y, z, dur = 1.1, ease = 'power2.inOut', lain = {}) {
+  if (t === 0 && dur === 0) { Object.assign(kam, { x, y, z, ...lain }); terapkanKamera(); return; }
+  tl.to(kam, { x, y, z, ...lain, duration: dur, ease, onUpdate: terapkanKamera, immediateRender: false }, t);
+}
+/** Tween bebas properti kamera (gerak, goyang). */
+function gerakKamera(t, props, dur, ease = 'sine.inOut') {
+  tl.to(kam, { ...props, duration: dur, ease, onUpdate: terapkanKamera, immediateRender: false }, t);
 }
 /** Kamera "bernapas" pelan sepanjang video agar tidak pernah beku. */
 function napasKamera(total) {
@@ -299,7 +311,7 @@ function sfx(nama, t, volume = 0.55) { tambahAudio({ sfx: nama, mulai: Math.max(
 function adegan(DURASI) {
   if (!window.VIDEO) throw new Error('video.js belum ada atau tidak mengisi window.VIDEO. Lihat references/format-adegan.md');
   napasKamera(DURASI);
-  const hasil = Sutradara.jalankan(window.VIDEO, { tl, dunia, layar, kamera, W, H, DURASI, sorot, label, angka, waktu, tambahAudio, sfx });
+  const hasil = Sutradara.jalankan(window.VIDEO, { tl, dunia, layar, kamera, W, H, DURASI, sorot, gerakKamera, kam, label, angka, waktu, tambahAudio, sfx });
   if (DEBUG && hasil.peringatan.length) console.table(hasil.peringatan);
 }
 /* =============== /ADEGAN =============== */

@@ -642,7 +642,7 @@
       set.style.cssText = `position:absolute;left:${x}px;top:${y}px;width:${w}px;height:${h}px;overflow:hidden`;
       const lapis = (kelas, isi, b, kedalaman, gaya = '') => {
         const d = document.createElement('div');
-        d.className = 'lapis ' + kelas; d.dataset.kedalaman = kedalaman;
+        d.className = 'lapis ' + kelas; d.dataset.kedalaman = kedalaman; d.dataset.blur = b || 0;   // blur dasar (rack focus kembali ke sini)
         d.style.cssText = `position:absolute;inset:0;${b ? `filter:blur(${b}px);` : ''}${gaya}`;
         d.innerHTML = isi || ''; set.appendChild(d); return d;
       };
@@ -715,13 +715,39 @@
       tempat.appendChild(d); return d;
     },
 
-    /** Gerak parallax: panggil di terapkanKamera dengan offset napas kamera (nx, ny). */
+    /**
+     * Gerak parallax: panggil di terapkanKamera dengan offset kamera (napas + orbit/geser).
+     * Lapisan diperbesar secukupnya supaya geserannya tidak membuka tepi set; `l._skala` = skala tambahan
+     * (vertigo: latar membesar sementara tokoh tetap).
+     */
     parallax(nx, ny) {
       document.querySelectorAll('.lapis[data-kedalaman]').forEach((l) => {
         const k = Number(l.dataset.kedalaman) - 1;
-        if (!k) return;
-        const s = l.classList.contains('lapis-belakang') ? 1.04 : l.classList.contains('lapis-depan') ? 1.06 : 1;
-        l.style.transform = `translate(${-nx * k * 2}px, ${-ny * k * 2}px) scale(${s})`;
+        const s0 = l.classList.contains('lapis-belakang') ? 1.04 : l.classList.contains('lapis-depan') ? 1.06 : 1;
+        const dx = -nx * k * 2, dy = -ny * k * 2;
+        if (!k && !l._skala) return;
+        const set = l.parentElement, w = (set && set.offsetWidth) || 1920, h = (set && set.offsetHeight) || 1080;
+        const perlu = k ? 1 + (2 * Math.max(Math.abs(dx) / w, Math.abs(dy) / h)) + 0.004 : 1;
+        const s = Math.max(s0, perlu) * (l._skala || 1);
+        l.style.transform = `translate(${dx}px, ${dy}px) scale(${s})`;
+      });
+    },
+    /**
+     * Rack focus: pindahkan fokus set ke 'belakang' | 'subjek' | 'depan' mulai t selama dur.
+     * Lapisan yang difokus menjadi tajam, yang lain buram sesuai jaraknya.
+     */
+    fokus(tl, set, ke, t, dur = 0.6) {
+      const el = set.el || set;
+      const urut = { 'lapis-belakang': 0, 'lapis-subjek-belakang': 0.7, 'lapis-subjek': 1.5, 'lapis-meja': 1.5, 'lapis-dekat': 1.6, 'lapis-depan-subjek': 2.2, 'lapis-depan': 3 };
+      const titik = { belakang: 0, subjek: 1.5, depan: 3 }[ke];
+      if (titik == null) return;
+      el.querySelectorAll('.lapis[data-blur]').forEach((l) => {
+        const kelas = Object.keys(urut).find((c) => l.classList.contains(c));
+        if (!kelas) return;
+        const dasar = Number(l.dataset.blur) || 0;
+        const b = ke === 'subjek' ? dasar : Math.round(Math.abs(urut[kelas] - titik) * 4.5);
+        const tambahan = kelas === 'lapis-depan-subjek' ? ' brightness(.78) saturate(.85)' : '';
+        tl.to(l, { filter: `blur(${b}px)${tambahan}`, duration: dur, ease: 'power2.inOut' }, t);
       });
     },
   };

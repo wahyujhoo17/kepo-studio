@@ -29,6 +29,10 @@ Gabungkan jadi satu strip agar cepat diperiksa:
 - [ ] Setiap label adalah kata yang **diucapkan** (dipanggil lewat
       `label({ kata })` / `angka({ kata })`; template menolak kata yang tidak
       ada di transkrip).
+- [ ] **Diet teks:** tidak ada peringatan kepadatan teks; tiap teks adalah istilah baru,
+      angka, atau tulisan di dunia. Kalimat yang bisa diperagakan tidak diberi label.
+- [ ] Tiap sudut/gerak/fokus kamera punya alasan dari kalimatnya; minimal 2 ukuran shot
+      berbeda per adegan; tidak ada gerak yang hanya hiasan (`references/sinematografi.md`).
 - [ ] Label muncul saat katanya diucapkan, bukan sebelum.
 - [ ] Ukuran label ≥ 50 px di layar, maksimal 3 label sekaligus.
 - [ ] Bentuk teks bervariasi: istilah baru = `judul` raksasa, penekanan =

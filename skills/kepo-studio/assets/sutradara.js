@@ -45,10 +45,13 @@
     panggung: { mode: 'lantai', lantai: 0.9 }, 'studio-dj': { mode: 'lantai', lantai: 0.9 }, penampang: { mode: 'lantai', lantai: 0.9 },
     bilik: { mode: 'lantai', lantai: 0.9 }, partitur: { mode: 'lantai', lantai: 0.9 },
   };
-  const ZOOM = { lebar: 1.03, medium: 1.4, dekat: 1.7, titik: 1.4 };
+  const ZOOM = { lebar: 1.03, penuh: 1.15, medium: 1.4, dekat: 1.7, ekstrem: 2.7, titik: 1.4, detail: 2.4 };
+  // sudut kamera 2.5D (references/sinematografi.md): rx = dongak, r = putar (dutch)
+  const SUDUT = { datar: {}, rendah: { rx: 9 }, tinggi: { rx: -9 }, miring: { r: 6 }, 'miring-kiri': { r: -6 } };
+  const GERAK = ['dorong', 'tarik', 'geser', 'geser-kiri', 'orbit', 'orbit-kiri', 'naik', 'turun', 'goyang', 'vertigo'];
   const TERANG = ['klinik', 'jalan', 'toko'];                    // latar terang: judul raksasa memakai warna tinta
   const KUNCI = ['frasa', 't', 'ke', 'geser', 'kamera', 'bicara', 'label', 'angka', 'kartu', 'poin', 'balon', 'lencana',
-    'batang', 'papan', 'coretan', 'sumber', 'cta', 'sfx', 'catatan', 'di'];
+    'batang', 'papan', 'coretan', 'sumber', 'cta', 'sfx', 'catatan', 'di', 'fokus'];
   const SFX = ['pop', 'pop-aksen', 'whoosh', 'whoosh-cepat', 'ding', 'boing', 'klik', 'teng', 'salah', 'tik', 'transisi', 'kaget', 'logo'];
   const GESTUR = ['angguk', 'geleng', 'lihat', 'miring', 'condong', 'garukKepala', 'tepukJidat', 'angkatBahu', 'tegas',
     'kaget', 'lompat', 'gemetar', 'lambai', 'tunjuk', 'tunjukAtas', 'sorak', 'panik', 'pegang', 'pinggang', 'diam',
@@ -82,6 +85,7 @@
 
   function jalankan(VIDEO, ctx) {
     const { tl, dunia, layar, W, H, DURASI, sorot, label, angka, waktu } = ctx;
+    const gerakKamera = ctx.gerakKamera || (() => awas('template.html lama: gerak kamera tidak tersedia — salin ulang assets/template.html'));
     const tambahAudio = ctx.tambahAudio || ((item) => { window.__audio = window.__audio || []; window.__audio.push(item); });
     const POTRET = H > W;
     const peringatan = [];
@@ -244,26 +248,88 @@
           const p = a.S.titik[sasaran];
           if (!p) awas(`kamera "${spek}": titik "${sasaran}" tidak ada di set ${a.set} (ada: ${Object.keys(a.S.titik).join(', ')})`);
           else { x = p.x - a.sx; y = p.y; z = Number(zz) || ZOOM.titik; }
-        } else if (jenis === 'medium' || jenis === 'dekat') {
+        } else if (jenis === 'detail') {
+          const p = a.S.titik[sasaran], q = a.T[sasaran];
+          if (p) { x = p.x - a.sx; y = p.y; } else if (q) { x = q.x + q.dx; y = q.top + q.tinggi * 0.7; }
+          else awas(`kamera "${spek}": "${sasaran}" bukan titik set atau tokoh di adegan ${a.i + 1}`);
+          z = Number(zz) || ZOOM.detail;
+        } else if (jenis === 'penuh') {
+          const ts = (sasaran || '').split(',').map((n) => a.T[n.trim()]).filter(Boolean);
+          if (!ts.length) awas(`kamera "${spek}": tokoh tidak ada di adegan ${a.i + 1}`);
+          else {
+            const xs = ts.map((t) => t.x + t.dx), atas = Math.min(...ts.map((t) => t.top)), bawah = Math.max(...ts.map((t) => t.top + t.tinggi));
+            x = (Math.min(...xs) + Math.max(...xs)) / 2; y = (atas + bawah) / 2 + (bawah - atas) * 0.04;
+            z = Number(zz) || Math.max(1.03, Math.min(2.2, (H * 0.8) / (bawah - atas)));
+          }
+        } else if (jenis === 'medium' || jenis === 'dekat' || jenis === 'ekstrem') {
           const ts = (sasaran || '').split(',').map((n) => a.T[n.trim()]).filter(Boolean);
           if (!ts.length) awas(`kamera "${spek}": tokoh tidak ada di adegan ${a.i + 1}`);
           else {
             const xs = ts.map((t) => t.x + t.dx);
             x = (Math.min(...xs) + Math.max(...xs)) / 2;
             z = Number(zz) || ZOOM[jenis];
+            if (jenis === 'ekstrem' && !zz)                              // mata–mulut selebar layar, ubun-ubun & dagu terpotong
+              z = Math.max(ZOOM.ekstrem, Math.min(5, POTRET ? W / (ts[0].w * 0.7) : H / (ts[0].tinggi * 0.42)));
             if (jenis === 'dekat') y = ts.reduce((p, t) => p + t.top + t.tinggi * (WAJAH[t.pemeran] ?? 0.4), 0) / ts.length;
+            else if (jenis === 'ekstrem') y = ts.reduce((p, t) => p + t.top + t.tinggi * ((WAJAH[t.pemeran] ?? 0.4) + 0.02), 0) / ts.length;   // mata–mulut memenuhi layar, kepala terpotong
             else y = Math.min(...ts.map((t) => t.top + t.tinggi * 0.03)) - (0.12 * H) / z + H / (2 * z);   // kepala utuh, ada ruang di atasnya
             const lebar = Math.max(...xs) - Math.min(...xs) + Math.max(...ts.map((t) => t.w));
             if (ts.length > 1) z = Math.max(1.05, Math.min(z, (W * 0.85) / lebar));
           }
-        } else awas(`kamera "${spek}" tidak dikenal (lebar, medium:nama, dekat:nama, titik:nama, atau { x, y, z })`);
+        } else awas(`kamera "${spek}" tidak dikenal (lebar, penuh:nama, medium:nama, dekat:nama, ekstrem:nama, detail:titik|nama, titik:nama, atau { x, y, z })`);
       }
       const hw = W / (2 * z), hh = H / (2 * z), m = 6;
       return { x: a.sx + batas(x, hw + m, W - hw - m), y: batas(y, hh + m, H - hh - m), z };
     }
+    /**
+     * spek kamera: teks/objek {x,y,z} (bingkai) atau { ke, durasi, potong, sudut, gerak, fokus }.
+     * Tiap perpindahan mengembalikan sudut ke datar kecuali `sudut` diisi — sudut & gerak dipakai karena
+     * konsep kalimat membutuhkannya, bukan hiasan (references/sinematografi.md).
+     */
+    const urai = (k) => (k && typeof k === 'object' && (k.ke != null || k.sudut || k.gerak || k.fokus) ? { ...k } : { ke: k });
     function arahkan(a, spek, t, dur = 1.0, ease = 'power2.inOut') {
-      const b = bingkai(a, spek);
-      sorot(t, b.x, b.y, b.z, dur, ease);
+      const k = urai(spek);
+      const b = bingkai(a, k.ke ?? 'lebar');
+      if (k.sudut && !SUDUT[k.sudut]) awas(`kamera: sudut "${k.sudut}" tidak dikenal (${Object.keys(SUDUT).join(', ')})`);
+      const sd = { r: 0, rx: 0, ry: 0, px: 0, py: 0, ...(SUDUT[k.sudut] || {}) };
+      if (k.sudut === 'rendah') b.y += (H * 0.05) / b.z;                   // lensa di bawah: subjek naik di bingkai
+      if (k.sudut === 'tinggi') b.y -= (H * 0.05) / b.z;
+      const g = k.gerak, masukDur = k.potong ? 0 : Math.min(dur, 0.8);
+      // gerak tidak boleh melewati akhir adegan: tween yang masih jalan akan menarik kamera kembali ke set lama
+      const sisa = (a.selesai ?? Infinity) - t - (g && !['goyang', 'vertigo'].includes(g) ? masukDur : 0) - 0.08;
+      const D = Math.max(0.3, Math.min(k.durasi ?? (g ? 2.6 : dur), sisa));
+      if (g && !GERAK.includes(g)) awas(`kamera: gerak "${g}" tidak dikenal (${GERAK.join(', ')})`);
+      const arah = /-kiri$/.test(g || '') ? -1 : 1;
+      // titik awal gerak (kamera tiba di sini dulu, lalu bergerak ke b selama D)
+      const awal = { ...b, ...sd };
+      if (g === 'dorong') awal.z = b.z * 0.84;
+      if (g === 'tarik') awal.z = b.z * 1.22;
+      if (g && g.startsWith('geser')) { awal.x = b.x - (arah * W * 0.07) / b.z; awal.px = -arah * 26; sd.px = arah * 26; }
+      if (g && g.startsWith('orbit')) { awal.ry = -arah * 7; sd.ry = arah * 7; awal.px = -arah * 40; sd.px = arah * 40; }
+      if (g === 'naik') { awal.y = b.y + (H * 0.1) / b.z; awal.rx = sd.rx + 7; awal.py = 22; sd.py = 0; }
+      if (g === 'turun') { awal.y = b.y - (H * 0.1) / b.z; awal.rx = sd.rx - 7; awal.py = -22; sd.py = 0; }
+      const [lainAwal, lainAkhir] = [awal, sd].map((o) => ({ r: o.r, rx: o.rx, ry: o.ry, px: o.px, py: o.py }));
+      const bergerak = g && !['goyang', 'vertigo'].includes(g);
+      if (bergerak) {
+        sorot(t, awal.x, awal.y, awal.z, masukDur, ease, lainAwal);
+        const t1 = t + masukDur;
+        sorot(t1, b.x, b.y, b.z, D, 'sine.inOut', lainAkhir);
+      } else sorot(t, b.x, b.y, b.z, k.potong ? 0 : dur, ease, lainAkhir);
+      if (g === 'goyang') {                                               // kamera tangan: panik, kacau, genting
+        const n = Math.max(3, Math.round(D / 0.16));
+        const acak = (i, s) => { const v = Math.sin((i + 1) * 12.9898 + t * 78.233 + s) * 43758.5453; return v - Math.floor(v) - 0.5; };   // tetap sama tiap render
+        for (let i = 0; i < n; i++) gerakKamera(t + i * (D / n), { gx: acak(i, 1) * 18, gy: acak(i, 2) * 14, gr: acak(i, 3) * 1.6 }, D / n, 'sine.inOut');
+        gerakKamera(t + D, { gx: 0, gy: 0, gr: 0 }, 0.2);
+      }
+      if (g === 'vertigo') {                                              // dolly zoom: latar "menyerbu", tokoh tetap
+        const l = a.S.el.querySelector('.lapis-belakang'), sb = a.S.el.querySelector('.lapis-subjek-belakang');
+        [l, sb].filter(Boolean).forEach((el, j) => {
+          const o = { v: 1 };
+          tl.to(o, { v: j ? 1.18 : 1.32, duration: D, ease: 'power1.in', immediateRender: false, onUpdate: () => { el._skala = o.v; } }, t);
+          tl.to(o, { v: 1, duration: 0.5, ease: 'power2.out', immediateRender: false, onUpdate: () => { el._skala = o.v; } }, t + D + 0.3);
+        });
+      }
+      if (k.fokus) Dunia.fokus(tl, a.S, k.fokus, t, Math.min(0.8, Math.max(0.4, dur)));
       Object.assign(kam, b);
     }
 
@@ -447,7 +513,7 @@
     AD.forEach((a, i) => {
       const t0 = a.mulai;
       const masuk = a.masuk || (i === 0 ? 'potong' : 'whip');
-      if (i === 0) { const b = bingkai(a, a.kamera || 'lebar'); sorot(0, b.x, b.y, b.z, 0); Object.assign(kam, b); }
+      if (i === 0) { const k0 = urai(a.kamera || 'lebar'); const b = bingkai(a, k0.ke ?? 'lebar'); sorot(0, b.x, b.y, b.z, 0, undefined, { ...(SUDUT[k0.sudut] || {}) }); Object.assign(kam, b); if (k0.gerak || k0.fokus) arahkan(a, k0, 0.05, 0.6); }
       else if (masuk === 'whip') {
         bersihkan(Math.max(0, t0 - 0.2));
         arahkan(a, a.kamera || 'lebar', Math.max(0, t0 - 0.3), 0.55, 'power3.inOut');
@@ -467,7 +533,36 @@
         Komponen.masukKepala(tl, layar, Math.max(0, t0 - 0.05), { pemeran, ekspresi: o.ekspresi, latar: o.latar });
         bersihkan(t0); arahkan(a, a.kamera || 'lebar', t0, 0);
         tambahSfx(a.sfx || 'whoosh', t0 + 0.25);
-      } else { if (masuk !== 'potong') awas(`masuk "${masuk}" tidak dikenal (whip, potong, sapuan, iris, panel, kepala)`); bersihkan(t0); arahkan(a, a.kamera || 'lebar', t0, 0); if (a.sfx) tambahSfx(a.sfx, t0); }
+      } else if (masuk === 'lewat') {
+        // zoom menembus benda di adegan sebelumnya (layar, jendela, lensa, mata, lubang…) → adegan baru terbuka dari dalamnya
+        const o = a.transisi || {}, sebelum = AD[i - 1];
+        let px = sebelum.S.x + W / 2, py = H / 2;
+        if (o.titik && sebelum.S.titik[o.titik]) ({ x: px, y: py } = sebelum.S.titik[o.titik]);
+        else if (o.tokoh && sebelum.T[o.tokoh]) { const q = sebelum.T[o.tokoh]; px = sebelum.sx + q.x + q.dx; py = q.top + q.tinggi * ((WAJAH[q.pemeran] ?? 0.4) + (o.geserY || 0)); }
+        else if (o.x != null) { px = sebelum.sx + o.x * W; py = (o.y ?? 0.5) * H; }
+        else if (o.titik || o.tokoh) awas(`adegan ${i + 1}: masuk 'lewat' — "${o.titik || o.tokoh}" tidak ada di adegan sebelumnya`);
+        const tIn = Math.max(0, t0 - 0.55);
+        bersihkan(tIn);
+        sorot(tIn, px, py, o.zoom || 7, 0.55, 'power3.in', { r: 0, rx: 0, ry: 0, px: 0, py: 0 });
+        tl.to(ctx.kamera, { filter: 'blur(10px)', duration: 0.15, ease: 'power2.in' }, t0 - 0.15);
+        const k = urai(a.kamera || 'lebar'), b = bingkai(a, k.ke ?? 'lebar');
+        sorot(t0, b.x, b.y, b.z * 2.4, 0);
+        tl.to(ctx.kamera, { filter: 'blur(0px)', duration: 0.3, ease: 'power2.out' }, t0);
+        arahkan(a, k, t0 + 0.01, 0.75, 'power3.out');
+        if (a.sfx) tambahSfx(a.sfx, tIn + 0.1);
+      } else if (masuk === 'fokus') {
+        // lensa kehilangan fokus, adegan berganti saat buram penuh, lalu fokus kembali (lamunan, waktu berlalu, "sementara itu")
+        bersihkan(Math.max(0, t0 - 0.35));
+        tl.to(ctx.kamera, { filter: 'blur(22px)', duration: 0.35, ease: 'power2.in' }, Math.max(0, t0 - 0.35));
+        arahkan(a, a.kamera || 'lebar', t0, 0);
+        tl.to(ctx.kamera, { filter: 'blur(0px)', duration: 0.45, ease: 'power2.out' }, t0);
+        if (a.sfx) tambahSfx(a.sfx, Math.max(0, t0 - 0.3));
+      } else if (masuk === 'pan') {
+        // pan pelan tanpa blur: dua set bersebelahan terasa satu ruang (dinding pemisah ikut lewat)
+        bersihkan(Math.max(0, t0 - 0.5));
+        arahkan(a, a.kamera || 'lebar', Math.max(0, t0 - 0.6), 1.1, 'power2.inOut');
+        if (a.sfx) tambahSfx(a.sfx, Math.max(0, t0 - 0.5));
+      } else { if (masuk !== 'potong') awas(`masuk "${masuk}" tidak dikenal (whip, potong, pan, lewat, fokus, sapuan, iris, panel, kepala)`); bersihkan(t0); arahkan(a, a.kamera || 'lebar', t0, 0); if (a.sfx) tambahSfx(a.sfx, t0); }
 
       lingkup = t0;
       const kb = (a.ketukan || []).map((b, k) => ({ b, t: Math.max(t0, kapan(b.frasa ? b : b.t ?? null, t0 + 0.5 + k)) })).sort((p, q) => p.t - q.t);
@@ -479,12 +574,14 @@
         Object.keys(b).forEach((k) => { if (!KUNCI.includes(k) && !a.T[k]) awas(`adegan ${i + 1}: kunci "${k}" bukan tokoh adegan ini dan bukan kunci ketukan`); });
         if (b.bicara !== undefined) { tutupBicara(t); pembicara = b.bicara || null; sejak = t; }
         if (b.kamera) {
-          const k = typeof b.kamera === 'object' && b.kamera.ke ? b.kamera : { ke: b.kamera };
-          arahkan(a, k.ke, Math.max(t0, t - 0.15), k.potong ? 0 : k.durasi ?? 1.0);
+          const k = urai(b.kamera);
+          arahkan(a, k, Math.max(t0, t - 0.15), k.potong ? 0 : (k.gerak ? 0.8 : k.durasi ?? 1.0));
         }
+        if (b.fokus) Dunia.fokus(tl, a.S, b.fokus, Math.max(t0, t - 0.1), 0.6);
         Object.keys(a.T).forEach((n) => { if (b[n] != null) akting(a, n, b[n], t); });
         const pelaku = Object.keys(a.T).find((n) => b[n] != null);
-        const fokus = b.di || pelaku || pembicara || (typeof b.kamera === 'string' && b.kamera.includes(':') ? b.kamera.split(':')[1].split(',')[0] : null);
+        const kk = urai(b.kamera).ke;
+        const fokus = b.di || pelaku || pembicara || (typeof kk === 'string' && kk.includes(':') ? kk.split(':')[1].split(',')[0] : null);
         teks(a, b, t, fokus);
         if (b.sfx) tambahSfx(b.sfx, t);
       });
@@ -552,6 +649,14 @@
         for (let m = 1; m <= n2; m++) Karakter.akting(tl, q.svg, [{ t: t[i - 1] + (celah * m) / (n2 + 1), aksi: ISI[k++ % ISI.length] }]);
       }
     }));
+    // ---------- 8. diet teks: visual dulu, teks hanya untuk istilah baru, angka, tulisan di dunia ----------
+    const JENIS_TEKS = ['label', 'angka', 'kartu', 'poin', 'balon', 'lencana', 'batang'];
+    const nTeks = AD.reduce((n, a) => n + (a.ketukan || []).reduce((m, b) => m + JENIS_TEKS.reduce((c, k) => c + daftar(b[k]).length, 0), 0), 0);
+    const perDetik = POTRET ? 7 : 10, batasTeks = Math.max(2, Math.ceil(DURASI / perDetik));
+    if (nTeks > batasTeks)
+      awas(`teks di layar: ${nTeks} item dalam ${Math.round(DURASI)} dtk (≈ 1 per ${(DURASI / nTeks).toFixed(1)} dtk). Target ≤ ${batasTeks} (≈ 1 per ${perDetik} dtk): jelaskan lewat gambar/aksi/kamera, sisakan teks untuk istilah baru, angka, dan tulisan di dunia (references/sinematografi.md § Diet teks)`);
+    const nSumber = AD.reduce((n, a) => n + (a.ketukan || []).filter((b) => b.sumber).length, 0);
+    if (nSumber > 1) awas(`sumber tampil ${nSumber}× di layar: cukup di deskripsi/caption, atau sekali saja untuk klaim yang paling mengejutkan`);
     window.__peringatan = peringatan;
     return { adegan: AD, peringatan };
 
