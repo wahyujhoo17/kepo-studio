@@ -543,7 +543,7 @@
 
     ctaSubscribe(tl, tempat, t, o = {}) {
       const el = elemen(tempat, 'km-cta', 'display:flex;gap:40px;align-items:center',
-        `<div class="km-tombol" style="color:#fff">↪ ${o.share || 'SHARE'}</div>
+        `<div class="km-tombol" style="color:#fff;background:rgba(27,34,64,.82)">↪ ${o.share || 'SHARE'}</div>
          <div class="km-tombol km-sub" style="background:#E0524A;color:#fff">${o.subscribe || 'SUBSCRIBE'}</div>
          <svg class="km-kursor" viewBox="0 0 40 60" style="position:absolute;width:70px;left:110%;top:90%"><path d="M4 4 L4 50 L16 38 L26 58 L34 54 L24 34 L40 34Z" fill="#fff" stroke="${TINTA}" stroke-width="3" stroke-linejoin="round"/></svg>`);
       tengah(el, o.x, o.y);

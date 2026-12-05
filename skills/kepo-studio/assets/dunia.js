@@ -578,7 +578,7 @@
 
   // Penampang kepala tampak samping (wajah menghadap kiri) — wadah untuk gambar otak. opsi.kepala = { x, y } (0–1)
   S.penampang = ({ w, h, id, kepala = { x: 0.42, y: 0.5 } }) => {
-    const cx = w * kepala.x, cy = h * kepala.y, R = h * 0.47;
+    const cx = w * kepala.x, cy = h * kepala.y, R = Math.min(h * 0.47, w * 0.44);   // tegak 9:16: kepala tetap muat selebar layar
     const p = (a, b) => `${cx + a * R} ${cy + b * R}`;
     const profil = `M${p(0.38, 1.3)} L${p(0.5, 0.75)} Q${p(1.02, 0.45)} ${p(0.98, -0.05)} Q${p(0.9, -0.95)} ${p(0, -1)} Q${p(-0.78, -0.98)} ${p(-0.9, -0.25)}
       Q${p(-0.92, 0.0)} ${p(-0.98, 0.12)} L${p(-1.14, 0.36)} Q${p(-1.12, 0.44)} ${p(-0.98, 0.46)} L${p(-1.02, 0.56)} Q${p(-0.98, 0.62)} ${p(-1.0, 0.66)} Q${p(-0.96, 0.76)} ${p(-0.9, 0.84)}

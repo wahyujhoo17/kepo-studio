@@ -27,10 +27,10 @@
 (function () {
   const MANUSIA = ['bima', 'kirana'];
   // tinggi pemeran lain relatif terhadap tinggi manusia di set yang sama
-  const SKALA = { kepo: 0.55, bebek: 0.12, makhluk: 0.62, orang: 0.88 };
-  const SKALA_MEJA = { kepo: 0.42, bebek: 0.1, makhluk: 0.45, orang: 0.8 };   // berdiri DI ATAS meja
+  const SKALA = { kepo: 0.55, bebek: 0.12, makhluk: 0.62, orang: 0.88, anjing: 0.34 };
+  const SKALA_MEJA = { kepo: 0.42, bebek: 0.1, makhluk: 0.45, orang: 0.8, anjing: 0.3 };   // berdiri DI ATAS meja
   // letak wajah (pecahan tinggi kotak dari atas)
-  const WAJAH = { bima: 0.32, kirana: 0.32, kepo: 0.42, bebek: 0.45, makhluk: 0.5, orang: 0.2 };
+  const WAJAH = { bima: 0.32, kirana: 0.32, kepo: 0.42, bebek: 0.45, makhluk: 0.5, orang: 0.2, anjing: 0.38 };
   // panggung tiap set: 'meja' = manusia di balik meja/konter; 'lantai' = berdiri di lantai.
   // Opsi (pasangan [lanskap, potret]): tinggi (× tinggi layar), f (bagian tubuh di atas garis dasar),
   // dasar (nama titik garis dasar, default 'meja'), pusat & jarak slot (× lebar layar).
@@ -515,9 +515,12 @@
     if (POTRET && DURASI > 62)
       awas(`video tegak ${Math.round(DURASI)} dtk: untuk Shorts/TikTok target 20–45 dtk (satu fakta). Jangan memotong video panjang jadi Shorts utuh — buat naskah Shorts sendiri`);
 
-    if (VIDEO.logo) {
+    // Shorts (tegak): TANPA logo pembuka — keputusan channel 2026-12-05: logo memotong hook di detik-detik
+    // paling rawan swipe. Logo cukup di end card. Paksa tampil dengan VIDEO.logo.diShorts = true.
+    const logoTegak = VIDEO.logo && typeof VIDEO.logo === 'object' && VIDEO.logo.diShorts;
+    if (VIDEO.logo && (!POTRET || logoTegak)) {
       const o0 = typeof VIDEO.logo === 'string' ? { teks: VIDEO.logo } : VIDEO.logo;
-      // Shorts (tegak) tanpa jeda: logo cuma kilasan 1 dtk & tanpa jingle (jingle akan menimpa narasi)
+      // Shorts (tegak) yang memaksa logo: cuma kilasan 1 dtk & tanpa jingle (jingle akan menimpa narasi)
       const pendek = POTRET && !window.__jedaLogo;
       const o = pendek ? { durasi: 1, musik: false, ...o0 } : o0;
       // jeda logo (template): narasi berhenti `jeda` dtk dan logo tampil penuh selama itu

@@ -13,7 +13,7 @@
  *   Karakter.lambai(tl, kepo, 1.0, 1.4);
  *   Karakter.napas(tl, kepo, DURASI);
  *
- * Pemeran: 'kepo' (maskot), 'bima' (si penanya), 'kirana' (si ahli), 'bebek' (running gag),
+ * Pemeran: 'kepo' (maskot), 'bima' (si penanya), 'kirana' (si ahli), 'bebek' (running gag), 'anjing' (hewan peliharaan),
  *          'orang' (figur polos untuk kerumunan/infografis; opsi pose: 'diam' | 'angkat'),
  *          'makhluk' (benda berwajah: opsi bentuk 'bulat'|'virus'|'sel'|'otak', label pita mis. 'NIKOTIN')
  * Pose tangan: Karakter.pose(svg, 'panik') atau Karakter.pose(svg, 'tunjuk', tl, t)
@@ -139,6 +139,18 @@
         mata = samping ? pejam(ex) : pejam(kx) + pejam(kn);
         alis = samping ? alisSatu(ex, true, -2 * s, 0) : alisSatu(kx, true, -2 * s, 0) + alisSatu(kn, false, -2 * s, 0);
         tutup = `<ellipse cx="${mx}" cy="${my + 4 * s}" rx="${4.5 * s}" ry="${5.5 * s}" fill="${t}"/>`;
+        break;
+      }
+      case 'nguap': {
+        // menguap lebar: mata terpejam rapat + kerut di sudut, setitik air mata, alis naik di tengah, mulut menganga tinggi
+        const rapat = (x, luar) => `<path d="M${x - rx * 1.2} ${cy + 2 * s} Q${x} ${cy - 8 * s} ${x + rx * 1.2} ${cy + 2 * s}" stroke="${t}" stroke-width="${4.6 * s}" fill="none" stroke-linecap="round"/>
+           <path d="M${x + luar * rx * 1.3} ${cy - 1 * s} l${luar * 5 * s} ${-3 * s} M${x + luar * rx * 1.3} ${cy + 4 * s} l${luar * 5.5 * s} ${1 * s}" stroke="${t}" stroke-width="${2.4 * s}" stroke-linecap="round" opacity=".55"/>
+           <ellipse cx="${x + luar * rx * 1.05}" cy="${cy + 9 * s}" rx="${3 * s}" ry="${4.4 * s}" fill="#8FD3F4"/><circle cx="${x + luar * rx * 1.05 - 1 * s}" cy="${cy + 8 * s}" r="${1.1 * s}" fill="#fff"/>`;
+        mata = samping ? rapat(ex, 1) : rapat(kx, -1) + rapat(kn, 1);
+        alis = samping ? alisSatu(ex, true, 7 * s, -5 * s) : alisSatu(kx, true, 7 * s, -5 * s) + alisSatu(kn, false, 7 * s, -5 * s);
+        const hm = (besar ? 40 : 34) * s, wm = lm * (samping ? 0.9 : 1.08);
+        tutup = `<ellipse cx="${mx}" cy="${my + hm * 0.42}" rx="${wm}" ry="${hm * 0.62}" fill="${t}"/>
+          <ellipse cx="${mx}" cy="${my + hm * 0.8}" rx="${wm * 0.6}" ry="${hm * 0.2}" fill="#E8707E"/>`;
         break;
       }
       case 'datar':
@@ -535,6 +547,40 @@
       },
       kulit: (w) => w.badan,
     },
+    // Anjing duduk tampak depan (teman/hewan peliharaan). Tanpa sistem wajah: bisa menguap (mulut & mata khusus),
+    // ekor bergoyang otomatis, gestur kepala (angguk, lihat, miring) tetap jalan.
+    anjing: {
+      viewBox: '0 0 160 160', rasio: 1,
+      warna: { badan: '#D9A066', telinga: '#8A5A3A', dada: '#F6E3C8', hidung: '#2A2226', kalung: '#E0524A' },
+      wajah: null,
+      gambar(w, id) {
+        const gelap = campur(w.badan, 0.84);
+        return `<defs>${gradV('ag' + id, campur(w.badan, 1.12), w.badan)}</defs>
+        <ellipse cx="80" cy="154" rx="52" ry="6" fill="${TINTA}" opacity=".16"/>
+        <g class="k-badan" data-o="80 150">
+          <g class="k-ekor" data-o="108 136"><path d="M108 138 Q140 134 140 104" stroke="${gelap}" stroke-width="12" fill="none" stroke-linecap="round"/></g>
+          <path d="M46 152 Q38 112 58 94 Q80 84 102 94 Q122 112 114 152Z" fill="url(#ag${id})"/>
+          <ellipse cx="80" cy="122" rx="17" ry="24" fill="${w.dada}"/>
+          <rect x="58" y="116" width="16" height="36" rx="8" fill="${gelap}"/><rect x="86" y="116" width="16" height="36" rx="8" fill="${gelap}"/>
+          <ellipse cx="66" cy="151" rx="11" ry="6" fill="${w.dada}"/><ellipse cx="94" cy="151" rx="11" ry="6" fill="${w.dada}"/>
+          <path d="M60 96 Q80 106 100 96" stroke="${w.kalung}" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="80" cy="105" r="5" fill="#F4C542"/>
+          <g class="k-kepala" data-o="80 92">
+            <ellipse cx="80" cy="58" rx="38" ry="33" fill="url(#ag${id})"/>
+            <ellipse cx="94" cy="53" rx="12" ry="13" fill="${w.telinga}" opacity=".5"/>
+            <path d="M48 34 Q26 36 28 74 Q34 92 50 80 Q50 56 54 38Z" fill="${w.telinga}"/>
+            <path d="M112 34 Q134 36 132 74 Q126 92 110 80 Q110 56 106 38Z" fill="${w.telinga}"/>
+            <g class="k-mata-buka"><circle cx="66" cy="54" r="5.5" fill="${TINTA}"/><circle cx="64.5" cy="52.3" r="1.9" fill="#fff"/><circle cx="94" cy="54" r="5.5" fill="${TINTA}"/><circle cx="92.5" cy="52.3" r="1.9" fill="#fff"/></g>
+            <g class="k-mata-pejam" style="display:none"><path d="M59 55 Q66 49 73 55 M87 55 Q94 49 101 55" stroke="${TINTA}" stroke-width="3.4" fill="none" stroke-linecap="round"/></g>
+            <ellipse cx="80" cy="74" rx="19" ry="14" fill="${w.dada}"/>
+            <g class="k-mulut-nguap" data-o="80 76" style="display:none"><ellipse cx="80" cy="87" rx="11" ry="14" fill="${TINTA}"/><ellipse cx="80" cy="96" rx="7" ry="4.5" fill="#E8707E"/></g>
+            <ellipse cx="80" cy="68" rx="7.5" ry="5.2" fill="${w.hidung}"/><ellipse cx="77.5" cy="66.4" rx="2.5" ry="1.4" fill="#fff" opacity=".6"/>
+            <g class="k-mulut-diam"><path d="M80 73 V78 M72 79 Q76 83 80 78 Q84 83 88 79" stroke="${TINTA}" stroke-width="2.6" fill="none" stroke-linecap="round"/></g>
+            <ellipse cx="57" cy="70" rx="6" ry="3.5" fill="#E8826E" opacity=".45"/><ellipse cx="103" cy="70" rx="6" ry="3.5" fill="#E8826E" opacity=".45"/>
+          </g>
+        </g>`;
+      },
+      kulit: (w) => w.badan,
+    },
   };
 
   // ---------- pembantu akting ----------
@@ -886,6 +932,8 @@
       const hidup = bagian(svg, '.k-hidup'), kh = bagian(svg, '.k-kepala-hidup'), antena = bagian(svg, '.k-antena');
       if (hidup) { const p = 2.8 + acak() * 1.4, a = 1.1 * k; tl.fromTo(hidup, { rotation: -a }, { rotation: a, duration: p, ease: 'sine.inOut', yoyo: true, repeat: ulang(p) }, mulai); }
       if (kh) { const p = 2.2 + acak() * 1.2, a = 2.4 * k * (acak() > 0.5 ? 1 : -1); tl.fromTo(kh, { rotation: a }, { rotation: -a, duration: p, ease: 'sine.inOut', yoyo: true, repeat: ulang(p) }, mulai + acak() * 0.8); }
+      const ekor = bagian(svg, '.k-ekor');
+      if (ekor) { const p = 0.32 + acak() * 0.1; tl.fromTo(ekor, { rotation: -12 * k }, { rotation: 12 * k, duration: p, ease: 'sine.inOut', yoyo: true, repeat: ulang(p) }, mulai); }
       if (antena) { const p = 1.1 + acak() * 0.4; tl.fromTo(antena, { rotation: -6 * k }, { rotation: 6 * k, duration: p, ease: 'sine.inOut', yoyo: true, repeat: ulang(p) }, mulai); }
       if (svg._nama === 'makhluk' || opsi.melayang) {
         const p = 1.6 + acak() * 0.6;
@@ -1140,12 +1188,23 @@
       catat(svg, t);
       const kp = bagian(svg, '.k-kepala');
       if (svg._def.wajah) {
-        Karakter.ekspresiPada(tl, svg, 'tidur', t);
-        Karakter.mulutPada(tl, svg, 'a', t + 0.08);
-        Karakter.mulutPada(tl, svg, 'tutup', t + durasi - 0.2);
+        Karakter.ekspresiPada(tl, svg, 'nguap', t);
+        Karakter.mulutPada(tl, svg, 'tutup', t);          // mulut "diam" ekspresi nguap = menganga lebar
         Karakter.ekspresiPada(tl, svg, opsi.kembali || 'ngantuk', t + durasi - 0.15);
+      } else {
+        // hewan/benda tanpa sistem wajah (anjing): .k-mulut-nguap muncul, .k-mulut-diam & .k-mata-buka sembunyi
+        const buka = bagian(svg, '.k-mulut-nguap'), diam = bagian(svg, '.k-mulut-diam');
+        const mb = bagian(svg, '.k-mata-buka'), mp = bagian(svg, '.k-mata-pejam'), akhir = t + durasi - 0.1;
+        if (buka) {
+          tl.set(buka, { display: 'inline' }, t);
+          tl.fromTo(buka, { scaleY: 0.15 }, { scaleY: 1, duration: 0.35, ease: 'back.out(1.6)', immediateRender: false }, t + 0.03);
+          tl.to(buka, { scaleY: 0.15, duration: 0.25, ease: 'power2.in' }, akhir - 0.25);
+          tl.set(buka, { display: 'none' }, akhir);
+        }
+        if (diam) tl.set(diam, { display: 'none' }, t).set(diam, { display: 'inline' }, akhir);
+        if (mb && mp) tl.set(mb, { display: 'none' }, t).set(mp, { display: 'inline' }, t).set(mb, { display: 'inline' }, akhir).set(mp, { display: 'none' }, akhir);
       }
-      if (kp) tl.to(kp, { y: -6, rotation: -5 * (svg._arah || 1), duration: 0.4, ease: 'sine.out' }, t).to(kp, { y: 0, rotation: 0, duration: 0.4, ease: 'sine.inOut' }, t + durasi - 0.4);
+      if (kp) tl.to(kp, { y: -2, rotation: -6 * (svg._arah || 1), duration: 0.4, ease: 'sine.out' }, t).to(kp, { y: 0, rotation: 0, duration: 0.4, ease: 'sine.inOut' }, t + durasi - 0.4);
       if (opsi.tangan !== false) {
         Karakter.pose(svg, manusiaKah(svg) ? 'sorak' : 'panik', tl, t + 0.1, 0.45);
         Karakter.pose(svg, 'diam', tl, t + durasi - 0.35, 0.35);

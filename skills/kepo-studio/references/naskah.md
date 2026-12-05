@@ -70,8 +70,10 @@ mendorong video yang tidak ditonton sampai habis. Karena itu:
   satu episode, eh kebablasan…".
 - **Frame pertama sudah berisi teks hook besar** (`VIDEO.pembuka`, 3–7 kata),
   terlihat penuh tanpa animasi masuk. Penonton memutuskan swipe dalam ±1 detik.
-- **Tanpa jeda logo.** Di video tegak logo hanya kilasan 1 detik tanpa jingle
-  (otomatis); narasi tidak berhenti.
+- **Tanpa logo pembuka.** Logo di awal memotong hook tepat di detik paling
+  rawan swipe. Di video tegak logo pembuka otomatis dilewati (`VIDEO.logo`
+  boleh tetap ada); logo cukup tampil di end card. Jangan tulis `[LOGO]` di
+  naskah Shorts. Paksa tampil hanya dengan `VIDEO.logo.diShorts: true`.
 - **Ajak follow/subscribe di tengah**, sesudah fakta pertama terjawab (±60%
   durasi), satu kalimat pendek. Di end card penonton sudah pergi.
 - **Akhir yang memancing tonton ulang**: kalimat terakhir menyambung ke
@@ -85,7 +87,7 @@ mendorong video yang tidak ditonton sampai habis. Karena itu:
 | Bagian | Porsi | Isi |
 |---|---|---|
 | **Hook** | lihat di atas | Satu resep A/B/C. Tanpa "halo guys". |
-| **Logo** | 2–3 dtk | Logo channel tampil (profil) dengan musik logo; narasi diam. Jembatan menuju bagian berikutnya. |
+| **Logo** | 2–3 dtk | Logo channel tampil (profil) dengan musik logo; narasi diam. Jembatan menuju bagian berikutnya. **Shorts: tidak ada.** |
 | **Taruhan** | ~10% | Kenapa ini penting dan kenapa jawaban umum salah. Lelucon pertama ada di sini. |
 | **Metafora** | ~10% | Satu benda sehari-hari yang dipakai sampai akhir. Tiap istilah teknis dipetakan ke bagian benda itu. |
 | **Bukti berlapis** | ~45% | 2–4 lapis, masing-masing satu ide, makin dalam (lihat di bawah). Tiap lapis ditutup kalimat ringkas "jadi…". |
@@ -139,7 +141,7 @@ adalah contoh nada, bukan untuk diterjemahkan kata per kata.
 
 - **Logo pembuka:** setelah hook, logo asli dari profil muncul 2–3 detik dengan
   musik logo, dan narasi **berhenti** selama itu (lihat `VIDEO.logo.jeda`).
-  Video tegak (Shorts): tanpa jeda, logo hanya kilasan 1 detik tanpa jingle. Jeda
+  Video tegak (Shorts): **tanpa logo pembuka** sama sekali, logo hanya di end card. Jeda
   tidak perlu ditulis di teks voice-over: template menyisipkannya sendiri di celah
   sunyi sesudah hook. Logo tidak digambar ulang.
 - **Tanda bab** untuk video lebih dari 3 menit: transisi sapuan warna atau iris

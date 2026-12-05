@@ -25,7 +25,8 @@ window.VIDEO = {
   naskah: `…teks narasi lengkap…`,          // untuk timing sketsa sebelum audio ada
   logo: { src: 'logo.png', srcGelap: 'logo-putih.png', latar: '#1F4FBF', ukuran: 0.75, pada: 'frasa', jeda: 2.5, musik: 'logo' },
                                              // opsional: logo pembuka sesudah hook. Versi logo dipilih dari terang-gelap `latar`.
-                                             // jeda (default 2.5; video tegak 0 → logo kilasan 1 dtk tanpa jingle): narasi BERHENTI sekian detik di celah sunyi
+                                             // video tegak (Shorts): logo pembuka DILEWATI (logo di end card saja); diShorts: true = paksa kilasan 1 dtk
+                                             // jeda (default 2.5): narasi BERHENTI sekian detik di celah sunyi
                                              //   pertama sesudah `pada`; logo tampil penuh selama itu, semua kata sesudahnya
                                              //   (adegan, label, .srt) otomatis mundur, render menyisipkan sunyi ke vo.mp3.
                                              // musik: jingle logo bawaan 'logo' (default), nama sfx lain, berkas sendiri
@@ -70,7 +71,7 @@ detik (`t: 12.4`) hanya untuk hal yang tidak terikat ucapan.
 
 ### Tokoh
 
-Kunci = nama pemeran (`bima`, `kirana`, `kepo`, `bebek`, `makhluk`, `orang`).
+Kunci = nama pemeran (`bima`, `kirana`, `kepo`, `bebek`, `makhluk`, `orang`, `anjing`).
 Pemeran yang sama dua kali: `bima2: { pemeran: 'bima', … }`.
 
 | Kunci | Isi |

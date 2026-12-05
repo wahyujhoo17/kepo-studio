@@ -202,7 +202,13 @@ Perangkatnya:
   kecuali `tahan`), `bangun`, `sapu`, `kerja` (mengetik), `minum`. Semua bisa
   diberi `durasi`.
 - **Ekspresi:** `ngantuk` (kelopak turun, kantung mata), `tidur` (mata
-  terpejam, mulut "o").
+  terpejam, mulut "o"), `nguap` (mata terpejam rapat + air mata, mulut
+  menganga tinggi; dipakai otomatis oleh aksi `menguap`, juga untuk thumbnail).
+- **Hewan:** `anjing` (duduk, tampak depan, ekor bergoyang sendiri). Tanpa
+  sistem wajah, tetapi bisa `menguap` (mulut & mata khusus) dan gestur kepala
+  (`angguk`, `miring`, `lihat`). Ukuran ±1/3 tinggi manusia; ubah dengan `skala`.
+  Hewan baru: beri `.k-mulut-nguap` / `.k-mulut-diam` / `.k-mata-buka` /
+  `.k-mata-pejam` / `.k-ekor` agar `menguap` dan gerak hidup ikut bekerja.
 - **Alat peraga dunia:** `Komponen.benda(tempat, nama, { x, y, tinggi })`
   dengan `kulkas` (`bukaPintu`), `kasur` (+ `el.selimut`), `mejaKecil`
   (`el.atas` = permukaan), `lemari` (`tarikLaci`), `tombol` (subscribe,

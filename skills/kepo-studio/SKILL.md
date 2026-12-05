@@ -3,7 +3,7 @@ name: kepo-studio
 description: Produce consistent 2D animated explainer videos in any language (Indonesian default) — curious question title, casual funny script, fixed cast (mascot + characters) that acts in sync with every spoken word and wears topic costumes (ancient China, Egypt, doctor, astronaut…), ElevenLabs voice-over, auto-ducked music, built-in SFX, speech-matched on-screen text, layered sets with one moving camera, rendered to MP4 with a matching .srt subtitle file and a click-worthy thumbnail. Channel identity lives in one profile file. Use whenever the user asks for an explainer/educational video, "why/how/what if" content, science/tech/health/history/product explainers, Reels/Shorts/TikTok explainers, educational scripts/VO, subtitles/captions or thumbnails for such videos, or a video "consistent" or "like the previous one" — even without naming this skill, including revising or checking videos. Juga dipicu untuk video penjelasan, video edukasi, konten "kok bisa / kenapa / gimana / bagaimana kalau".
 license: MIT
 metadata:
-  version: "1.12.1"
+  version: "1.14.0"
   updated: "2026-12-05"
 ---
 
@@ -225,7 +225,7 @@ kata. Sisanya sama.
   resep yang sama (kostum di `karakter.js`, set di `dunia.js`).
 - **Shorts bukan video panjang yang dipotong.** Video tegak 20–45 detik, satu
   fakta, kalimat pertama paling mengejutkan, teks hook besar sejak frame
-  pertama (`VIDEO.pembuka`), tanpa jeda logo, tayang 1–2 hari sesudah video
+  pertama (`VIDEO.pembuka`), tanpa logo pembuka (logo di end card saja), tayang 1–2 hari sesudah video
   panjangnya. Penonton feed memutuskan swipe dalam satu detik, dan feed hanya
   mendorong video yang ditonton sampai habis.
 - **Logo asli dari profil**, sesudah hook (`logoPembuka`) dan di end card. Logo

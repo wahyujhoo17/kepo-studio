@@ -155,13 +155,14 @@ function waktu(frasa, cadangan = 0, ke = 1, sejak = 0) { const r = cariFrasa(fra
 
 /**
  * Jeda logo: narasi BERHENTI selama logo pembuka tampil (VIDEO.logo.jeda, default 2,5 dtk; 0 = tanpa jeda).
- * Video tegak 9:16 (Shorts/Reels/TikTok): default 0 — jeda tanpa narasi di Shorts = saat paling gampang di-swipe.
+ * Video tegak 9:16 (Shorts/Reels/TikTok): tanpa logo pembuka & tanpa jeda (kecuali VIDEO.logo.diShorts).
  * Titik potong = celah sunyi pertama pada/sesudah VIDEO.logo.pada. Semua kata sesudahnya digeser `jeda` detik,
  * jadi adegan, label, mulut tokoh, dan .srt ikut mundur; render.mjs menyisipkan sunyi yang sama ke vo.mp3.
  */
 function sisipJedaLogo(T) {
   const L = window.VIDEO && VIDEO.logo;
   if (!T || !T.kata || !L || typeof L !== 'object' || L.pada == null) return null;
+  if (H > W && !L.diShorts) return null;               // Shorts: tanpa logo pembuka, jadi tanpa jeda
   const d = L.jeda ?? (H > W ? 0 : 2.5);
   if (!(d > 0)) return null;
   const p = typeof L.pada === 'object' ? L.pada : (typeof L.pada === 'number' ? { t: L.pada } : { frasa: L.pada });

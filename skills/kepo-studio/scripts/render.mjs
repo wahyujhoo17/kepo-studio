@@ -203,7 +203,10 @@ try {
         const rel = (a.mulai || 0) - mulai;
         const rantai = ['aresample=48000', 'aformat=channel_layouts=stereo'];
         if (rel < 0) rantai.push(`atrim=start=${(-rel).toFixed(3)}`, 'asetpts=PTS-STARTPTS');
-        else if (rel > 0) rantai.push(`adelay=${Math.round(rel * 1000)}:all=1`);
+        // asetpts sesudah adelay: amix (ffmpeg 9) menyelaraskan menurut cap waktu, dan cap
+        // waktu adelay bisa rusak bila dicampur efek sangat pendek (tik 0,05 dtk) → jeda
+        // terbuang, efek akhir video hilang. Cap waktu dihitung ulang dari jumlah sampel.
+        else if (rel > 0) rantai.push(`adelay=${Math.round(rel * 1000)}:all=1`, 'asetpts=N/SR/TB');
         rantai.push(`volume=${a.volume ?? (a.sfx ? 0.55 : a.peran === 'musik' ? 0.22 : 1)}`);
         if (a.fadeIn) rantai.push(`afade=t=in:st=${Math.max(0, rel).toFixed(3)}:d=${a.fadeIn}`);
         if (a.fadeOut) rantai.push(`afade=t=out:st=${Math.max(0, detik - a.fadeOut).toFixed(3)}:d=${a.fadeOut}`);
@@ -240,6 +243,7 @@ try {
         filter.push(`${campuran.join('')}amix=inputs=${campuran.length}:duration=longest:normalize=0,apad=whole_dur=${detik.toFixed(3)},atrim=0:${detik.toFixed(3)},alimiter=limit=0.95[aout]`);
       }
 
+      if (process.env.KEPO_DEBUG_AUDIO) console.log('[audio] masuk:', masuk.filter((x) => x !== '-i').join(' '), '\n[audio] filter:\n' + filter.join(';\n'));
       await new Promise((ok, gagal) => {
         const p = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-i', tanpaSuara, ...masuk,
           '-filter_complex', filter.join(';'), '-map', '0:v', '-map', '[aout]',
