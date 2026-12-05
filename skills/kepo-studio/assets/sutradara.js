@@ -41,6 +41,9 @@
     'cina-kuno': { mode: 'meja', pusat: [0.36, 0.5], jarak: [0.14, 0.24] },
     server: { mode: 'lantai' }, jalan: { mode: 'lantai' },
     infografis: { mode: 'lantai', lantai: 0.94 }, konsep: { mode: 'lantai', lantai: 0.9 }, diagram: { mode: 'lantai', lantai: 0.9 },
+    kamar: { mode: 'lantai', lantai: 0.9 }, 'kamar-mandi': { mode: 'lantai', lantai: 0.9 }, kelas: { mode: 'meja' }, dapur: { mode: 'meja', f: [0.8, 0.72] },
+    panggung: { mode: 'lantai', lantai: 0.9 }, 'studio-dj': { mode: 'lantai', lantai: 0.9 }, penampang: { mode: 'lantai', lantai: 0.9 },
+    bilik: { mode: 'lantai', lantai: 0.9 }, partitur: { mode: 'lantai', lantai: 0.9 },
   };
   const ZOOM = { lebar: 1.03, medium: 1.4, dekat: 1.7, titik: 1.4 };
   const TERANG = ['klinik', 'jalan', 'toko'];                    // latar terang: judul raksasa memakai warna tinta
@@ -326,7 +329,7 @@
 
       daftar(b.label).forEach((o) => {
         o = typeof o === 'string' ? { kata: o } : o;
-        const el = label({ terang: TERANG.includes(a.set), ...o, x: 0, y: 0, t: kapan(o.frasa ? o : { frasa: o.kata, ke: o.ke, geser: o.geser }, t) });
+        const el = label({ terang: a.S.terang ?? TERANG.includes(a.set), ...o, x: 0, y: 0, t: kapan(o.frasa ? o : { frasa: o.kata, ke: o.ke, geser: o.geser }, t) });
         const judul = el.classList.contains('b-judul');               // istilah raksasa: di atas, bukan di kepala tokoh
         taruh(a, el, judul ? 'judul' : 'label', o.di ?? b.di, { dunia: true, jangkar: 'bawah', fokus: judul ? null : fokus });
         simpan(el, o);
@@ -456,7 +459,15 @@
         const tutup = Komponen[f](tl, layar, tTrans, a.transisi || {});
         bersihkan(tutup); arahkan(a, a.kamera || 'lebar', tutup, 0);
         if (a.sfx) tambahSfx(a.sfx, tTrans);
-      } else { if (masuk !== 'potong') awas(`masuk "${masuk}" tidak dikenal (whip, potong, sapuan, iris, panel)`); bersihkan(t0); arahkan(a, a.kamera || 'lebar', t0, 0); if (a.sfx) tambahSfx(a.sfx, t0); }
+      } else if (masuk === 'kepala') {
+        // terbang masuk ke dahi tokoh (adegan sebelumnya) → membuka dunia di dalam kepalanya
+        const o = a.transisi || {}, sebelum = AD[i - 1];
+        const kunci = o.tokoh || (sebelum && Object.keys(sebelum.T).find((n) => MANUSIA.includes(sebelum.T[n].pemeran))) || 'bima';
+        const pemeran = (sebelum && sebelum.T[kunci] && sebelum.T[kunci].pemeran) || kunci.replace(/\d+$/, '');
+        Komponen.masukKepala(tl, layar, Math.max(0, t0 - 0.05), { pemeran, ekspresi: o.ekspresi, latar: o.latar });
+        bersihkan(t0); arahkan(a, a.kamera || 'lebar', t0, 0);
+        tambahSfx(a.sfx || 'whoosh', t0 + 0.25);
+      } else { if (masuk !== 'potong') awas(`masuk "${masuk}" tidak dikenal (whip, potong, sapuan, iris, panel, kepala)`); bersihkan(t0); arahkan(a, a.kamera || 'lebar', t0, 0); if (a.sfx) tambahSfx(a.sfx, t0); }
 
       lingkup = t0;
       const kb = (a.ketukan || []).map((b, k) => ({ b, t: Math.max(t0, kapan(b.frasa ? b : b.t ?? null, t0 + 0.5 + k)) })).sort((p, q) => p.t - q.t);
@@ -464,6 +475,7 @@
       let pembicara = a.bicara || null, sejak = t0;
       const tutupBicara = (sampai) => { if (pembicara && a.T[pembicara]) Karakter.bicaraTranskrip(tl, a.T[pembicara].svg, sejak, sampai); };
       kb.forEach(({ b, t }) => {
+        if (i < AD.length - 1 && t >= a.selesai - 0.01) awas(`adegan ${i + 1} (${a.set}): ketukan "${b.frasa || b.t}" jatuh di ${t.toFixed(2)} dtk, padahal adegan ${i + 2} sudah mulai di ${a.selesai.toFixed(2)} dtk. Frasa "mulai" adegan ${i + 2} ("${VIDEO.adegan[i + 1].mulai}") mungkin cocok dengan kata yang lebih awal — pakai frasa yang lebih panjang/khas`);
         Object.keys(b).forEach((k) => { if (!KUNCI.includes(k) && !a.T[k]) awas(`adegan ${i + 1}: kunci "${k}" bukan tokoh adegan ini dan bukan kunci ketukan`); });
         if (b.bicara !== undefined) { tutupBicara(t); pembicara = b.bicara || null; sejak = t; }
         if (b.kamera) {

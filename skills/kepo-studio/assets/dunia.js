@@ -18,6 +18,14 @@
  *      'malam' (kamar malam + cahaya laptop ke wajah), 'jalan' (jalan kampung kota; waktu: 'siang'|'senja'),
  *      'toko' (minimarket + konter kasir), 'konsep' (cincin konsentris; warna), 'diagram' (warna datar + grid titik; warna),
  *      'cina-kuno' (aula istana: tiang merah, gerbang bulan, lentera .lentera yang bisa digoyang)
+ *      Tempat sehari-hari: 'kamar' (waktu: 'pagi'|'malam'), 'kamar-mandi', 'kelas' (papan tulis; meja), 'dapur' (wastafel; meja),
+ *      'panggung' (tirai, lampu kaki, .lampu-sorot; opsi sorot, warna)
+ *      Tema musik & otak: 'studio-dj' (busa akustik, neon, speaker .kon, sorot .sinar, bola .disko; warna),
+ *      'bilik' (bilik rekaman, lampu .siaran), 'penampang' (kepala tampak samping, wadah Komponen.otak; opsi kepala {x,y}),
+ *      'partitur' (kertas paranada)
+ *   Set ini contoh RESEP: tiap video sebaiknya punya set sendiri sesuai tempat & metafora naskahnya
+ *   (lihat references/gaya-visual.md § Set khusus per video). Set baru boleh didaftarkan langsung di video.js:
+ *   Dunia.SET.namaku = ({ w, h, r, id }) => ({ belakang, meja, depan, titik }); Sutradara.PANGGUNG.namaku = { mode: 'lantai', lantai: 0.9 };
  * Set bertema topik (sejarah, budaya, profesi) dibuat dengan resep yang sama; pasangkan dengan kostum di karakter.js.
  * Opsi umum: { x, y, w, h, blur: { belakang: 5, depan: 12 }, seed, aksen }
  */
@@ -401,6 +409,224 @@
     },
   };
 
+
+  // ---------- set tempat sehari-hari & tema musik/otak (v1.10) ----------
+  const S = SET;
+  const lampuHias = (x0, x1, y, kendur, n, kelas = 'led') => {
+    let o = `<path d="M${x0} ${y} Q${(x0 + x1) / 2} ${y + kendur * 2} ${x1} ${y}" stroke="#3A2F3F" stroke-width="3" fill="none"/>`;
+    for (let i = 1; i < n; i++) {
+      const t = i / n, x = x0 + (x1 - x0) * t, yy = (1 - t) * (1 - t) * y + 2 * (1 - t) * t * (y + kendur * 2) + t * t * y;
+      o += `<circle class="${kelas}" cx="${x}" cy="${yy + 12}" r="9" fill="${['#FFD36B', '#FF8A6B', '#7FE0C4', '#9FB8FF'][i % 4]}"/>`;
+    }
+    return o;
+  };
+
+  // Kamar tidur. opsi.waktu: 'pagi' (matahari masuk jendela) | 'malam'
+  S.kamar = ({ w, h, r, id, waktu = 'pagi' }) => {
+    const m = waktu === 'malam';
+    const dinding = `<defs><linearGradient id="kd${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${m ? '#343C70' : '#F6D2AC'}"/><stop offset="1" stop-color="${m ? '#232850' : '#EAAE86'}"/></linearGradient></defs>
+      <rect width="${w}" height="${h}" fill="url(#kd${id})"/>
+      ${Array.from({ length: 24 }, (_, i) => `<rect x="${i * w / 24}" width="${w / 48}" height="${h}" fill="#fff" opacity="${m ? 0.03 : 0.08}"/>`).join('')}`;
+    const jx = w * 0.06, jy = h * 0.1, jw = w * 0.24, jh = h * 0.44;
+    let bintang = '';
+    for (let i = 0; i < 16; i++) bintang += `<circle cx="${jx + r() * jw}" cy="${jy + r() * jh * 0.7}" r="${1.5 + r() * 2.5}" fill="#fff" opacity="${0.4 + r() * 0.5}"/>`;
+    const langit = m
+      ? `<rect x="${jx}" y="${jy}" width="${jw}" height="${jh}" fill="#0E1336"/>${bintang}<circle cx="${jx + jw * 0.68}" cy="${jy + jh * 0.3}" r="46" fill="#F6EFC8"/><circle cx="${jx + jw * 0.68 + 20}" cy="${jy + jh * 0.3 - 12}" r="40" fill="#0E1336"/>`
+      : `<defs><linearGradient id="kl${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8FD0F0"/><stop offset="1" stop-color="#FFE2A8"/></linearGradient></defs>
+         <rect x="${jx}" y="${jy}" width="${jw}" height="${jh}" fill="url(#kl${id})"/><circle cx="${jx + jw * 0.7}" cy="${jy + jh * 0.62}" r="70" fill="#FFF1B8"/>
+         <path d="M${jx} ${jy + jh * 0.8} Q${jx + jw * 0.3} ${jy + jh * 0.62} ${jx + jw * 0.6} ${jy + jh * 0.78} T${jx + jw} ${jy + jh * 0.72} V${jy + jh} H${jx}Z" fill="#8CC08A"/>`;
+    const tirai = m ? '#5B4A8C' : '#E0675B';
+    const jendela = `<rect x="${jx - 16}" y="${jy - 16}" width="${jw + 32}" height="${jh + 32}" rx="10" fill="${m ? '#252B55' : '#FFF4E6'}"/>${langit}
+      <rect x="${jx + jw / 2 - 6}" y="${jy}" width="12" height="${jh}" fill="${m ? '#252B55' : '#FFF4E6'}"/><rect x="${jx}" y="${jy + jh / 2 - 6}" width="${jw}" height="12" fill="${m ? '#252B55' : '#FFF4E6'}"/>
+      <rect x="${jx - 50}" y="${jy - 40}" width="${jw + 100}" height="14" rx="7" fill="#6B4A36"/>
+      <path d="M${jx - 46} ${jy - 30} Q${jx + 10} ${jy + jh * 0.5} ${jx - 20} ${jy + jh + 70} L${jx - 90} ${jy + jh + 70} L${jx - 90} ${jy - 30}Z" fill="${tirai}"/>
+      <path d="M${jx + jw + 46} ${jy - 30} Q${jx + jw - 10} ${jy + jh * 0.5} ${jx + jw + 20} ${jy + jh + 70} L${jx + jw + 90} ${jy + jh + 70} L${jx + jw + 90} ${jy - 30}Z" fill="${tirai}"/>
+      ${m ? '' : `<path d="M${jx} ${jy} L${jx + jw} ${jy} L${jx + jw + w * 0.32} ${h * 0.9} L${jx + w * 0.08} ${h * 0.9}Z" fill="#FFF5D6" opacity=".22"/>`}`;
+    // poster piringan hitam + rak: speaker kecil, headphone, tanaman
+    const px = w * 0.6, py = h * 0.1;
+    const poster = `<rect x="${px + 8}" y="${py + 10}" width="230" height="300" fill="#000" opacity=".15"/><rect x="${px}" y="${py}" width="230" height="300" fill="#3B2C6B"/>
+      <circle cx="${px + 115}" cy="${py + 130}" r="80" fill="#1B2240"/><circle cx="${px + 115}" cy="${py + 130}" r="60" fill="none" stroke="#454B63" stroke-width="4"/><circle cx="${px + 115}" cy="${py + 130}" r="26" fill="#FFC93C"/>
+      <rect x="${px + 30}" y="${py + 240}" width="170" height="16" rx="8" fill="#FF6B2C"/><rect x="${px + 60}" y="${py + 266}" width="110" height="10" rx="5" fill="#3CC8A8"/>`;
+    const rx0 = w * 0.76, ry = h * 0.5;
+    const rak = `<rect x="${rx0}" y="${ry}" width="${w * 0.2}" height="16" rx="5" fill="#6B4A36"/>
+      <rect x="${rx0 + 20}" y="${ry - 120}" width="90" height="120" rx="12" fill="#2B2F3A"/><circle cx="${rx0 + 65}" cy="${ry - 80}" r="22" fill="#454B63"/><circle cx="${rx0 + 65}" cy="${ry - 30}" r="16" fill="#454B63"/>
+      <path d="M${rx0 + 150} ${ry} V${ry - 70} M${rx0 + 130} ${ry - 80} Q${rx0 + 150} ${ry - 140} ${rx0 + 170} ${ry - 80}" stroke="#3A3F4F" stroke-width="8" fill="none"/><rect x="${rx0 + 122}" y="${ry - 92}" width="20" height="34" rx="8" fill="#FF6B2C"/><rect x="${rx0 + 160}" y="${ry - 92}" width="20" height="34" rx="8" fill="#FF6B2C"/>
+      <path d="M${rx0 + 220} ${ry} l-12 -60 h56 l-12 60Z" fill="#C97A3F"/><circle cx="${rx0 + 236}" cy="${ry - 90}" r="34" fill="#5DA266"/><circle cx="${rx0 + 212}" cy="${ry - 70}" r="24" fill="#4F8F58"/>`;
+    const lantai = `<rect y="${h * 0.86}" width="${w}" height="${h * 0.14}" fill="${m ? '#3A3352' : '#B97F57'}"/>
+      ${Array.from({ length: 9 }, (_, i) => `<rect x="${i * w / 8}" y="${h * 0.86}" width="3" height="${h * 0.14}" fill="#000" opacity=".1"/>`).join('')}
+      <rect y="${h * 0.86}" width="${w}" height="10" fill="#000" opacity=".12"/>`;
+    const belakang = svg(w, h, dinding + jendela + poster + rak + lampuHias(w * 0.36, w * 0.98, h * 0.05, 40, 14) + lantai);
+    const depan = svg(w, h, `<ellipse cx="${w * 0.5}" cy="${h * 1.02}" rx="${w * 0.36}" ry="${h * 0.08}" fill="${m ? '#4A5A8C' : '#7FB7A8'}"/>
+      <path d="M-20 ${h} Q${w * 0.04} ${h * 0.78} ${w * 0.1} ${h * 0.82} Q${w * 0.06} ${h * 0.9} ${w * 0.12} ${h}Z" fill="#3F7A48"/>`);
+    return { belakang, meja: svg(w, h, ''), depan, terang: !m, blur: { belakang: 4, depan: 10 }, titik: { lantai: { x: w / 2, y: h * 0.9 }, jendela: { x: jx + jw / 2, y: jy + jh / 2 } } };
+  };
+
+  // Kamar mandi: ubin, tirai mandi, cermin, handuk, rak sampo + bebek karet
+  S['kamar-mandi'] = ({ w, h, id }) => {
+    const ubin = `<defs><pattern id="ub${id}" width="110" height="110" patternUnits="userSpaceOnUse"><rect width="110" height="110" fill="#CDEEF0"/><rect x="2" y="2" width="106" height="106" rx="6" fill="none" stroke="#fff" stroke-width="5"/></pattern>
+      <pattern id="ub2${id}" width="70" height="70" patternUnits="userSpaceOnUse"><rect width="70" height="70" fill="#7CC6CF"/><rect x="2" y="2" width="66" height="66" rx="4" fill="none" stroke="#A9DDE2" stroke-width="4"/></pattern></defs>
+      <rect width="${w}" height="${h}" fill="url(#ub${id})"/><rect y="${h * 0.6}" width="${w}" height="${h * 0.3}" fill="url(#ub2${id})"/><rect y="${h * 0.6}" width="${w}" height="12" fill="#5FA9B3"/>
+      <rect y="${h * 0.88}" width="${w}" height="${h * 0.12}" fill="#4E97A1"/>`;
+    const cermin = `<ellipse cx="${w * 0.78}" cy="${h * 0.3}" rx="160" ry="200" fill="#F4D06F"/><ellipse cx="${w * 0.78}" cy="${h * 0.3}" rx="140" ry="180" fill="#E8FBFF"/>
+      <path d="M${w * 0.78 - 70} ${h * 0.3 - 90} l60 -50 M${w * 0.78 - 60} ${h * 0.3 - 40} l90 -80" stroke="#fff" stroke-width="14" stroke-linecap="round"/>`;
+    const handuk = `<rect x="${w * 0.6 - 100}" y="${h * 0.4}" width="200" height="12" rx="6" fill="#9AA6B3"/><rect x="${w * 0.6 - 80}" y="${h * 0.4 + 8}" width="160" height="230" rx="10" fill="#F28FA6"/>
+      <rect x="${w * 0.6 - 80}" y="${h * 0.4 + 180}" width="160" height="16" fill="#fff" opacity=".6"/><rect x="${w * 0.6 - 80}" y="${h * 0.4 + 204}" width="160" height="8" fill="#fff" opacity=".6"/>`;
+    const sx = w * 0.88, sy = h * 0.6;
+    const rak = `<rect x="${sx - 20}" y="${sy}" width="250" height="16" rx="6" fill="#FFF4E6"/>
+      <rect x="${sx}" y="${sy - 110}" width="46" height="110" rx="12" fill="#6FA8FF"/><rect x="${sx + 60}" y="${sy - 80}" width="40" height="80" rx="10" fill="#B58CF0"/>
+      <ellipse cx="${sx + 150}" cy="${sy - 26}" rx="34" ry="26" fill="#FFD23F"/><circle cx="${sx + 168}" cy="${sy - 58}" r="20" fill="#FFD23F"/><path d="M${sx + 184} ${sy - 58} l18 6 l-18 4Z" fill="#FF8A3D"/>`;
+    const tirai = `<rect x="0" y="${h * 0.05}" width="${w * 0.3}" height="12" rx="6" fill="#9AA6B3"/>
+      <path d="M0 ${h * 0.06} H${w * 0.24} Q${w * 0.2} ${h * 0.5} ${w * 0.26} ${h * 0.88} H0Z" fill="#F7B6C8"/>
+      ${Array.from({ length: 18 }, (_, i) => `<circle cx="${30 + (i % 5) * 80}" cy="${h * 0.12 + Math.floor(i / 5) * 200 + (i % 2) * 60}" r="16" fill="#fff" opacity=".7"/>`).join('')}
+      ${[0.04, 0.1, 0.16].map((f) => `<path d="M${w * f} ${h * 0.06} Q${w * f + 20} ${h * 0.45} ${w * f} ${h * 0.86}" stroke="#E596AE" stroke-width="10" fill="none"/>`).join('')}`;
+    const belakang = svg(w, h, ubin + cermin + handuk + rak + tirai);
+    const busa = Array.from({ length: 10 }, (_, i) => `<circle cx="${(i % 2 ? w - 60 : 60) + (i % 3) * 50 * (i % 2 ? -1 : 1)}" cy="${h * 0.8 + (i % 4) * 50}" r="${30 + (i % 3) * 18}" fill="#fff" opacity=".75"/>`).join('');
+    return { belakang, meja: svg(w, h, ''), depan: svg(w, h, busa), terang: true, blur: { belakang: 3, depan: 8 }, titik: { lantai: { x: w / 2, y: h * 0.9 } } };
+  };
+
+  // Ruang kelas: papan tulis hijau dengan tulisan kapur, jam, jendela; meja siswa di depan tokoh
+  S.kelas = ({ w, h, r, id }) => {
+    const dinding = `<rect width="${w}" height="${h}" fill="#EADFC8"/><rect y="${h * 0.62}" width="${w}" height="${h * 0.38}" fill="#C9B38F"/><rect y="${h * 0.62}" width="${w}" height="12" fill="#A88E68"/>
+      ${sorot('kc' + id, w * 0.5, h * 0.3, w * 0.6, '#FFF6E0', 0.6)}<rect width="${w}" height="${h}" fill="url(#kc${id})"/>`;
+    const bx = w * 0.2, by = h * 0.07, bw = w * 0.56, bh = h * 0.42;
+    let coret = '';
+    for (let i = 0; i < 5; i++) coret += `<path d="M${bx + 60 + r() * 120} ${by + 150 + i * 46} h${180 + r() * 380}" stroke="#E8EFE6" stroke-width="7" stroke-linecap="round" opacity=".55" stroke-dasharray="${30 + r() * 40} ${14 + r() * 10}"/>`;
+    const papan = `<rect x="${bx - 18}" y="${by - 18}" width="${bw + 36}" height="${bh + 36}" rx="10" fill="#8A5A3C"/><rect x="${bx}" y="${by}" width="${bw}" height="${bh}" fill="#2F5A46"/>
+      <text x="${bx + 60}" y="${by + 100}" font-family="'Plus Jakarta Sans',sans-serif" font-weight="800" font-size="74" fill="#F4F1E6" opacity=".92" letter-spacing="6">UJIAN</text>
+      ${coret}<path d="M${bx + bw - 260} ${by + 80} q40 -30 80 0 t80 0" stroke="#FFE08A" stroke-width="7" fill="none" opacity=".8"/>
+      <rect x="${bx}" y="${by + bh + 18}" width="${bw}" height="16" rx="6" fill="#6B4A36"/><rect x="${bx + 120}" y="${by + bh + 8}" width="40" height="12" rx="4" fill="#fff"/>`;
+    const jam = `<circle cx="${w * 0.89}" cy="${h * 0.16}" r="62" fill="#3B4252"/><circle cx="${w * 0.89}" cy="${h * 0.16}" r="52" fill="#FFFDF4"/>
+      <path class="jarum" data-o="${w * 0.89} ${h * 0.16}" d="M${w * 0.89} ${h * 0.16} V${h * 0.16 - 38} M${w * 0.89} ${h * 0.16} L${w * 0.89 + 24} ${h * 0.16 + 10}" stroke="#1B2240" stroke-width="7" stroke-linecap="round"/>`;
+    const jendela = `<rect x="${w * 0.02}" y="${h * 0.12}" width="${w * 0.12}" height="${h * 0.38}" rx="8" fill="#FFF4E6"/><rect x="${w * 0.03}" y="${h * 0.14}" width="${w * 0.1}" height="${h * 0.34}" fill="#9FD3EC"/>
+      <circle cx="${w * 0.06}" cy="${h * 0.42}" r="60" fill="#7DBB7A"/><rect x="${w * 0.08 - 5}" y="${h * 0.14}" width="10" height="${h * 0.34}" fill="#FFF4E6"/>`;
+    const belakang = svg(w, h, dinding + papan + jam + jendela);
+    const my = h * 0.82, mx = w * 0.2, mw = w * 0.78;
+    const meja = svg(w, h, `<rect x="${mx}" y="${my}" width="${mw}" height="40" rx="14" fill="#D9A066"/><rect x="${mx + 24}" y="${my + 40}" width="${mw - 48}" height="${h}" fill="#B9824E"/>
+      <rect x="${mx + 24}" y="${my + 40}" width="${mw - 48}" height="16" fill="#000" opacity=".15"/>
+      <rect x="${w * 0.66}" y="${my - 26}" width="120" height="30" rx="12" fill="#6FA8FF"/><rect x="${w * 0.66 + 130}" y="${my - 8}" width="150" height="10" rx="5" fill="#F2B33D" transform="rotate(-6 ${w * 0.66 + 130} ${my})"/>`);
+    const depan = svg(w, h, `<rect x="-40" y="${h * 0.9}" width="${w * 0.24}" height="${h * 0.2}" rx="20" fill="#A8743F"/>`);
+    return { belakang, meja, depan, terang: true, titik: { meja: { x: w * 0.5, y: my }, subjek: { x: w * 0.45, y: h * 0.6 } } };
+  };
+
+  // Dapur: ubin dinding, lemari gantung, jendela; konter + wastafel + rak piring di depan tokoh
+  S.dapur = ({ w, h, id }) => {
+    const dinding = `<defs><pattern id="dp${id}" width="80" height="50" patternUnits="userSpaceOnUse"><rect width="80" height="50" fill="#F3E9D6"/><rect x="1" y="1" width="78" height="48" fill="none" stroke="#E2D2B4" stroke-width="3"/></pattern></defs>
+      <rect width="${w}" height="${h}" fill="#F7D9A8"/><rect y="${h * 0.38}" width="${w}" height="${h * 0.5}" fill="url(#dp${id})"/>
+      ${sorot('dps' + id, w * 0.45, h * 0.35, w * 0.5, '#FFF6E0', 0.7)}<rect width="${w}" height="${h}" fill="url(#dps${id})"/>`;
+    const lemari = [0.02, 0.62].map((f) => `<rect x="${w * f}" y="0" width="${w * 0.36}" height="${h * 0.3}" fill="#7FB7A8"/>
+      ${[0, 1, 2].map((i) => `<rect x="${w * f + 16 + i * w * 0.118}" y="16" width="${w * 0.108}" height="${h * 0.3 - 32}" rx="8" fill="#93C7B9"/><rect x="${w * f + 16 + i * w * 0.118 + w * 0.045}" y="${h * 0.24}" width="40" height="10" rx="5" fill="#E9D8B4"/>`).join('')}`).join('');
+    const jendela = `<rect x="${w * 0.41}" y="${h * 0.05}" width="${w * 0.18}" height="${h * 0.28}" rx="10" fill="#FFF4E6"/><rect x="${w * 0.42}" y="${h * 0.07}" width="${w * 0.16}" height="${h * 0.24}" fill="#A6D8F0"/>
+      <circle cx="${w * 0.54}" cy="${h * 0.13}" r="34" fill="#FFF1B8"/><rect x="${w * 0.5 - 5}" y="${h * 0.07}" width="10" height="${h * 0.24}" fill="#FFF4E6"/>
+      <path d="M${w * 0.4} ${h * 0.05} h${w * 0.2} v40 q-${w * 0.1} 30 -${w * 0.2} 0Z" fill="#E0675B"/>`;
+    const tanaman = `<path d="M${w * 0.06} ${h * 0.62} l-14 -70 h70 l-14 70Z" fill="#C97A3F"/><circle cx="${w * 0.06 + 20}" cy="${h * 0.62 - 110}" r="46" fill="#5DA266"/>`;
+    const belakang = svg(w, h, dinding + lemari + jendela + tanaman + `<rect y="${h * 0.88}" width="${w}" height="${h * 0.12}" fill="#B98A5E"/>`);
+    const my = h * 0.74, sx = w * 0.42;
+    const meja = svg(w, h, `<rect x="${-20}" y="${my}" width="${w + 40}" height="34" rx="8" fill="#ECE6DA"/><rect x="0" y="${my + 34}" width="${w}" height="${h}" fill="#7FB7A8"/>
+      ${[0.08, 0.3, 0.6, 0.82].map((f) => `<rect x="${w * f}" y="${my + 60}" width="${w * 0.18}" height="${h}" rx="8" fill="#93C7B9"/><rect x="${w * f + w * 0.07}" y="${my + 90}" width="${w * 0.04}" height="10" rx="5" fill="#E9D8B4"/>`).join('')}
+      <ellipse cx="${sx}" cy="${my + 4}" rx="190" ry="22" fill="#9AA6B3"/><ellipse cx="${sx}" cy="${my + 6}" rx="170" ry="16" fill="#6B7290"/>
+      <path d="M${sx + 120} ${my} V${my - 120} Q${sx + 120} ${my - 160} ${sx + 70} ${my - 160} H${sx + 40}" stroke="#C9CED8" stroke-width="18" fill="none" stroke-linecap="round"/>
+      <rect class="air" x="${sx + 34}" y="${my - 150}" width="10" height="150" rx="5" fill="#9FE3F7" opacity=".8"/>
+      ${Array.from({ length: 6 }, (_, i) => `<circle cx="${sx - 120 + i * 40}" cy="${my - 6 - (i % 2) * 14}" r="${16 + (i % 3) * 6}" fill="#fff" opacity=".9"/>`).join('')}
+      <rect x="${w * 0.68}" y="${my - 130}" width="220" height="130" rx="10" fill="none" stroke="#9AA6B3" stroke-width="8"/>
+      ${[0, 1, 2, 3].map((i) => `<ellipse cx="${w * 0.68 + 40 + i * 46}" cy="${my - 70}" rx="16" ry="62" fill="${['#FFF7EC', '#FFD36B', '#FFF7EC', '#9FD3EC'][i]}" stroke="#D9CDB4" stroke-width="3"/>`).join('')}`);
+    return { belakang, meja, depan: svg(w, h, ''), terang: true, titik: { meja: { x: w * 0.5, y: my }, subjek: { x: sx, y: h * 0.5 }, wastafel: { x: sx, y: my } } };
+  };
+
+  // Panggung pertunjukan: tirai merah, lampu kaki (.led), sorot lampu (.lampu-sorot, opsi.sorot = opacity awal)
+  S.panggung = ({ w, h, id, sorot: so = 0.0, warna = '#B23A30' }) => {
+    const gelap = C(warna, 0.6);
+    const lipit = (x0, x1, y1) => { let o = ''; for (let x = x0; x < x1; x += 46) o += `<rect x="${x}" y="0" width="24" height="${y1}" fill="#000" opacity=".16"/>`; return o; };
+    const belakang = svg(w, h, `<rect width="${w}" height="${h}" fill="#1C1626"/>
+      <rect x="${w * 0.12}" y="0" width="${w * 0.76}" height="${h * 0.82}" fill="${gelap}"/>${lipit(w * 0.12, w * 0.88, h * 0.82)}
+      ${sorot('pg' + id, w / 2, h * 0.45, w * 0.45, '#FFD9A0', 0.25)}<rect width="${w}" height="${h}" fill="url(#pg${id})"/>
+      <rect y="${h * 0.8}" width="${w}" height="${h * 0.2}" fill="#8A5A3C"/>${Array.from({ length: 10 }, (_, i) => `<rect x="0" y="${h * 0.8 + i * 22}" width="${w}" height="3" fill="#000" opacity=".12"/>`).join('')}
+      <rect y="${h * 0.8}" width="${w}" height="10" fill="#000" opacity=".25"/>`);
+    const sisi = (kiri) => { const x0 = kiri ? 0 : w * 0.86, x1 = kiri ? w * 0.14 : w; return `<path d="M${x0} 0 H${x1} ${kiri ? `Q${w * 0.1} ${h * 0.5} ${w * 0.16} ${h}` : `Q${w * 0.9} ${h * 0.5} ${w * 0.84} ${h}`} H${kiri ? 0 : w}Z" fill="${warna}"/>${lipit(x0, x1, h)}`; };
+    const valance = `<path d="M0 0 H${w} V${h * 0.1} ${Array.from({ length: 12 }, (_, i) => `Q${w - (i + 0.5) * w / 12} ${h * 0.17} ${w - (i + 1) * w / 12} ${h * 0.1}`).join(' ')} Z" fill="${warna}"/>
+      <path d="M0 ${h * 0.1} ${Array.from({ length: 12 }, (_, i) => `Q${(i + 0.5) * w / 12} ${h * 0.17} ${(i + 1) * w / 12} ${h * 0.1}`).join(' ')}" stroke="#E3B04B" stroke-width="10" fill="none"/>`;
+    const subjekBelakang = svg(w, h, `<g class="lampu-sorot" opacity="${so}"><path d="M${w * 0.44} 0 H${w * 0.56} L${w * 0.68} ${h * 0.9} H${w * 0.32}Z" fill="#FFF3C4" opacity=".28"/>
+      <ellipse cx="${w / 2}" cy="${h * 0.9}" rx="${w * 0.19}" ry="44" fill="#FFF3C4" opacity=".4"/></g>`);
+    const meja = svg(w, h, sisi(true) + sisi(false) + valance);
+    const depan = svg(w, h, `<rect x="0" y="${h * 0.96}" width="${w}" height="${h * 0.06}" fill="#3A2420"/>${Array.from({ length: 12 }, (_, i) => `<circle class="led" cx="${(i + 0.5) * w / 12}" cy="${h * 0.965}" r="14" fill="#FFD36B"/>`).join('')}`);
+    return { belakang, meja, depan, subjekBelakang, blur: { belakang: 3, depan: 4, subjekBelakang: 0 }, titik: { lantai: { x: w / 2, y: h * 0.9 } } };
+  };
+
+  // Studio DJ di dalam kepala: dinding busa akustik, papan neon otak + not, tumpukan speaker, LED lantai,
+  // sorot lampu (.sinar, berayun) dan bola disko (.disko, tersembunyi sampai dianimasikan)
+  S['studio-dj'] = ({ w, h, id, warna = '#4B2C8C' }) => {
+    const bg = `<defs><linearGradient id="sd${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#120E2A"/><stop offset="1" stop-color="${C(warna, 0.7)}"/></linearGradient>
+      <pattern id="bs${id}" width="64" height="64" patternUnits="userSpaceOnUse"><rect width="64" height="64" fill="#241B4A"/><path d="M0 0 L32 32 L0 64Z" fill="#2E2460"/><path d="M64 0 L32 32 L64 64Z" fill="#1C1540"/></pattern>
+      <filter id="ng${id}" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="9"/></filter></defs>
+      <rect width="${w}" height="${h}" fill="url(#sd${id})"/><rect x="${w * 0.2}" y="${h * 0.05}" width="${w * 0.6}" height="${h * 0.6}" rx="18" fill="url(#bs${id})"/>`;
+    const otakNeon = `M-120 30 C-150 -10 -120 -70 -70 -70 C-50 -110 30 -110 50 -80 C100 -100 150 -60 130 -10 C160 20 130 80 80 70 C50 100 -40 100 -60 70 C-100 80 -130 60 -120 30Z`;
+    const neon = (stroke) => `<g transform="translate(${w * 0.5} ${h * 0.3}) scale(1.25)"><path d="${otakNeon}" stroke="${stroke}" stroke-width="9" fill="none"/>
+      <path d="M0 -95 Q-14 -10 10 80" stroke="${stroke}" stroke-width="7" fill="none"/></g>
+      <g transform="translate(${w * 0.5 + 210} ${h * 0.22})"><path d="M0 60 V-20 L50 -36 V44" stroke="#5CF2FF" stroke-width="9" fill="none"/><circle cx="-12" cy="62" r="16" fill="none" stroke="#5CF2FF" stroke-width="9"/><circle cx="38" cy="46" r="16" fill="none" stroke="#5CF2FF" stroke-width="9"/></g>`;
+    const tumpuk = (x) => `<rect x="${x}" y="${h * 0.28}" width="230" height="${h * 0.6}" rx="14" fill="#15131F"/>
+      ${[0, 1].map((i) => `<circle class="kon" data-o="${x + 115} ${h * 0.4 + i * 280}" cx="${x + 115}" cy="${h * 0.4 + i * 280}" r="${82 - i * 6}" fill="#2B2F3A"/><circle cx="${x + 115}" cy="${h * 0.4 + i * 280}" r="40" fill="#454B63"/><circle cx="${x + 115}" cy="${h * 0.4 + i * 280}" r="14" fill="#FF6EC7"/>`).join('')}`;
+    const lantai = `<rect y="${h * 0.86}" width="${w}" height="${h * 0.14}" fill="#100C20"/>
+      ${Array.from({ length: 13 }, (_, i) => `<path d="M${w / 2} ${h * 0.86} L${(i - 6) * w * 0.22 + w / 2} ${h}" stroke="#5CF2FF" stroke-width="2" opacity=".18"/>`).join('')}
+      ${Array.from({ length: 24 }, (_, i) => `<rect class="led" x="${i * w / 24 + 10}" y="${h * 0.855}" width="${w / 24 - 20}" height="10" rx="5" fill="${['#FF6EC7', '#5CF2FF', '#FFD36B'][i % 3]}"/>`).join('')}`;
+    const belakang = svg(w, h, bg + `<g filter="url(#ng${id})" opacity=".9">${neon('#FF6EC7')}</g>${neon('#FFC2EA')}` + tumpuk(w * 0.02) + tumpuk(w * 0.98 - 230) + lantai);
+    const sinar = (x, c, i) => `<path class="sinar" data-o="${x} -20" d="M${x - 24} -20 H${x + 24} L${x + 170} ${h * 0.88} H${x - 170}Z" fill="${c}" opacity=".13"/>`;
+    const bola = `<g class="disko" data-o="${w / 2} ${h * 0.1}" opacity="0"><path d="M${w / 2} -10 V${h * 0.1 - 62}" stroke="#9AA6B3" stroke-width="4"/>
+      <circle cx="${w / 2}" cy="${h * 0.1}" r="62" fill="#C9CED8"/>${Array.from({ length: 16 }, (_, i) => `<rect x="${w / 2 - 56 + (i % 4) * 28}" y="${h * 0.1 - 56 + Math.floor(i / 4) * 28}" width="24" height="24" fill="${i % 3 ? '#EEF2F7' : '#8FA0B8'}" opacity=".85"/>`).join('')}
+      <circle cx="${w / 2 - 20}" cy="${h * 0.1 - 22}" r="12" fill="#fff"/></g>`;
+    const subjekBelakang = svg(w, h, sinar(w * 0.22, '#FF6EC7', 0) + sinar(w * 0.5, '#5CF2FF', 1) + sinar(w * 0.78, '#FFD36B', 2) + bola);
+    return { belakang, meja: svg(w, h, ''), depan: svg(w, h, ''), subjekBelakang, blur: { belakang: 2, depan: 0, subjekBelakang: 0 }, titik: { lantai: { x: w / 2, y: h * 0.9 }, disko: { x: w / 2, y: h * 0.1 } } };
+  };
+
+  // Penampang kepala tampak samping (wajah menghadap kiri) — wadah untuk gambar otak. opsi.kepala = { x, y } (0–1)
+  S.penampang = ({ w, h, id, kepala = { x: 0.42, y: 0.5 } }) => {
+    const cx = w * kepala.x, cy = h * kepala.y, R = h * 0.47;
+    const p = (a, b) => `${cx + a * R} ${cy + b * R}`;
+    const profil = `M${p(0.38, 1.3)} L${p(0.5, 0.75)} Q${p(1.02, 0.45)} ${p(0.98, -0.05)} Q${p(0.9, -0.95)} ${p(0, -1)} Q${p(-0.78, -0.98)} ${p(-0.9, -0.25)}
+      Q${p(-0.92, 0.0)} ${p(-0.98, 0.12)} L${p(-1.14, 0.36)} Q${p(-1.12, 0.44)} ${p(-0.98, 0.46)} L${p(-1.02, 0.56)} Q${p(-0.98, 0.62)} ${p(-1.0, 0.66)} Q${p(-0.96, 0.76)} ${p(-0.9, 0.84)}
+      Q${p(-0.7, 0.98)} ${p(-0.42, 0.88)} L${p(-0.3, 1.3)}Z`;
+    const rambut = `M${p(-0.86, -0.3)} Q${p(-0.78, -1.06)} ${p(0.02, -1.08)} Q${p(0.96, -1.0)} ${p(1.03, -0.04)} Q${p(0.86, -0.3)} ${p(0.84, 0.0)} Q${p(0.5, -0.82)} ${p(-0.1, -0.86)} Q${p(-0.6, -0.84)} ${p(-0.86, -0.3)}Z`;
+    const bg = `<defs><pattern id="pn${id}" width="46" height="46" patternUnits="userSpaceOnUse"><circle cx="23" cy="23" r="2.4" fill="#7FE7FF" opacity=".16"/></pattern></defs>
+      <rect width="${w}" height="${h}" fill="#141D33"/><rect width="${w}" height="${h}" fill="url(#pn${id})"/>
+      ${[1.2, 1.45, 1.7].map((k, i) => `<circle cx="${cx}" cy="${cy}" r="${R * k}" fill="none" stroke="#7FE7FF" stroke-width="3" opacity="${0.12 - i * 0.03}" stroke-dasharray="14 18"/>`).join('')}
+      <path d="${profil}" fill="#2A3F6A" stroke="#6FA8FF" stroke-width="8" stroke-linejoin="round"/><path d="${rambut}" fill="#1B2240"/>
+      <ellipse cx="${cx - R * 0.72}" cy="${cy - R * 0.02}" rx="16" ry="11" fill="#6FA8FF" opacity=".6"/>`;
+    return { belakang: svg(w, h, bg), meja: svg(w, h, ''), depan: svg(w, h, ''), blur: { belakang: 0, depan: 0 }, titik: { lantai: { x: w / 2, y: h * 0.9 }, kepala: { x: cx, y: cy } } };
+  };
+
+  // Bilik rekaman: busa akustik, lampu "siaran" (.siaran menyala), jendela ruang kontrol berisi DJ kecil, headphone di gantungan
+  S.bilik = ({ w, h, id }) => {
+    const busa = `<defs><pattern id="bk${id}" width="80" height="80" patternUnits="userSpaceOnUse"><rect width="80" height="80" fill="#34405A"/><path d="M0 0 L40 40 L0 80Z" fill="#3D4A66"/><path d="M80 0 L40 40 L80 80Z" fill="#2B354C"/><path d="M0 0 L40 40 L80 0Z" fill="#435273"/></pattern></defs>
+      <rect width="${w}" height="${h}" fill="url(#bk${id})"/>${sorot('bks' + id, w * 0.5, h * 0.5, w * 0.5, '#FFB27A', 0.18)}<rect width="${w}" height="${h}" fill="url(#bks${id})"/>`;
+    const lx = w * 0.26, ly = h * 0.1;
+    const lampu = `<rect x="${lx - 110}" y="${ly}" width="220" height="90" rx="20" fill="#2B1F22"/><rect x="${lx - 96}" y="${ly + 14}" width="192" height="62" rx="14" fill="#5A2A2A"/>
+      <g transform="translate(${lx} ${ly + 45})"><rect x="-12" y="-26" width="24" height="38" rx="12" fill="#7A4040"/><path d="M-20 0 Q-20 22 0 22 Q20 22 20 0 M0 22 V30" stroke="#7A4040" stroke-width="5" fill="none"/></g>`;
+    const kx = w * 0.62, ky = h * 0.1, kw = w * 0.34, kh = h * 0.42;
+    const kontrol = `<rect x="${kx - 18}" y="${ky - 18}" width="${kw + 36}" height="${kh + 36}" rx="12" fill="#1B2232"/><rect x="${kx}" y="${ky}" width="${kw}" height="${kh}" fill="#22305A"/>
+      ${sorot('kk' + id, kx + kw * 0.5, ky + kh * 0.6, kw * 0.6, '#FF6EC7', 0.35)}<rect x="${kx}" y="${ky}" width="${kw}" height="${kh}" fill="url(#kk${id})"/>
+      <g transform="translate(${kx + kw * 0.5} ${ky + kh * 0.62})"><rect x="-70" y="-90" width="140" height="130" rx="60" fill="#3CC8A8"/><circle cx="-24" cy="-40" r="16" fill="#fff"/><circle cx="24" cy="-40" r="16" fill="#fff"/>
+        <circle cx="-22" cy="-38" r="8" fill="#1B2240"/><circle cx="26" cy="-38" r="8" fill="#1B2240"/><path d="M-76 -40 Q0 -140 76 -40" stroke="#1B2240" stroke-width="10" fill="none"/><rect x="-86" y="-56" width="22" height="40" rx="9" fill="#FF6B2C"/><rect x="64" y="-56" width="22" height="40" rx="9" fill="#FF6B2C"/>
+        <rect x="-200" y="20" width="400" height="80" rx="10" fill="#15131F"/>${[0, 1, 2, 3, 4, 5].map((i) => `<rect class="led" x="${-170 + i * 60}" y="40" width="34" height="14" rx="5" fill="${['#FF6EC7', '#5CF2FF', '#FFD36B'][i % 3]}"/>`).join('')}</g>
+      <path d="M${kx + 30} ${ky + 30} l100 -0 M${kx + 30} ${ky + 50} l60 0" stroke="#fff" stroke-width="10" stroke-linecap="round" opacity=".18"/>`;
+    const gantung = `<rect x="${w * 0.08}" y="${h * 0.42}" width="16" height="40" rx="6" fill="#9AA6B3"/><path d="M${w * 0.08 - 50} ${h * 0.56} Q${w * 0.08 + 8} ${h * 0.4} ${w * 0.08 + 66} ${h * 0.56}" stroke="#1B2240" stroke-width="12" fill="none"/>
+      <rect x="${w * 0.08 - 66}" y="${h * 0.54}" width="30" height="56" rx="12" fill="#FF6B2C"/><rect x="${w * 0.08 + 52}" y="${h * 0.54}" width="30" height="56" rx="12" fill="#FF6B2C"/>`;
+    const belakang = svg(w, h, busa + lampu + kontrol + gantung + `<rect y="${h * 0.88}" width="${w}" height="${h * 0.12}" fill="#2A3245"/>`);
+    const siaran = svg(w, h, `<g class="siaran" opacity="0"><rect x="${lx - 130}" y="${ly - 20}" width="260" height="130" rx="40" fill="#FF3B3B" opacity=".35" filter="blur(16px)"/>
+      <rect x="${lx - 96}" y="${ly + 14}" width="192" height="62" rx="14" fill="#FF4A4A"/><g transform="translate(${lx} ${ly + 45})"><rect x="-12" y="-26" width="24" height="38" rx="12" fill="#fff"/><path d="M-20 0 Q-20 22 0 22 Q20 22 20 0 M0 22 V30" stroke="#fff" stroke-width="5" fill="none"/></g></g>`);
+    return { belakang, meja: svg(w, h, ''), depan: svg(w, h, ''), subjekBelakang: siaran, blur: { belakang: 3, subjekBelakang: 0 }, titik: { lantai: { x: w / 2, y: h * 0.9 } } };
+  };
+
+  // Kertas partitur: kertas krem, garis paranada, noda kopi, pensil
+  S.partitur = ({ w, h, id }) => {
+    const y0 = h * 0.46, j = h * 0.062;
+    const bg = `<rect width="${w}" height="${h}" fill="#FBF1DC"/>${sorot('pt' + id, w * 0.5, h * 0.45, w * 0.6, '#FFFDF4', 0.8)}<rect width="${w}" height="${h}" fill="url(#pt${id})"/>
+      ${[0, 1, 2, 3, 4].map((i) => `<rect x="${w * 0.05}" y="${y0 + i * j}" width="${w * 0.9}" height="4" fill="#C9B48E"/>`).join('')}
+      ${[0.05, 0.35, 0.65, 0.95].map((f) => `<rect x="${w * f - 2}" y="${y0}" width="5" height="${4 * j + 4}" fill="#C9B48E"/>`).join('')}
+      ${[0, 1, 2, 3, 4].map((i) => `<rect x="${w * 0.05}" y="${h * 0.12 + i * j}" width="${w * 0.9}" height="3" fill="#C9B48E" opacity=".45"/>`).join('')}
+      <circle cx="${w * 0.86}" cy="${h * 0.2}" r="70" fill="none" stroke="#B98A5E" stroke-width="12" opacity=".25"/><circle cx="${w * 0.86}" cy="${h * 0.2}" r="60" fill="#B98A5E" opacity=".07"/>
+      <rect y="${h * 0.9}" width="${w}" height="${h * 0.1}" fill="#E9DAB9"/>`;
+    const depan = svg(w, h, `<g transform="rotate(-14 ${w * 0.12} ${h * 0.96})"><rect x="${w * 0.02}" y="${h * 0.93}" width="${w * 0.24}" height="36" rx="10" fill="#F2B33D"/><path d="M${w * 0.26} ${h * 0.93} l50 18 l-50 18Z" fill="#E9C9A0"/><rect x="${w * 0.02}" y="${h * 0.93}" width="40" height="36" rx="8" fill="#F28FA6"/></g>`);
+    return { belakang: svg(w, h, bg), meja: svg(w, h, ''), depan, terang: true, blur: { belakang: 0, depan: 6 }, titik: { lantai: { x: w / 2, y: h * 0.9 } } };
+  };
+
   const Dunia = {
     SET,
     /** Pasang set ke dalam elemen dunia. Mengembalikan { el, subjek, depanSubjek, dekat, titik, w, h } */
@@ -449,7 +675,7 @@
       }
       const titik = {};
       Object.entries(hasil.titik || {}).forEach(([k, p]) => { titik[k] = { x: x + p.x, y: y + p.y }; });
-      return { el: set, subjek, depanSubjek, dekat, titik, w, h, x, y };
+      return { el: set, subjek, depanSubjek, dekat, titik, w, h, x, y, terang: hasil.terang };
     },
 
     /** Dunia hidup: lentera bergoyang, LED berkedip, jarum jam berputar pelan. Panggil sekali per set. */
@@ -462,6 +688,26 @@
       if (window.Karakter) el.querySelectorAll('.figur > svg, .figur-sorot > svg').forEach((s, i) => Karakter.hidup(tl, s, durasi, { mulai, seed: i * 13 + 5 }));
     },
 
+    /** Lampu pesta: sorot (.sinar) berayun dari t0 sampai t1; { cepat: true } untuk suasana heboh, { speaker: true } speaker (.kon) berdentum. */
+    lampuSorot(tl, set, t0, t1, o = {}) {
+      const el = set.el || set, d = o.cepat ? 0.45 : 1.6;
+      el.querySelectorAll('.sinar').forEach((s, i) => tl.fromTo(s, { rotation: i % 2 ? 14 : -14 }, { rotation: i % 2 ? -14 : 14, duration: d, yoyo: true, repeat: Math.max(1, Math.floor((t1 - t0) / d)), ease: 'sine.inOut', immediateRender: false }, t0));
+      if (o.speaker) el.querySelectorAll('.kon').forEach((k) => tl.to(k, { scale: 1.1, duration: 0.2, yoyo: true, repeat: Math.max(1, Math.floor((t1 - t0) / 0.2)), ease: 'sine.inOut' }, t0));
+    },
+    /** Bola disko (.disko) turun memantul pada t dan berputar sampai `sampai`. */
+    bolaDisko(tl, set, t, sampai) {
+      const b = (set.el || set).querySelector('.disko');
+      if (!b) return;
+      tl.fromTo(b, { opacity: 0, y: -260 }, { opacity: 1, y: 0, duration: 0.7, ease: 'bounce.out', immediateRender: false }, t);
+      tl.to(b, { rotation: 10, duration: 0.3, yoyo: true, repeat: Math.max(1, Math.floor(((sampai ?? t + 4) - t) / 0.3)) }, t + 0.7);
+    },
+    /** Nyalakan elemen set (mis. '.siaran', '.lampu-sorot') dari t0, padam lagi pada t1 (opsional). */
+    nyalakan(tl, set, pilih, t0, t1) {
+      const el = (set.el || set).querySelectorAll(pilih);
+      if (!el.length) return;
+      tl.fromTo(el, { opacity: 0 }, { opacity: 1, duration: 0.15, immediateRender: false }, t0);
+      if (t1 != null) tl.to(el, { opacity: 0, duration: 0.15 }, t1);
+    },
     /** Bayangan kontak di bawah kaki tokoh (div). (cx, cy) = titik kaki dalam koordinat set. */
     bayangan(tempat, cx, cy, lebar, gelap = 0.35) {
       const d = document.createElement('div');

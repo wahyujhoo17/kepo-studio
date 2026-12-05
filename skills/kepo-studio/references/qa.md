@@ -50,6 +50,22 @@ Gabungkan jadi satu strip agar cepat diperiksa:
 - [ ] Kostum dan set senada dengan topik (zaman/tempat/profesi), konsisten di
       semua adegan dengan tema yang sama.
 
+**Storyboard kreatif** (lihat `gaya-visual.md` § Set khusus per video)
+- [ ] Setiap tempat/kegiatan yang diucapkan punya set yang memperagakannya
+      ("nyuci piring" → dapur, tokoh mencuci piring di wastafel), bukan set lain
+      dengan label tempelan.
+- [ ] Metafora video punya dunia sendiri (set khusus), bukan latar `konsep`/
+      `diagram` polos. Latar polos ≤ 2 adegan (end card termasuk).
+- [ ] Ilustrasi angka sesuai maknanya: "90%" = 90 dari 100 menyala
+      (`gridPersen`), bukan satu figur disorot di kerumunan.
+- [ ] Ada 3–4 momen berkesan (masuk kepala, bola disko, lampu sorot, ON AIR,
+      not beterbangan…) tersebar di awal, tengah, klimaks.
+- [ ] Tidak mengulang komposisi video sebelumnya: tanpa adegan "ngobrol dengan
+      dokter/ilmuwan di klinik/lab" kecuali topiknya klinik; momen khas tidak
+      sama dengan video terakhir.
+- [ ] Frasa `mulai` tiap adegan panjang dan khas; tidak ada peringatan
+      "ketukan … jatuh di … padahal adegan … sudah mulai".
+
 **Akting** (bandingkan foto berurutan, atau tonton potongan 5 dtk)
 - [ ] Tokoh memperagakan setiap tindakan/benda yang diucapkan (menaruh,
       menyapu, menguap, tidur, memindah, minum), dengan bendanya terlihat,

@@ -86,13 +86,32 @@ props in a matching palette.
 
 Ready-made components for explaining things: speech balloons, term cards,
 bullet cards, icon badges (crossed out for "don't"), a ring of icons around a
-subject, percentage bars, zoom insets, mosaic panels, a newspaper held to the
+subject, percentage bars, "N out of 100" icon grids, a brain with zones that
+light up, floating icons, zoom insets, mosaic panels, a newspaper held to the
 camera, in-world signs, stress scribbles, source labels, colour-wipe and iris
 transitions, a logo sting and a subscribe call to action.
 
 <p>
   <img src="docs/komponen.png" width="640" alt="Components: concept scene, street scene, night scene, diagram">
 </p>
+
+## A world for every video
+
+Built-in sets are recipes, not a catalogue. Each video gets sets that act out
+its own narration, so no two videos look like the same template:
+- everyday places: bedroom (morning/night), bathroom, classroom with a ticking
+  clock, kitchen with running water, street, shop;
+- metaphor worlds: a stage with spotlights, a DJ studio with speakers and a
+  disco ball, a side-view head cross-section, an on-air booth, sheet music;
+- one-off sets can be registered straight from a video's `video.js`.
+
+The storyboard rules ask for every spoken activity to be acted out ("washing
+the dishes" means washing dishes at a sink), numbers drawn by their meaning
+("90%" lights 90 of 100 icons), and 3–4 memorable moments per video, such as
+the camera diving into a character's head (`masuk: 'kepala'`), a disco ball
+dropping, spotlights switching on one by one, or musical notes floating up.
+The director also warns when a scene's start phrase matches an earlier word
+and would cut the previous scene short.
 
 ## Videos written as data
 

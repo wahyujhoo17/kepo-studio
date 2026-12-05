@@ -691,6 +691,14 @@
 
     /** Pasang pemeran ke elemen. tinggi dalam px (unit dunia). Mengembalikan <svg>.
      *  opsi: { tinggi, ekspresi, warna:{...}, cermin, belakang, samping, sudut:'depan'|'samping'|'belakang', pose } */
+    /** Posisi tokoh yang sudah dipasang, dalam koordinat tempatnya: { x (tengah), top, tinggi, w, mulut: {x, y}, kepala: {x, y, r} }.
+     *  Untuk menaruh benda tepat di tubuh tokoh (mic di depan mulut, headphone di kepala, topi, gelembung permen karet). */
+    ukur(svg) {
+      const top = parseFloat(svg.style.top) || 0, w = parseFloat(svg.style.width) || svg.clientWidth, x = (parseFloat(svg.style.left) || 0) + w / 2;
+      const vb = svg.viewBox && svg.viewBox.baseVal, tinggi = vb && vb.width ? (w * vb.height) / vb.width : w * 1.4;
+      return { x, top, tinggi, w, mulut: { x, y: top + tinggi * 0.4 }, kepala: { x, y: top + tinggi * 0.26, r: w * 0.5 } };
+    },
+
     pasang(tempat, nama, opsi = {}) {
       const def = PEMERAN[nama];
       if (!def) throw new Error('Pemeran tidak dikenal: ' + nama);

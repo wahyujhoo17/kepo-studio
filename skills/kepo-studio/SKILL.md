@@ -3,8 +3,8 @@ name: kepo-studio
 description: Produce consistent 2D animated explainer videos in any language (Indonesian default) — curious question title, casual funny script, fixed cast (mascot + characters) that acts in sync with every spoken word and wears topic costumes (ancient China, Egypt, doctor, astronaut…), ElevenLabs voice-over, auto-ducked music, built-in SFX, speech-matched on-screen text, layered sets with one moving camera, rendered to MP4 with a matching .srt subtitle file and a click-worthy thumbnail. Channel identity lives in one profile file. Use whenever the user asks for an explainer/educational video, "why/how/what if" content, science/tech/health/history/product explainers, Reels/Shorts/TikTok explainers, educational scripts/VO, subtitles/captions or thumbnails for such videos, or a video "consistent" or "like the previous one" — even without naming this skill, including revising or checking videos. Juga dipicu untuk video penjelasan, video edukasi, konten "kok bisa / kenapa / gimana / bagaimana kalau".
 license: MIT
 metadata:
-  version: "1.9.0"
-  updated: "2026-12-04"
+  version: "1.10.0"
+  updated: "2026-12-05"
 ---
 
 # Kepo Studio
@@ -74,8 +74,8 @@ voice ID, maskot, running gag, logo, CTA.
 | [`assets/video.js`](./assets/video.js) | **Isi video sebagai data** (format adegan): naskah, adegan, ketukan. Contoh yang bisa dijalankan; ganti seluruhnya. |
 | [`assets/sutradara.js`](./assets/sutradara.js) | Mesin format adegan: mengubah `video.js` menjadi set, pemeran, kamera, teks, akting; menjamin aturan gaya. |
 | [`assets/karakter.js`](./assets/karakter.js) | Pemeran default (chibi SVG, tampak depan, samping & belakang), benda berwajah, **kostum & topi** sesuai topik, pose, dan **sistem akting** (gerak hidup, gestur, mulut viseme per bunyi huruf). |
-| [`assets/dunia.js`](./assets/dunia.js) | Set adegan berlapis dengan depth of field, vinyet, butiran, parallax (`belajar`, `klinik`, `server`, `infografis`, `malam`, `jalan`, `toko`, `cina-kuno`, `konsep`, `diagram`). |
-| [`assets/komponen.js`](./assets/komponen.js) | Perangkat explainer: balon kata, kartu istilah, kartu poin, lencana ikon, lingkaran ikon, batang persen, sisipan, pola latar, mozaik panel, koran, papan, coretan, label sumber, transisi (sapuan warna, iris, panel geser), logo pembuka, CTA subscribe. |
+| [`assets/dunia.js`](./assets/dunia.js) | Set adegan berlapis dengan depth of field, vinyet, butiran, parallax (`belajar`, `klinik`, `server`, `infografis`, `malam`, `jalan`, `toko`, `cina-kuno`, `konsep`, `diagram`, `kamar`, `kamar-mandi`, `kelas`, `dapur`, `panggung`, `studio-dj`, `penampang`, `bilik`, `partitur`) + momen (`lampuSorot`, `bolaDisko`, `nyalakan`). Set bawaan = resep; tiap video boleh mendaftarkan set sendiri. |
+| [`assets/komponen.js`](./assets/komponen.js) | Perangkat explainer: balon kata, kartu istilah, kartu poin, lencana ikon, lingkaran ikon, batang persen, sisipan, pola latar, mozaik panel, koran, papan, coretan, label sumber, grid persen, penampang otak berzona, ikon melayang, masuk ke kepala, transisi (sapuan warna, iris, panel geser), logo pembuka, CTA subscribe. |
 | [`assets/contoh-adegan.html`](./assets/contoh-adegan.html) | **Acuan kualitas**: 14 adegan contoh (`?adegan=1…14`), termasuk komponen, transisi, akting, tema Cina kuno, dan lembar kostum. Render & bandingkan sebelum menunjukkan hasil. |
 | [`assets/logo.html`](./assets/logo.html) | **Logo channel dari maskot** (wordmark, versi putih, avatar bulat, lencana, ikon tanda tanya), warna dari profil, PNG transparan. Dipakai bila channel belum punya logo atau logonya kurang bagus. |
 | [`assets/thumbnail.html`](./assets/thumbnail.html) | **Thumbnail** dari `video.js` yang sama (set, tokoh, kostum, warna): judul 2–5 kata besar + wajah beremosi. 16:9 (YouTube) dan 9:16 (sampul Reels/Shorts), varian A/B. Aturan di `references/gaya-visual.md` § Thumbnail. |
@@ -105,7 +105,11 @@ suara terpakai), jadi tiap tahap punya titik "tunjukkan ke user".
 3. **Storyboard = `video.js`** (`references/format-adegan.md`): satu adegan
    per set, satu ketukan per momen — frasa → kamera → **aksi tokoh** (gestur +
    ekspresi, lihat `references/karakter.md` bagian Akting) → label/komponen.
-   Salin berkas proyek (lihat langkah 6) dan render beberapa foto: tanpa audio,
+   Sebelum menulis adegan, **rancang dunianya** (`references/gaya-visual.md`
+   § Set khusus per video): setiap tempat/kegiatan yang diucapkan diperagakan
+   di set yang cocok, metafora punya set sendiri, angka digambar sesuai
+   maknanya, ada 3–4 momen berkesan, dan tidak ada komposisi yang mengulang
+   video sebelumnya. Salin berkas proyek (lihat langkah 6) dan render beberapa foto: tanpa audio,
    waktu diperkirakan dari `naskah`. **Tunjukkan sketsa ke user sebelum
    membuat suara** — revisi di sini gratis.
 4. **Voice-over** (`references/audio-elevenlabs.md`) dengan voice ID dari
@@ -181,6 +185,10 @@ kata. Sisanya sama.
 - **Tidak ada potongan ke hitam.** Pindah adegan lewat gerak kamera: zoom ke
   benda, geser, naik-turun. Benda penutup adegan = pembuka adegan berikutnya.
   Transisi warna (sapuan, iris, panel geser) hanya untuk tanda bab atau logo.
+- **Tiap video punya dunianya sendiri.** Set bawaan hanya resep; latar yang
+  sama di setiap video membuat channel terasa template. Kata kerja dan tempat
+  di narasi diperagakan persis ("nyuci piring" → tokoh mencuci piring di
+  dapur), dan tiap video punya 3–4 momen yang diingat penonton.
 - **Objek sesuai topik.** Bicara jaringan → server, kabel, paket. Bicara sel →
   sel, DNA, protein. Metafora boleh, tapi dari dunia yang dekat dengan topik.
 - **Setiap adegan punya ruang yang utuh, bukan warna polos.** Latar dan latar

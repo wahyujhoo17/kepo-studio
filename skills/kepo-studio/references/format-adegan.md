@@ -46,11 +46,11 @@ detik (`t: 12.4`) hanya untuk hal yang tidak terikat ucapan.
 
 | Kunci | Isi |
 |---|---|
-| `set` | nama set dari `dunia.js`: `belajar`, `klinik`, `server`, `infografis`, `malam`, `jalan`, `toko`, `cina-kuno`, `konsep`, `diagram` (atau set baru di `Dunia.SET`) |
-| `opsi` | opsi set, mis. `{ waktu: 'senja' }` (jalan), `{ warna: '#4B2C8C' }` (konsep, diagram), `{ seed: 4 }` |
-| `mulai` | frasa saat adegan dimulai. Adegan pertama selalu 0 |
-| `masuk` | cara masuk: `'whip'` (default, pan cepat + motion blur), `'potong'`, `'sapuan'`, `'iris'`, `'panel'` (untuk ganti bab atau ganti tema) |
-| `transisi` | opsi transisi warna, mis. `{ warna: '#B23A30' }` |
+| `set` | nama set dari `dunia.js`: `belajar`, `klinik`, `server`, `infografis`, `malam`, `jalan`, `toko`, `cina-kuno`, `konsep`, `diagram`, `kamar`, `kamar-mandi`, `kelas`, `dapur`, `panggung`, `studio-dj`, `penampang`, `bilik`, `partitur` (atau set khusus video di `Dunia.SET`, lihat Set baru) |
+| `opsi` | opsi set, mis. `{ waktu: 'senja' }` (jalan, kamar: `'pagi'`/`'malam'`), `{ warna: '#4B2C8C' }` (konsep, diagram, panggung, studio-dj), `{ kepala: { x: 0.5, y: 0.57 } }` (penampang), `{ seed: 4 }` |
+| `mulai` | frasa saat adegan dimulai. Adegan pertama selalu 0. Pakai frasa **panjang & khas** (`'Jadi, lagu nyangkut'`, bukan `'Jadi'`): frasa pendek bisa cocok dengan kata yang lebih awal, sehingga adegan sebelumnya terpotong. Sutradara memperingatkan bila ada ketukan adegan sebelumnya yang jatuh sesudah adegan ini mulai |
+| `masuk` | cara masuk: `'whip'` (default, pan cepat + motion blur), `'potong'`, `'sapuan'`, `'iris'`, `'panel'` (untuk ganti bab atau ganti tema), `'kepala'` (kamera masuk ke kepala tokoh adegan sebelumnya; untuk metafora "di dalam otak") |
+| `transisi` | opsi transisi warna, mis. `{ warna: '#B23A30' }`; untuk `'kepala'`: `{ tokoh: 'bima', ekspresi: 'heran', latar: '#…' }` |
 | `sfx` | efek suara saat transisi masuk, mis. `'whoosh'` atau `'transisi'` (lihat kunci `sfx` di bawah) |
 | `kamera` | framing awal adegan (default `'lebar'`) |
 | `tokoh` | pemeran di adegan ini: `{ bima: {…}, kepo: {…} }` |
@@ -186,6 +186,7 @@ Format ini mencakup hampir semua adegan explainer. Untuk yang tidak bisa
 ```js
 ekstra(api) {
   // api: { tl, W, H, kapan, dunia, layar, adegan, set, tokoh: { bima: svg }, sorot(spek, t, dur), sfx(nama, t, vol) }
+  // posisi tubuh tokoh: Karakter.ukur(api.tokoh.bima) → { x, top, tinggi, mulut: {x,y}, kepala: {x,y,r} }
   const t = api.kapan('koran pagi');
   const k = Komponen.koran(api.set.dekat, { x: api.W / 2, y: api.H * 0.7, judul: 'JUDUL LUCU' });
   Komponen.munculDari(api.tl, k, t, 'bawah');
@@ -197,6 +198,25 @@ Bila pola `ekstra` yang sama dipakai di dua video, jadikan kunci baru di
 `sutradara.js` supaya agent berikutnya cukup menulis data.
 
 ## Set baru
+
+**Tiap video sebaiknya punya set sendiri** yang memperagakan tempat dan metafora
+di naskahnya (lihat `gaya-visual.md` § Set khusus per video). Set sekali pakai
+didaftarkan di `video.js`, sebelum `const VIDEO`:
+
+```js
+Dunia.SET['kapal'] = ({ w, h, r, id, ...opsi }) => ({
+  belakang: `<rect width="${w}" height="${h}" fill="#1E3A5C"/>…`, // dinding, jendela, properti (diburamkan)
+  subjekBelakang: '',          // opsional: dekor di antara dinding & tokoh
+  meja: '', depan: `…`,        // konter & benda latar depan (sangat buram)
+  terang: false,               // true = latar terang → label otomatis gelap
+  titik: { lantai: h * 0.9 },  // titik yang bisa dipakai `di` / ekstra
+});
+Sutradara.PANGGUNG['kapal'] = { mode: 'lantai', lantai: 0.9 };
+```
+
+Benda yang bergerak diberi kelas (`.led`, `.jarum`, `.lentera`, `.sinar`) dan
+`data-o="x y"` (titik putar; `Dunia.pasang` otomatis memasang `svgOrigin`).
+Set yang terbukti berguna untuk banyak topik dipindah ke `dunia.js`.
 
 Set baru di `dunia.js` otomatis bisa dipakai. Tambahkan baris di
 `Sutradara.PANGGUNG` bila tokohnya berdiri di balik meja:

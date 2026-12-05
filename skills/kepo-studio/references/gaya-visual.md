@@ -48,11 +48,71 @@ Set bawaan:
   benda berwajah. Latar tajam (tanpa blur).
 - `diagram`: warna datar + grid titik (`warna`) untuk mekanisme, alur, angka.
 
+Set sehari-hari & metafora (v1.10):
+- `kamar`: kamar tidur, `waktu: 'pagi' | 'malam'` (bangun tidur, rebahan, eksperimen di rumah).
+- `kamar-mandi`: ubin, cermin, pancuran (mandi, sikat gigi, bersiap).
+- `kelas`: papan tulis "UJIAN", jam dinding `.jarum`, bangku (ujian, bosan, belajar).
+- `dapur`: lemari, wastafel dengan air `.air`, rak piring; titik `wastafel` (cuci piring, masak).
+- `panggung`: tirai, lampu kaki `.led`, lampu sorot; `sorot`, `warna` (pertunjukan, "namanya…").
+- `studio-dj`: dinding busa, neon otak + not, speaker `.kon`, lantai LED; sinar
+  `.sinar` dan bola `.disko` (metafora "ada DJ/operator di kepala").
+- `penampang`: profil kepala tampak samping; `kepala: {x, y}`, titik `kepala`
+  (pemindaian otak, "di dalam kepala").
+- `bilik`: bilik siaran kedap suara, lampu ON AIR `.siaran`, jendela ruang kontrol.
+- `partitur`: kertas not krem (lagu, melodi, irama).
+
 Set dengan tokoh di balik meja otomatis berganti tata letak 9:16 bila set lebih
 tinggi daripada lebar (`belajar`, `malam`, `toko`, `cina-kuno`).
 
-Set baru untuk topik lain (dapur, kelas, jalan, laboratorium, dalam tubuh)
-dibuat dengan **resep yang sama**, ditambahkan ke `SET` di `dunia.js`:
+### Set khusus per video (wajib dipikirkan saat storyboard)
+
+Set bawaan adalah **resep, bukan katalog**. Video yang hanya memakai `konsep`,
+`diagram`, `infografis`, `belajar` terasa seperti template dan sama dengan
+video lain. Karena itu:
+
+1. **Baca naskah, tandai setiap tempat & kegiatan** ("pas mandi", "lagi nyuci
+   piring", "di jalan", "di kepala ada DJ"). Tiap tanda = satu set yang
+   memperagakannya. Label "nyuci piring" tetapi tokoh berjalan di jalan = gagal.
+2. **Metafora video punya dunianya sendiri.** Metafora "DJ di kepala" → studio
+   DJ, penampang kepala, bilik siaran; bukan latar `konsep` polos.
+3. **Set yang belum ada dibuat untuk video itu**, di `video.js`, dengan resep
+   di bawah, lalu didaftarkan:
+   ```js
+   Dunia.SET['gudang'] = ({ w, h, r, id }) => ({ belakang: `…svg…`, meja: '', depan: `…`, terang: false, titik: { lantai: h * 0.9 } });
+   Sutradara.PANGGUNG['gudang'] = { mode: 'lantai', lantai: 0.9 };
+   ```
+   Bila set itu ternyata berguna untuk banyak topik, pindahkan ke `dunia.js`.
+4. **Jangan ulang komposisi video sebelumnya.** Adegan "tokoh berdiri ngobrol
+   dengan dokter/ilmuwan di klinik/lab" sudah dipakai dan terasa statis.
+   Eksperimen & fakta diperagakan lewat metafora video (speaker dimatikan,
+   otak dipindai, DJ tetap memutar). `klinik` hanya bila topiknya memang
+   tentang klinik.
+5. **Latar polos (`konsep`, `diagram`) maksimal 1–2 adegan**, terutama end card.
+6. **Angka diilustrasikan sesuai maknanya.** "90% orang" = grid 10×10 dengan
+   90 ikon menyala (`gridPersen` + `nyalakanGrid`), bukan kerumunan dengan
+   satu figur disorot (itu terbaca "1 dari banyak"). "1 dari 3" = 3 ikon, 1
+   menyala. "2 kali lipat" = dua batang.
+
+### Momen berkesan (3–4 per video)
+
+Tiap video butuh beberapa momen yang diingat penonton, tersebar di awal,
+tengah, dan klimaks. Contoh pola yang tersedia:
+
+| Momen | Alat |
+|---|---|
+| Kamera masuk ke dalam kepala tokoh | `masuk: 'kepala'` (lihat bagian 6) |
+| Bola disko turun, lampu berputar | `Dunia.bolaDisko(tl, set, t, sampai)` |
+| Lampu sorot panggung menyala satu per satu | `Dunia.lampuSorot(tl, set, t0, t1, opsi)` |
+| Lampu ON AIR menyala / LED berurutan | `Dunia.nyalakan(tl, set, '.siaran', t0, t1)` |
+| Not/ikon beterbangan dari benda | `Komponen.melayang(tl, tempat, opsi)` |
+| Zona otak menyala satu per satu | `Komponen.otak(...).zona('auditori')` |
+
+Momen baru boleh dibuat di `ekstra(api)`; yang terbukti bagus dijadikan fungsi
+di skill. **Jangan memakai momen yang sama di dua video berturut-turut.**
+
+Set baru untuk topik lain (laboratorium, dalam tubuh, hutan, kapal)
+dibuat dengan **resep yang sama**, ditambahkan ke `SET` di `dunia.js` atau
+didaftarkan di `video.js`:
 1. Dinding bergradien lembut.
 2. Satu sorotan radial hangat di belakang tokoh.
 3. 4–8 properti latar yang menceritakan tempatnya.
@@ -144,6 +204,10 @@ dari hitam.
 - **Whip-pan** ke set sebelah (0,5–0,6 dtk, `power3.inOut`) dengan motion blur
   14 px untuk ganti tempat. `sutradara.js` mengatur ini dari kunci `kamera`/`masuk` di `video.js`.
 - **Zoom masuk ke benda** → benda itu menjadi set berikutnya.
+- **Masuk ke kepala** (`masuk: 'kepala'`): kepala tokoh dari adegan sebelumnya
+  membesar memenuhi layar, kamera "masuk" lewat kepalanya, lalu adegan baru
+  (dunia di dalam kepala) terbuka. Untuk metafora "di otak kita ada…". Maks.
+  sekali per video, karena ini momen khas.
 - **Tarik mundur** untuk ringkasan.
 - Di antara perpindahan, kamera **tetap bernapas** (`napasKamera`). Parallax
   lapisan otomatis mengikuti napas itu, sehingga kedalaman terasa.
@@ -174,6 +238,10 @@ kamera) kecuali yang bertanda *layar*. Contoh: adegan 4–11.
 | `lencana` (`coret: true`) | ikon dalam lingkaran; dicoret = "jangan/tidak" |
 | `lingkaranIkon` | benda utama dikelilingi faktor-faktor (genetik, makanan, tidur…) |
 | `batangPersen` + `isiBatang` | satu angka persen/rasio yang bertambah |
+| `gridPersen` + `nyalakanGrid` | "N% orang", "X dari Y": grid ikon, sebanyak nilai menyala satu per satu |
+| `otak` | penampang otak dengan zona (`auditori`, `basal`, `depan`, `belakang`, `hipokampus`) yang bisa dinyalakan |
+| `melayang` | not/ikon beterbangan ke atas dari benda (lagu, aroma, ide, uap) |
+| `masukKepala` *(layar)* | dipakai otomatis oleh `masuk: 'kepala'` |
 | `sisipan` | lingkaran "kaca pembesar" yang memperbesar detail benda |
 | `polaLatar` | ikon berulang sebagai latar (mis. rokok, koin) |
 | `mozaik` + `munculPanel` | panel bersekat yang bertambah: contoh-contoh cepat, tokoh terkenal |

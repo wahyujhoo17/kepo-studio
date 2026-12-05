@@ -21,6 +21,9 @@
  *   Komponen.lembar(tempat, x, y, putar)                                    selembar kertas (tersembunyi sampai dianimasikan)
  *   const tumpuk = Komponen.tumpukan(tempat, x, lantai, { n, seed })        tumpukan kertas → tumpuk.jatuhkan(tl, a, b, t)
  *   const layar = Komponen.layarPresentasi(tempat, x, y, { slide: ['profil', 'tanya', 'loading', 'grafik'] })  → layar.ganti(tl, i, t)
+ *   const o = Komponen.otak(set.subjek, { x, y, ukuran })     otak tampak samping; o.zona('auditori'|'basal'|'depan'|'belakang'|'hipokampus') menyala, o.px/o.py
+ *   const g = Komponen.gridPersen(tempat, { x, y, total: 10, nilai: 9, ikon: 'orang' })  + Komponen.nyalakanGrid(tl, g, t, tNyala, { ikonAtas: 'not' })
+ *   Komponen.melayang(tl, tempat, { x, y, ikon: 'not', n: 4, t, sampai })   ikon melayang di sekitar tokoh (lagu, ide, bau, suara)
  *
  * Di atas layar (tidak ikut kamera) — `layar` = elemen #layar:
  *   Komponen.labelSumber(layar, { teks: 'SUMBER: WHO, 2024' })
@@ -29,6 +32,7 @@
  *   const tutup = Komponen.panelGeser(tl, layar, t, { warna: [a, b, c] })
  *   const selesai = Komponen.logoPembuka(tl, layar, t, { src: 'logo.png', srcGelap: 'logo-putih.png', latar })  versi logo dipilih dari terang-gelap latar
  *   Komponen.munculDari(tl, el, t, 'pop'|'bawah'|'kiri'|'kanan'|'tumbuh')  cara masuk standar
+ *   Komponen.masukKepala(tl, layar, t, { pemeran: 'bima' })     terbang masuk ke dahi tokoh (dipakai `masuk: 'kepala'`)
  */
 (function () {
   const TINTA = '#1B2240';
@@ -155,6 +159,103 @@
         const ti = Array.isArray(jarak) ? jarak[i] : t + 0.4 + i * jarak;
         gsap.set(li, { autoAlpha: 0 }); tl.to(li, { autoAlpha: 1, duration: 0.01 }, ti).from(li, { x: -30, duration: 0.35, ease: 'power3.out' }, ti);
       });
+    },
+
+    // ---------- v1.10: otak, grid persen, benda melayang, masuk kepala ----------
+    /** Otak tampak samping (depan = kiri), zona menyala: 'auditori' (pendengaran, bawah-samping), 'basal' (ganglia basal, dalam),
+     *  'depan' (lobus frontal/korteks singulata), 'belakang' (oksipital/penglihatan), 'hipokampus' (memori, dalam-bawah).
+     *  Kembali { el, zona(nama), px(x), py(y) } — px/py: koordinat gambar (lebar 760) → koordinat tempat. Pasang di set.subjek. */
+    otak(tempat, o = {}) {
+      const u = o.ukuran || 700, x = o.x ?? 960, y = o.y ?? 520, kiri = x - u / 2, atas = y - u * 0.42, sx = u / 760;
+      const Z = { auditori: [430, 430, 150, 70, '#FFC93C'], basal: [390, 300, 80, 60, '#3CC8A8'], depan: [180, 250, 110, 80, '#FF6B2C'],
+        belakang: [640, 300, 90, 90, '#8FB8FF'], hipokampus: [470, 380, 70, 40, '#B58CF0'] };
+      const el = document.createElement('div');
+      el.className = 'km km-otak';
+      el.style.cssText = `left:${kiri}px;top:${atas}px;width:${u}px;height:${u * 0.84}px`;
+      el.innerHTML = `<svg viewBox="0 0 760 640" width="100%" height="100%" style="overflow:visible">
+        <path d="M120 470 C40 450 10 360 50 300 C10 220 70 130 160 130 C190 50 320 20 400 80 C480 30 620 60 650 160 C730 190 750 300 700 360 C740 430 690 520 600 520
+                 C560 600 450 610 400 560 C360 600 270 600 240 540 C190 560 140 530 120 470Z" fill="${o.warna || '#F29BAA'}"/>
+        <path d="M400 80 Q380 200 430 300 Q470 400 400 560 M160 250 Q240 230 260 300 M600 220 Q520 250 540 330 M200 400 Q280 380 320 440" stroke="${o.garis || '#C96F82'}" stroke-width="12" fill="none" stroke-linecap="round"/>
+        ${Object.entries(Z).map(([n, [cx, cy, rx, ry, c]]) => `<ellipse class="zona-${n}" cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${c}" opacity="0"/>`).join('')}</svg>`;
+      tempat.insertBefore(el, tempat.firstChild);
+      return { el, zona: (n) => el.querySelector('.zona-' + n), px: (v) => kiri + v * sx, py: (v) => atas + v * sx };
+    },
+
+    /** Grid "N dari M": ikon kecil abu-abu (mis. 10 orang); nyalakanGrid() menyalakan `nilai` di antaranya satu per satu.
+     *  Dipakai untuk persen/rasio ("90 persen" = 9 dari 10 menyala) — jangan kerumunan dengan satu figur disorot. */
+    gridPersen(tempat, o = {}) {
+      const total = o.total || 10, kol = o.kolom || Math.min(total, 5), u = o.ukuran || 170, gx = o.jarakX || u * 1.18, gy = o.jarakY || u * 1.35;
+      const x0 = (o.x ?? 960) - ((kol - 1) * gx) / 2, y0 = (o.y ?? 400) - ((Math.ceil(total / kol) - 1) * gy) / 2;
+      const ikon = IKON[o.ikon || 'orang'];
+      const sel = Array.from({ length: total }, (_, i) => {
+        const x = x0 + (i % kol) * gx, y = y0 + Math.floor(i / kol) * gy;
+        const d = document.createElement('div');
+        d.className = 'km km-grid';
+        d.style.cssText = `left:${x - u / 2}px;top:${y - u / 2}px;width:${u}px;height:${u}px`;
+        d.innerHTML = `<svg viewBox="0 0 100 100" width="100%" height="100%"><g>${ikon(o.warnaMati || '#9FB3C2')}</g><g class="nyala" opacity="0">${ikon(o.warna || aksen())}</g></svg>`;
+        tempat.appendChild(d);
+        return { el: d, x, y };
+      });
+      sel.nilai = o.nilai ?? Math.round(total * 0.9);
+      return sel;
+    },
+    /** Munculkan grid pada t, lalu nyalakan `nilai` sel mulai tNyala (urutan acak tetap); { ikonAtas: 'not' } menaruh ikon kecil di atas tiap sel yang menyala. */
+    nyalakanGrid(tl, grid, t, tNyala, o = {}) {
+      grid.forEach((g, i) => Komponen.munculDari(tl, g.el, t + i * 0.05, 'pop', 0.4));
+      const urut = grid.map((_, i) => i).sort((a, b) => ((a * 7 + 3) % grid.length) - ((b * 7 + 3) % grid.length)).slice(0, grid.nilai);
+      urut.forEach((i, k) => {
+        const tt = tNyala + k * (o.jarak || 0.14), g = grid[i];
+        tl.to(g.el.querySelector('.nyala'), { opacity: 1, duration: 0.15 }, tt);
+        tl.fromTo(g.el, { scale: 1 }, { scale: 1.15, duration: 0.12, yoyo: true, repeat: 1, immediateRender: false }, tt);
+        if (o.ikonAtas) {
+          const u = parseFloat(g.el.style.width) * 0.42;
+          const n = Komponen.melayang(tl, g.el.parentNode, { x: g.x + u * 0.6, y: g.y - u * 1.3, n: 1, ukuran: u, ikon: o.ikonAtas, t: tt, sebar: 1, warna: [['#FFC93C', '#FF6B2C', '#3CC8A8'][k % 3]] });
+          void n;
+        }
+      });
+      return urut;
+    },
+
+    /** Ikon tanpa lingkaran (not musik, zzz, bintang…) melayang-layang di sekitar (x, y) dari t sampai `sampai` (opsional).
+     *  Bagus untuk "lagu muter di kepala", ide, bau, suara — benda tak kasatmata yang mengikuti tokoh. */
+    melayang(tl, tempat, o = {}) {
+      const n = o.n || 4, sebar = o.sebar ?? 260, ukuran = o.ukuran || 100, warna = o.warna || ['#FFC93C', '#FF6B2C', '#3CC8A8', '#FFF7EC'];
+      const t = o.t ?? 0, lama = Math.max(0.6, (o.sampai ?? t + 3.5) - t - 0.6), ikon = IKON[o.ikon || 'not'];
+      return Array.from({ length: n }, (_, i) => {
+        const a = (i / n) * Math.PI * 2 + (o.fase || 0), u = ukuran * (i % 2 ? 0.8 : 1);
+        const x = (o.x ?? 960) + Math.cos(a) * sebar * 0.6, y = (o.y ?? 300) + Math.sin(a) * sebar * 0.3 - (i % 2) * 40;
+        const d = document.createElement('div');
+        d.className = 'km km-melayang';
+        d.style.cssText = `left:${x - u / 2}px;top:${y - u / 2}px;width:${u}px;height:${u}px;filter:drop-shadow(0 6px 0 rgba(0,0,0,.2));pointer-events:none`;
+        d.innerHTML = `<svg viewBox="0 0 100 100" width="100%" height="100%" style="overflow:visible">${ikon(warna[i % warna.length])}</svg>`;
+        tempat.appendChild(d);
+        gsap.set(d, { autoAlpha: 0 });
+        tl.fromTo(d, { autoAlpha: 0, scale: 0.4, y: 30 }, { autoAlpha: 1, scale: 1, y: 0, duration: 0.4, ease: 'back.out(2)', immediateRender: false }, t + i * 0.12);
+        tl.to(d, { y: -28, rotation: i % 2 ? 12 : -12, duration: 0.55, yoyo: true, repeat: Math.max(1, Math.floor(lama / 0.55)), ease: 'sine.inOut' }, t + 0.5 + i * 0.12);
+        if (o.sampai != null) tl.to(d, { autoAlpha: 0, scale: 0.5, duration: 0.25 }, o.sampai);
+        return d;
+      });
+    },
+
+    /** Transisi "masuk ke kepala": wajah tokoh memenuhi layar lalu kamera terbang masuk ke dahinya (±1,1 dtk).
+     *  Dipakai otomatis oleh `masuk: 'kepala'` di video.js. `layar` = elemen #layar. */
+    masukKepala(tl, layar, t, o = {}) {
+      const { w: W, h: H } = ukuranLayar(layar);
+      const ov = document.createElement('div');
+      ov.style.cssText = `position:absolute;inset:0;overflow:hidden;background:${o.latar || '#F6D2AC'};z-index:40`;
+      layar.appendChild(ov);
+      const kepala = Karakter.pasang(ov, o.pemeran || 'bima', { tinggi: H * 2.6, ekspresi: o.ekspresi || 'senang' });
+      kepala.style.position = 'absolute';
+      kepala.style.left = W / 2 - parseFloat(kepala.style.width) / 2 + 'px';
+      kepala.style.top = -H * 0.28 + 'px';
+      kepala._rentang = [t, t + 1.2];
+      Karakter.hidup(tl, kepala, 1.3, { mulai: t, seed: 3 });
+      Karakter.akting(tl, kepala, [{ t: t + 0.05, aksi: 'angguk', ekspresi: o.ekspresi || 'senang' }]);
+      gsap.set(ov, { autoAlpha: 0 });
+      tl.set(ov, { autoAlpha: 1 }, t)
+        .fromTo(ov, { scale: 1 }, { scale: 9, transformOrigin: '50% 22%', duration: 1, ease: 'power3.in', immediateRender: false }, t + 0.2)
+        .to(ov, { autoAlpha: 0, duration: 0.25 }, t + 0.95);
+      return t + 0.95;
     },
 
     lencana(tempat, o) {
