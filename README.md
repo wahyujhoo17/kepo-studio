@@ -89,7 +89,9 @@ bullet cards, icon badges (crossed out for "don't"), a ring of icons around a
 subject, percentage bars, "N out of 100" icon grids, a brain with zones that
 light up, floating icons, zoom insets, mosaic panels, a newspaper held to the
 camera, in-world signs, stress scribbles, source labels, colour-wipe and iris
-transitions, a logo sting and a subscribe call to action.
+transitions, a 2–3 second logo sting with its own jingle (the narration pauses
+for it, and every word, scene and subtitle after it shifts along by itself) and a
+subscribe call to action.
 
 <p>
   <img src="docs/komponen.png" width="640" alt="Components: concept scene, street scene, night scene, diagram">
@@ -203,11 +205,12 @@ skills/kepo-studio/
 │   ├── karakter.js             # chibi SVG cast (front/side/back), costumes & hats, viseme lip-sync, acting API
 │   ├── dunia.js                # layered sets with depth of field
 │   ├── komponen.js             # explainer components, transitions, logo, CTA
-│   ├── sfx/                    # 12 built-in MIT sound effects (pop, whoosh, ding, …)
+│   ├── sfx/                    # 13 built-in MIT sound effects (pop, whoosh, ding, logo jingle, …)
 │   ├── contoh-adegan.html      # 14 reference scenes (?adegan=1…14)
 │   └── karakter-preview.html   # model sheet
 └── scripts/
     ├── render.mjs              # HTML → MP4 (auto-ducked music, SFX, .srt) / QA stills / thumbnail image
+    ├── sfx-logo.mjs            # synthesises the logo jingle (assets/sfx/logo.wav), --nada to change key
     ├── subtitle.mjs            # per-word transcript → .srt / .vtt (any language)
     └── transkrip.mjs           # per-word transcript → transcript.js
 ```

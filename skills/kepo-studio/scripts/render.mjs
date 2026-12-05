@@ -153,6 +153,25 @@ try {
       if (a.sfx && tMulai < mulai - 2) continue;
       trekAudio.push({ ...a, berkas });
     }
+    // jeda logo: sisipkan sunyi ke trek (mis. vo.mp3) di titik `sisip` → berkas sementara
+    const sementara = [];
+    for (const [n, a] of trekAudio.entries()) {
+      const titik = (a.sisip || []).filter((s) => s.detik > 0).sort((p, q) => p.pada - q.pada);
+      if (!titik.length) continue;
+      const tmp = out.replace(/\.mp4$/i, '') + `.sisip-${n}.wav`;
+      const f = [`[0:a]aresample=48000,aformat=channel_layouts=stereo,asplit=${titik.length + 1}${titik.map((_, k) => `[s${k}]`).join('')}[s${titik.length}]`];
+      titik.forEach((s, k) => {
+        const dari = k ? `start=${titik[k - 1].pada.toFixed(3)}:` : '';
+        f.push(`[s${k}]atrim=${dari}end=${s.pada.toFixed(3)},asetpts=N/SR/TB,apad=pad_dur=${s.detik.toFixed(3)}[c${k}]`);
+      });
+      f.push(`[s${titik.length}]atrim=start=${titik[titik.length - 1].pada.toFixed(3)},asetpts=N/SR/TB[c${titik.length}]`);
+      f.push(`${titik.map((_, k) => `[c${k}]`).join('')}[c${titik.length}]concat=n=${titik.length + 1}:v=0:a=1[o]`);
+      await new Promise((ok, gagal) => {
+        const p = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-i', a.berkas, '-filter_complex', f.join(';'), '-map', '[o]', tmp], { stdio: 'inherit' });
+        p.on('close', (c) => (c === 0 ? ok() : gagal(new Error('ffmpeg jeda logo gagal: ' + c))));
+      });
+      a.berkas = tmp; sementara.push(tmp);
+    }
 
     const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(fps), '-i', '-',
       '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-pix_fmt', 'yuv420p', '-movflags', '+faststart',
@@ -229,6 +248,7 @@ try {
       });
       unlinkSync(tanpaSuara);
     }
+    sementara.forEach((f) => { try { unlinkSync(f); } catch {} });
     console.log('Selesai:', out);
     // ---------- subtitle .srt dari transkrip asli ----------
     if (info.transkrip && !args.includes('--tanpa-srt')) {

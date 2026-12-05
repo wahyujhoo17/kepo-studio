@@ -147,6 +147,29 @@ function cariFrasa(frasa, ke = 1, sejak = 0) {
 /** detik saat frasa diucapkan; cadangan dipakai saat transkrip belum ada (fase sketsa) */
 function waktu(frasa, cadangan = 0, ke = 1, sejak = 0) { const r = cariFrasa(frasa, ke, sejak); return r ? r.mulai : cadangan; }
 
+/**
+ * Jeda logo: narasi BERHENTI selama logo pembuka tampil (VIDEO.logo.jeda, default 2,5 dtk; 0 = tanpa jeda).
+ * Titik potong = celah sunyi pertama pada/sesudah VIDEO.logo.pada. Semua kata sesudahnya digeser `jeda` detik,
+ * jadi adegan, label, mulut tokoh, dan .srt ikut mundur; render.mjs menyisipkan sunyi yang sama ke vo.mp3.
+ */
+function sisipJedaLogo(T) {
+  const L = window.VIDEO && VIDEO.logo;
+  if (!T || !T.kata || !L || typeof L !== 'object' || L.pada == null) return null;
+  const d = L.jeda ?? 2.5;
+  if (!(d > 0)) return null;
+  const p = typeof L.pada === 'object' ? L.pada : (typeof L.pada === 'number' ? { t: L.pada } : { frasa: L.pada });
+  const t0 = p.t ?? (cariFrasa(p.frasa, p.ke || 1).mulai + (p.geser || 0));
+  const i = T.kata.findIndex((k) => k.mulai >= t0 - 0.001);
+  if (i < 0) return null;
+  const sebelum = i > 0 ? T.kata[i - 1].selesai : 0;
+  const g = Math.min(Math.max(t0, sebelum + 0.12), T.kata[i].mulai);  // di celah sunyi, tidak memotong kata
+  T.kata.forEach((k) => { if (k.mulai >= g - 0.001) { k.mulai += d; k.selesai += d; } });
+  T.durasi = (T.durasi || T.kata[T.kata.length - 1].selesai - d) + d;
+  return { pada: g, detik: d };
+}
+/** detik timeline → detik vo.mp3 asli (pratinjau): selama jeda suara diam di titik potong */
+function waktuVo(t) { const j = window.__jedaLogo; if (!j || t < j.pada) return t; return t < j.pada + j.detik ? j.pada : t - j.detik; }
+
 /* ---------- timeline utama ---------- */
 const tl = gsap.timeline({ paused: true });
 
@@ -287,10 +310,14 @@ window.__siap = (async () => {
   // fase sketsa: belum ada transkrip → perkiraan dari naskah supaya waktu frasa sudah masuk akal
   if (!window.TRANSKRIP && window.VIDEO && VIDEO.naskah) window.TRANSKRIP = Sutradara.transkripSintetis(VIDEO.naskah, VIDEO);
   const T = window.TRANSKRIP;
+  let J = null;
+  try { J = sisipJedaLogo(T); } catch (e) { console.error('[jeda logo]', e.message); }
+  window.__jedaLogo = J;
   // VIDEO.penutup = detik tambahan sesudah narasi selesai (end card: tombol subscribe, logo)
-  const DURASI = (Math.max(T?.durasi || 0, dAudio || 0) || DURASI_CADANGAN) + ((window.VIDEO && VIDEO.penutup) || 0);
+  const DURASI = (Math.max(T?.durasi || 0, (dAudio || 0) + (J ? J.detik : 0)) || DURASI_CADANGAN) + ((window.VIDEO && VIDEO.penutup) || 0);
   window.__durasi = DURASI;
-  window.__audio = AUDIO.filter((a) => (a.peran === 'vo' || a.src === 'audio/vo.mp3' ? dAudio > 0 : true));
+  window.__audio = AUDIO.filter((a) => (a.peran === 'vo' || a.src === 'audio/vo.mp3' ? dAudio > 0 : true))
+    .map((a) => (J && (a.peran === 'vo' || a.src === 'audio/vo.mp3') ? { ...a, sisip: [{ pada: J.pada, detik: J.detik }] } : a));
   try { adegan(DURASI); } catch (e) {
     document.body.insertAdjacentHTML('beforeend', `<pre style="position:fixed;inset:auto 20px 20px 20px;z-index:9999;background:#B23A30;color:#fff;padding:16px;font:600 16px monospace;white-space:pre-wrap">${e.message}</pre>`);
     throw e;
@@ -303,10 +330,18 @@ window.__seek = (t) => { tl.seek(t, false); };
 if (!RENDER) {
   const dbg = document.getElementById('debug'), jam = document.getElementById('jam'), geser = document.getElementById('geser');
   if (DEBUG) dbg.style.display = 'flex';
-  const sinkron = () => { if (vo.duration && Math.abs(vo.currentTime - tl.time()) > 0.08) vo.currentTime = tl.time(); };
+  const sinkron = () => { if (vo.duration && Math.abs(vo.currentTime - waktuVo(tl.time())) > 0.08) vo.currentTime = waktuVo(tl.time()); };
   function mulai() { tl.play(); sinkron(); vo.play().catch(() => {}); }
+  // selama jeda logo suara berhenti, lalu lanjut dari titik potong
+  function ikutiJeda() {
+    const j = window.__jedaLogo;
+    if (!j || tl.paused() || !vo.duration) return;
+    const t = tl.time(), diJeda = t >= j.pada && t < j.pada + j.detik;
+    if (diJeda && !vo.paused) vo.pause();
+    else if (!diJeda && vo.paused && waktuVo(t) < vo.duration - 0.05) { vo.currentTime = waktuVo(t); vo.play().catch(() => {}); }
+  }
   window.__siap.then(() => {
-    tl.eventCallback('onUpdate', () => { jam.textContent = tl.time().toFixed(2); geser.value = (tl.time() / window.__durasi) * 1000; });
+    tl.eventCallback('onUpdate', () => { jam.textContent = tl.time().toFixed(2); geser.value = (tl.time() / window.__durasi) * 1000; ikutiJeda(); });
     tl.eventCallback('onComplete', () => { tl.seek(0); vo.currentTime = 0; mulai(); });
     vo.play().then(() => { vo.pause(); vo.currentTime = 0; mulai(); }).catch(() => {
       addEventListener('pointerdown', mulai, { once: true });    // diblokir autoplay: tunggu klik pertama
@@ -316,6 +351,7 @@ if (!RENDER) {
   addEventListener('keydown', (e) => {
     if (e.code === 'Space') { e.preventDefault(); if (tl.paused()) { mulai(); } else { tl.pause(); vo.pause(); } }
     if (e.key === 'r' || e.key === 'R') { tl.seek(0); vo.currentTime = 0; mulai(); }
+    if (e.code === 'Space' && !tl.paused()) ikutiJeda();
   });
   geser.addEventListener('input', () => { tl.pause(); vo.pause(); tl.seek((geser.value / 1000) * window.__durasi, false); });
 }

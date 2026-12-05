@@ -607,13 +607,15 @@
     },
 
     /**
-     * Logo asli dari profil, 1–2 dtk sesudah hook. o: { src, srcGelap, latar, ukuran, durasi, teks }
+     * Logo asli dari profil, sesudah hook. o: { src, srcGelap, latar, ukuran, durasi, teks }
+     *   durasi   = lama tampil (default 2,5 dtk). Lewat video.js, sutradara memakai VIDEO.logo.jeda sebagai durasi
+     *              dan narasi berhenti selama itu (template.html), plus musik logo (sfx 'logo').
      *   src      = logo untuk latar terang;  srcGelap = versi untuk latar gelap/berwarna (mis. logo-putih.png)
      *   latar    = warna layar (default aksen). Versi logo dipilih otomatis dari terang-gelapnya latar.
      *   ukuran   = lebar logo, pecahan sisi pendek layar (lencana bulat ±0,45; wordmark memanjang ±0,75).
      */
     logoPembuka(tl, layar, t, o = {}) {
-      const d = o.durasi || 1.8, { w, h } = ukuranLayar(layar), u = Math.min(w, h);
+      const d = o.durasi || 2.5, { w, h } = ukuranLayar(layar), u = Math.min(w, h);
       const latar = o.latar || aksen();
       if (o.srcGelap && latarGelap(latar)) o = { ...o, src: o.srcGelap };
       const el = document.createElement('div'); el.className = 'km-layar';
@@ -623,15 +625,17 @@
         ${o.src ? `<img src="${o.src}" style="position:relative;width:${u * (o.ukuran || 0.42)}px;max-width:${w * 0.86}px;height:auto">` : `<div style="position:relative;font:800 ${u * 0.12}px ${FONT};color:#fff">${o.teks || ''}</div>`}`;
       layar.appendChild(el);
       const logo = el.lastElementChild;
-      gsap.set(el, { autoAlpha: 0 });
+      const TUTUP = 'circle(0% at 50% 50%)', BUKA = 'circle(75% at 50% 50%)';   // nilai eksplisit: dari "none" GSAP tidak bisa menginterpolasi
+      gsap.set(el, { autoAlpha: 0, clipPath: TUTUP });
       tl.set(el, { autoAlpha: 1 }, t)
-        .from(el, { clipPath: 'circle(0% at 50% 50%)', duration: 0.4, ease: 'power3.in' }, t)
+        .fromTo(el, { clipPath: TUTUP }, { clipPath: BUKA, duration: 0.4, ease: 'power3.out', immediateRender: false }, t)
         .from(logo, { scale: 0.3, rotation: -8, duration: 0.6, ease: 'back.out(2.2)' }, t + 0.25)
         .from(el.querySelectorAll('.km-gelang'), { scale: 0.6, opacity: 0, transformOrigin: '50% 50%', stagger: 0.08, duration: 0.6, ease: 'power3.out' }, t + 0.3)
         .to(el.querySelectorAll('.km-gelang'), { rotation: 40, transformOrigin: '50% 50%', duration: d, ease: 'none' }, t + 0.3)
-        .to(el, { clipPath: 'circle(0% at 50% 50%)', duration: 0.4, ease: 'power3.in' }, t + d - 0.4)
+        // logo "bernapas" pelan selama ditahan, supaya jeda 2–3 dtk tidak terasa beku
+        .to(logo, { scale: 1.05, duration: Math.max(0.3, (d - 1.35) / 2), yoyo: true, repeat: 1, ease: 'sine.inOut' }, t + 0.85)
+        .fromTo(el, { clipPath: BUKA }, { clipPath: TUTUP, duration: 0.4, ease: 'power3.in', immediateRender: false }, t + d - 0.4)
         .set(el, { autoAlpha: 0 }, t + d);
-      gsap.set(el, { clipPath: 'circle(75% at 50% 50%)' });
       return t + d;
     },
   };

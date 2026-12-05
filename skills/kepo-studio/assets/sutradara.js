@@ -49,7 +49,7 @@
   const TERANG = ['klinik', 'jalan', 'toko'];                    // latar terang: judul raksasa memakai warna tinta
   const KUNCI = ['frasa', 't', 'ke', 'geser', 'kamera', 'bicara', 'label', 'angka', 'kartu', 'poin', 'balon', 'lencana',
     'batang', 'papan', 'coretan', 'sumber', 'cta', 'sfx', 'catatan', 'di'];
-  const SFX = ['pop', 'pop-aksen', 'whoosh', 'whoosh-cepat', 'ding', 'boing', 'klik', 'teng', 'salah', 'tik', 'transisi', 'kaget'];
+  const SFX = ['pop', 'pop-aksen', 'whoosh', 'whoosh-cepat', 'ding', 'boing', 'klik', 'teng', 'salah', 'tik', 'transisi', 'kaget', 'logo'];
   const GESTUR = ['angguk', 'geleng', 'lihat', 'miring', 'condong', 'garukKepala', 'tepukJidat', 'angkatBahu', 'tegas',
     'kaget', 'lompat', 'gemetar', 'lambai', 'tunjuk', 'tunjukAtas', 'sorak', 'panik', 'pegang', 'pinggang', 'diam',
     'jalan', 'masuk', 'keluar', 'menguap', 'tertidur', 'bangun', 'sapu', 'kerja', 'minum'];
@@ -496,7 +496,17 @@
 
     if (VIDEO.logo) {
       const o = typeof VIDEO.logo === 'string' ? { teks: VIDEO.logo } : VIDEO.logo;
-      Komponen.logoPembuka(tl, layar, kapan(o.pada, 0.5), o);
+      // jeda logo (template): narasi berhenti `jeda` dtk dan logo tampil penuh selama itu
+      const j = window.__jedaLogo;
+      const tLogo = j ? j.pada : kapan(o.pada, 0.5);
+      Komponen.logoPembuka(tl, layar, tLogo, { ...o, durasi: j ? j.detik : o.durasi });
+      // musik logo: jingle bawaan 'logo', nama sfx lain, berkas sendiri ('audio/jingle.mp3'), atau false
+      if (o.musik !== false) {
+        const m = o.musik || 'logo', vol = o.volumeMusik ?? 0.8;
+        tambahSfx(/\.(mp3|wav|m4a|ogg)$/i.test(m) ? { src: m, volume: vol } : { nama: m, volume: vol }, tLogo);
+      }
+      if (!j && (o.jeda ?? 2.5) > 0 && o.pada != null && window.TRANSKRIP && !window.TRANSKRIP.sintetis)
+        awas('logo: jeda narasi tidak terpasang — template.html lama? Salin ulang assets/template.html');
     }
     if (typeof VIDEO.ekstra === 'function') VIDEO.ekstra(api(null));
 

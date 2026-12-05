@@ -59,7 +59,7 @@ boleh 30–90 detik asal tiap 5–8 detik ada gambar baru.
 | Bagian | Porsi | Isi |
 |---|---|---|
 | **Hook** | lihat di atas | Satu resep A/B/C. Tanpa "halo guys". |
-| **Logo** | 1–2 dtk | Logo channel tampil (profil). Jembatan menuju "Tapi pertanyaan besarnya…". |
+| **Logo** | 2–3 dtk | Logo channel tampil (profil) dengan musik logo; narasi diam. Jembatan menuju bagian berikutnya. |
 | **Taruhan** | ~10% | Kenapa ini penting dan kenapa jawaban umum salah. Lelucon pertama ada di sini. |
 | **Metafora** | ~10% | Satu benda sehari-hari yang dipakai sampai akhir. Tiap istilah teknis dipetakan ke bagian benda itu. |
 | **Bukti berlapis** | ~45% | 2–4 lapis, masing-masing satu ide, makin dalam (lihat di bawah). Tiap lapis ditutup kalimat ringkas "jadi…". |
@@ -111,8 +111,10 @@ adalah contoh nada, bukan untuk diterjemahkan kata per kata.
 
 ## 4. Logo dan tanda bab
 
-- **Logo pembuka:** setelah hook, logo asli dari profil muncul 1–2 detik (lihat
-  `Komponen.logoPembuka`). Logo tidak digambar ulang.
+- **Logo pembuka:** setelah hook, logo asli dari profil muncul 2–3 detik dengan
+  musik logo, dan narasi **berhenti** selama itu (lihat `VIDEO.logo.jeda`). Jeda
+  tidak perlu ditulis di teks voice-over: template menyisipkannya sendiri di celah
+  sunyi sesudah hook. Logo tidak digambar ulang.
 - **Tanda bab** untuk video lebih dari 3 menit: transisi sapuan warna atau iris
   setiap pindah lapis bukti, supaya penonton merasa ada kemajuan.
 

@@ -106,7 +106,7 @@ di `transcript.js`, bukan di `.srt`: label, mulut, dan subtitle tetap sama.
   lisensinya jelas.
 
 ### Efek suara (SFX) — pakai pustaka bawaan dulu
-Skill ini sudah membawa **12 efek suara bebas royalti (MIT)** di `assets/sfx/`
+Skill ini sudah membawa **13 efek suara bebas royalti (MIT)** di `assets/sfx/`
 sehingga tidak perlu memakai kredit ElevenLabs untuk SFX umum:
 
 | Nama `sfx` | Cocok untuk |
@@ -121,7 +121,8 @@ sehingga tidak perlu memakai kredit ElevenLabs untuk SFX umum:
 | `teng` | angka besar, fakta mengejutkan, stempel |
 | `salah` | membantah mitos, lencana dicoret |
 | `tik` | poin muncul berurutan, ketik, jam |
-| `transisi` | logo pembuka, sapuan/iris ganti bab |
+| `transisi` | sapuan/iris ganti bab |
+| `logo` | jingle logo pembuka ±2,6 dtk (otomatis dari `VIDEO.logo`; buat ulang/ubah nada: `node scripts/sfx-logo.mjs --nada -2`) |
 | `kaget` | reaksi kaget, twist kecil |
 
 - **Cara pakai di `video.js`:** cukup tulis `sfx: 'pop'` di ketukan atau

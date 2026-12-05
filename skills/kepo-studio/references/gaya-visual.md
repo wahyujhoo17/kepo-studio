@@ -216,7 +216,10 @@ dari hitam.
 - **Transisi warna** (`komponen.js`) hanya untuk tanda bab, pergantian tema,
   atau logo: `sapuanWarna`, `iris`, `panelGeser`. Ketiganya mengembalikan detik
   layar tertutup penuh; pindahkan kamera tepat di detik itu.
-- **Logo pembuka** (`logoPembuka`, 1–2 dtk) sesudah hook, memakai logo asli.
+- **Logo pembuka** (`logoPembuka`) sesudah hook, memakai logo asli, **2–3 dtk dengan
+  musik logo** (`jeda` 2,5 default): narasi berhenti dulu, logo membuka, "bernapas"
+  pelan, lalu menutup; baru narasi lanjut. Logo yang lewat < 1,5 dtk sambil
+  narasi jalan terasa terburu-buru dan tidak sempat dikenali.
 
 ## 7. Dunia hidup
 
