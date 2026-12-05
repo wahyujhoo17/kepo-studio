@@ -32,6 +32,8 @@ window.VIDEO = {
                                              //   ('audio/jingle.mp3'), atau false; volumeMusik default 0.8
                                              // (default warna aksen); `ukuran` = lebar (lencana ±0,45, wordmark ±0,75). { teks: 'KEPO' } juga bisa
   musik: { src: 'audio/musik.mp3', volume: 0.22, duck: true, loop: true, fadeOut: 1.5 },  // opsional: musik latar auto-ducking
+  volumeSfx: 0.6,                            // opsional: volume utama semua efek suara (pop, whoosh, transisi…), default 0.6;
+                                             //   1 = keras seperti versi lama, 0.4 = lebih halus. Narasi, musik & jingle logo tidak ikut.
   penutup: 3.6,                              // opsional: detik end card sesudah narasi (tombol subscribe ditekan + logo)
   adegan: [ { …adegan 1… }, { …adegan 2… } ],
   thumbnail: { judul: 'Server *nggak capek*?', tokoh: { kepo: { ekspresi: 'kaget' } } },  // dibaca thumbnail.html (gaya-visual.md § Thumbnail)

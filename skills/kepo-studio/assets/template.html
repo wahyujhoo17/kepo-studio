@@ -277,7 +277,12 @@ function angka(o) {
 function muncul(el, t, dur = 0.5) { gsap.set(el, { autoAlpha: 0 }); tl.set(el, { autoAlpha: 1 }, t).from(el, { y: 40, scale: 0.85, duration: dur, ease: 'back.out(1.7)' }, t); }
 
 /** Tambah trek audio/SFX ke daftar render (untuk dipakai di ekstra() atau sutradara.js). */
-function tambahAudio(item) { window.__audio.push(item); }
+/** Volume utama efek suara (transisi, pop, whoosh…): VIDEO.volumeSfx, default 0.6 (≈ -4,4 dB). Narasi, musik, jingle logo tidak ikut. */
+const VOLUME_SFX = () => { const v = window.VIDEO && VIDEO.volumeSfx; return typeof v === 'number' ? v : 0.6; };
+function tambahAudio(item) {
+  if (item.peran === 'sfx' || (item.sfx && !item.peran)) item = { ...item, volume: (item.volume ?? 0.55) * VOLUME_SFX() };
+  window.__audio.push(item);
+}
 function sfx(nama, t, volume = 0.55) { tambahAudio({ sfx: nama, mulai: Math.max(0, t), volume }); }
 
 /* ================= ADEGAN =================

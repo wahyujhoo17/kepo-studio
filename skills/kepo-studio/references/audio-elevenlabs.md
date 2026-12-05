@@ -133,6 +133,11 @@ sehingga tidak perlu memakai kredit ElevenLabs untuk SFX umum:
 - **Kapan pakai ElevenLabs SFX:** hanya untuk suara khusus adegan yang tidak
   ada di pustaka bawaan (mis. suara menggoreng, keramaian pasar, roket). Simpan
   di `audio/` lalu pakai `sfx: { src: 'audio/roket.mp3', volume: 0.6 }`.
+- **Volume efek:** semua SFX dikali `VIDEO.volumeSfx` (default 0.6, ±-4,4 dB)
+  supaya efek tidak menutupi narasi; `sfx: 'pop'` jadi ±0,33. Ingin lebih
+  pelan/keras untuk satu video → ubah `volumeSfx`; untuk satu efek saja →
+  `{ nama: 'ding', volume: 0.8 }` (tetap dikali `volumeSfx`). Jingle logo,
+  narasi, dan musik latar tidak ikut dikecilkan.
 - Batas pemakaian: maksimal satu SFX tiap 3–5 detik pada momen penting agar
   tidak berisik. Semua trek (VO, musik ter-ducking, SFX) dicampur otomatis oleh
   `render.mjs` lengkap dengan limiter agar tidak pecah (*clipping*).
