@@ -609,8 +609,10 @@
       tl.fromTo(el, { scale: 1 }, { scale: 1.04, duration: 0.25, yoyo: true, repeat: 1, ease: 'sine.inOut' }, 0.05);
       tl.to(el, { autoAlpha: 0, y: -40, duration: 0.3, ease: 'power2.in' }, Math.max(0.6, sampai - 0.3));
     } else if (POTRET) awas('video tegak (Shorts) tanpa VIDEO.pembuka: tulis teks hook 3–7 kata yang tampil sejak frame pertama');
-    if (POTRET && DURASI > 62)
-      awas(`video tegak ${Math.round(DURASI)} dtk: untuk Shorts/TikTok target 20–45 dtk (satu fakta). Jangan memotong video panjang jadi Shorts utuh — buat naskah Shorts sendiri`);
+    if (POTRET && DURASI > 65)
+      awas(`video tegak ${Math.round(DURASI)} dtk: untuk Shorts/TikTok target 30–60 dtk (acuan ±45, satu fakta). Jangan memotong video panjang jadi Shorts utuh — buat naskah Shorts sendiri`);
+    else if (POTRET && DURASI < 25)
+      awas(`video tegak ${Math.round(DURASI)} dtk: terlalu pendek untuk menjelaskan sebab-akibat; target 30–60 dtk (acuan ±45)`);
 
     // Shorts (tegak): TANPA logo pembuka — keputusan channel 2026-12-05: logo memotong hook di detik-detik
     // paling rawan swipe. Logo cukup di end card. Paksa tampil dengan VIDEO.logo.diShorts = true.

@@ -3,7 +3,7 @@ name: kepo-studio
 description: Produce consistent 2D animated explainer videos in any language (Indonesian default) — curious question title, casual funny script, fixed cast (mascot + characters) that acts in sync with every spoken word and wears topic costumes (ancient China, Egypt, doctor, astronaut…), ElevenLabs voice-over, auto-ducked music, built-in SFX, speech-matched on-screen text, layered sets with one moving camera, rendered to MP4 with a matching .srt subtitle file and a click-worthy thumbnail. Channel identity lives in one profile file. Use whenever the user asks for an explainer/educational video, "why/how/what if" content, science/tech/health/history/product explainers, Reels/Shorts/TikTok explainers, educational scripts/VO, subtitles/captions or thumbnails for such videos, or a video "consistent" or "like the previous one" — even without naming this skill, including revising or checking videos. Juga dipicu untuk video penjelasan, video edukasi, konten "kok bisa / kenapa / gimana / bagaimana kalau".
 license: MIT
 metadata:
-  version: "1.15.0"
+  version: "1.15.1"
   updated: "2026-12-05"
 ---
 
@@ -98,7 +98,7 @@ suara terpakai), jadi tiap tahap punya titik "tunjukkan ke user".
 
 1. **Brief.** Tanyakan hanya yang belum jelas: topik, format (9:16
    Reels/Shorts atau 16:9 YouTube), durasi, bahasa (bila belum ada di profil).
-   Default: 9:16, 20–45 detik untuk Shorts/Reels/TikTok (aturan sendiri di
+   Default: 9:16, 30–60 detik (acuan ±45) untuk Shorts/Reels/TikTok (aturan sendiri di
    `references/naskah.md` § Shorts), 16:9 untuk video YouTube panjang. Tentukan juga **tema topik**: zaman, tempat, atau
    profesi yang dibahas → kostum pemeran + set yang senada (lihat
    `references/gaya-visual.md` bagian Tema topik).
@@ -234,8 +234,8 @@ kata. Sisanya sama.
   piramida; bahas rumah sakit → jas dokter. Bentuk tubuh dan wajah tetap sama,
   jadi penonton tetap mengenali pemerannya. Tema yang belum ada dibuat dengan
   resep yang sama (kostum di `karakter.js`, set di `dunia.js`).
-- **Shorts bukan video panjang yang dipotong.** Video tegak 20–45 detik, satu
-  fakta, kalimat pertama paling mengejutkan, teks hook besar sejak frame
+- **Shorts bukan video panjang yang dipotong.** Video tegak 30–60 detik (acuan ±45),
+  durasi mengikuti isi, satu fakta, kalimat pertama paling mengejutkan, teks hook besar sejak frame
   pertama (`VIDEO.pembuka`), tanpa logo pembuka (logo di end card saja), tayang 1–2 hari sesudah video
   panjangnya. Penonton feed memutuskan swipe dalam satu detik, dan feed hanya
   mendorong video yang ditonton sampai habis.

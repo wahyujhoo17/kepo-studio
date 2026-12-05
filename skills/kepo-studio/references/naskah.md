@@ -60,8 +60,15 @@ Data channel sendiri (Des 2026): Short 50 dtk ditonton rata-rata 32%, Short
 2:21 hanya 25%, dan 36–46% penonton swipe di detik pertama. Feed berhenti
 mendorong video yang tidak ditonton sampai habis. Karena itu:
 
-- **Durasi 20–45 detik, satu fakta.** Bukan ringkasan video panjang. Lebih
-  dari ±60 detik → `sutradara.js` memberi peringatan.
+- **Durasi 30–60 detik (acuan ±45), satu fakta.** Bukan ringkasan video
+  panjang. Durasi mengikuti isi: jangan dipanjangkan dengan basa-basi, jangan
+  dipotong sampai sebab-akibatnya hilang. Di luar ±25–65 detik →
+  `sutradara.js` memberi peringatan.
+- **Ukur, jangan menebak.** Sesudah 3–5 video tayang, lihat retensi di
+  analitik (persen ditonton sampai habis, detik penonton pergi) dan sesuaikan
+  acuan durasi channel di profil. Program bayaran TikTok (Creator Rewards)
+  hanya menghitung video > 1 menit; bila channel sudah mendekati syaratnya,
+  sebagian video boleh 61–75 detik.
 - **Naskah Shorts ditulis sendiri**, bukan video panjang yang dipotong
   vertikal. Boleh memakai ulang potongan `vo.mp3` (hemat kredit), tapi pilih
   satu fakta paling mengejutkan + jawabannya.

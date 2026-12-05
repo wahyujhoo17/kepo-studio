@@ -41,7 +41,7 @@ Gabungkan jadi satu strip agar cepat diperiksa:
 - [ ] Tidak ada yang tertutup UI aplikasi: 9:16 → 10% atas dan 15% bawah kosong
       dari teks penting.
 - [ ] Video tegak: frame 0 sudah berisi teks hook besar (`VIDEO.pembuka`),
-      durasi ≤ 45 dtk (maks 60), tanpa logo pembuka, ajakan follow di tengah.
+      durasi 30–60 dtk (acuan ±45), tanpa logo pembuka, ajakan follow di tengah.
 - [ ] Thumbnail: latar terang, judul terbaca di lebar 320 px, ada benda topik
       (`pegang`, makhluk, atau `ikon`), dan tidak ada peringatan thumbnail.
 
