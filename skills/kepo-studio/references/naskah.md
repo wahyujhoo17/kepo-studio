@@ -221,7 +221,9 @@ Format: 9:16 · Bahasa: id · Target: 75 dtk · ±170 kata · Hook: resep A · T
 
 Tag `[…]` hanya untuk struktur; hapus saat mengirim teks ke ElevenLabs. Arah
 suara (misalnya `[excited]`, `[whispers]`, `[laughs]`) baru ditambahkan di
-tahap audio, lihat `audio-elevenlabs.md`.
+tahap audio, lihat `audio-elevenlabs.md`. Catatan arah suara untuk [HOOK]
+selalu suara penuh dan jelas, bukan berbisik; bisikan hanya untuk kalimat yang
+isinya memang bisikan, dan tidak di kalimat pertama.
 
 ## 8. Cek naskah sebelum ditunjukkan ke user
 

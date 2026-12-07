@@ -44,6 +44,12 @@ Siapkan teks dari `naskah.md` bagian Narasi:
   pembacaan tidak wajar. Tag ini **tidak diucapkan**. Scribe kadang tetap
   menuliskannya sebagai "kata" (mis. `[laughs` + `softly]`); `transkrip.mjs`
   otomatis membuangnya, jadi tag tidak masuk label, mulut, maupun `.srt`.
+- **Hook dibaca dengan suara penuh, jangan berbisik.** Kalimat pertama harus
+  jelas dan bertenaga (`[curious]`, `[confident]`, `[excited]`): penonton
+  Shorts menggulir dengan volume kecil, dan bisikan di detik pertama terdengar
+  lemah lalu dilewati. `[whispers]` hanya untuk kalimat yang isinya memang
+  bisikan (membocorkan rahasia, adegan malam/tidur, "jangan bilang siapa-siapa"),
+  pendek, dan tidak pernah di kalimat pembuka.
 - Angka ditulis seperti diucapkan bila rawan salah baca: "12.500" →
   "dua belas ribu lima ratus" (lalu label di layar boleh menulis "12.500"
   karena kata yang diucapkan sama — gunakan opsi `teks` di `label()`).
